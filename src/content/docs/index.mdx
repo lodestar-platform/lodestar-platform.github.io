@@ -2,8 +2,17 @@
 title: Lodestar Platform
 description: Documentation for the Lodestar platform.
 template: splash
+status: built
 hero:
   tagline: Architecture, runbooks and decisions for the Lodestar platform.
 ---
 
-This site is the reading path through the platform. More sections appear here as each phase of the platform adds its pages.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Lodestar is a shared platform for building, checking and delivering software projects the same way. Parts of it are built and parts are planned; every page says which.
+
+<CardGrid>
+  <LinkCard title="Start here" description="What the platform is, the principles behind it, and the roadmap." href="/start-here/what-is-lodestar/" />
+  <LinkCard title="Architecture" description="The repositories, the identities and keys, and how a change ships." href="/architecture/repositories/" />
+  <LinkCard title="Roadmap" description="The phases, and which are done, in progress or planned." href="/start-here/roadmap/" />
+</CardGrid>
