@@ -64,3 +64,10 @@ def test_no_expression_inside_run():
     for f in WF.glob("*.yml"):
         for r in runs(yaml.safe_load(f.read_text())):
             assert "${{" not in r, f"{f.name}: {r}"
+
+
+def test_no_bytecode_is_tracked():
+    import subprocess
+
+    files = subprocess.run(["git", "ls-files"], cwd=WF, capture_output=True, text=True, check=True).stdout.splitlines()
+    assert not [f for f in files if f.endswith(".pyc") or "__pycache__/" in f]

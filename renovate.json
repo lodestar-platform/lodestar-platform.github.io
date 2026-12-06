@@ -19,6 +19,15 @@
       ],
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^(?:lychee-)?v?(?<version>.+)$"
+    },
+    {
+      "description": "The node row of tools/pins.tsv; the sha256 must be updated by hand in the same PR.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^tools/pins\\.tsv$/"],
+      "matchStrings": [
+        "(?<depName>node)\\t(?<currentValue>\\d[^\\t]*)\\t\\S+\\thttps://nodejs\\.org/dist/v"
+      ],
+      "datasourceTemplate": "node-version"
     }
   ]
 }

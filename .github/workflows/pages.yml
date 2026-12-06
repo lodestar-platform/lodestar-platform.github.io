@@ -103,7 +103,7 @@ jobs:
       - id: lychee
         run: |
           set +e
-          lychee --no-progress --config lychee.toml --format markdown --output "$RUNNER_TEMP/report.md" https://lodestar-platform.github.io/
+          scripts/live-links.sh https://lodestar-platform.github.io/ --format markdown --output "$RUNNER_TEMP/report.md"
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Open or update the issue
         if: steps.lychee.outputs.code != '0'
