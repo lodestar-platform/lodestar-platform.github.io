@@ -6,7 +6,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
-.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links test-py
+.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links docs-links-dist test-py
 
 help:
 	@printf 'Available Makefile commands:\n'
@@ -19,6 +19,7 @@ help:
 	  docs-build "Build the docs site into dist/" \
 	  docs-a11y "Scan the built site with axe (needs docs-build)" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
+	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)" \
 	  test-py "Run the workflow tests (pytest, hash-pinned)"
 
 tools:
@@ -48,6 +49,9 @@ docs-a11y:
 
 docs-links:
 	@lychee --offline --no-progress --config lychee.toml --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
+
+docs-links-dist:
+	@lychee --offline --no-progress --config lychee.toml --root-dir "$(CURDIR)/dist" 'dist/**/*.html'
 
 # pytest and PyYAML install from hash-pinned tools/requirements/test.txt into their own venv.
 test-py:
