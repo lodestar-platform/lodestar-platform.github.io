@@ -132,3 +132,9 @@ def test_excalidraw_text_fields_are_scanned(tmp_path):
 def test_excalidraw_numbers_outside_text_pass(tmp_path):
     el = {"type": "rectangle", "seed": 1234567890, "updated": 1765000000000, "link": None}
     assert scan(tmp_path, excalidraw(el), name="d.excalidraw").returncode == 0
+
+
+def test_excalidraw_any_string_is_scanned(tmp_path):
+    scene = json.dumps({"type": "excalidraw", "appState": {"name": "jane@corp.test"}, "elements": [], "files": {}})
+    r = scan(tmp_path, scene, name="d.excalidraw")
+    assert r.returncode == 1 and "d.excalidraw:appState.name: email: ja…" in r.stdout

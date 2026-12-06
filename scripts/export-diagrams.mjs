@@ -27,8 +27,9 @@ await page.route('**/*', (route) => {
 });
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 
-// Runs in the page: the SVG markup of the scene, or of one frame. Each link gets the name of its shape's text.
-const exportSvg = async ({ scene, frameId }) => {
+// Runs in the page: the SVG markup of the scene, or of one frame. Each link gets the name of its shape's text, and
+// every id gets the file's prefix, so that several SVGs can share a page.
+const exportSvg = async ({ scene, frameId, prefix }) => {
   const { exportScene } = await import('/excalidraw-utils.js');
   const MARK = '#excalidraw-element=';
   const byId = new Map(scene.elements.map((el) => [el.id, el]));
@@ -50,6 +51,15 @@ const exportSvg = async ({ scene, frameId }) => {
     if (!label) throw new Error(`a link has no text to name it: ${href}`);
     a.setAttribute('href', href.slice(0, at));
     a.setAttribute('aria-label', label);
+  }
+  const ids = new Set([...svg.querySelectorAll('[id]')].map((el) => el.id));
+  const rename = (id) => (ids.has(id) ? `${prefix}${id}` : id);
+  for (const el of [svg, ...svg.querySelectorAll('*')]) {
+    for (const { name, value } of [...el.attributes]) {
+      if (name === 'id') el.setAttribute(name, rename(value));
+      else if (/^(xlink:)?href$/.test(name) && value.startsWith('#')) el.setAttribute(name, `#${rename(value.slice(1))}`);
+      else if (value.includes('url(#')) el.setAttribute(name, value.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${rename(id)})`));
+    }
   }
   return svg.outerHTML;
 };
@@ -73,13 +83,14 @@ for (const source of sources) {
   const name = source.slice(0, -'.excalidraw'.length);
   try {
     const scene = JSON.parse(await readFile(new URL(source, SRC), 'utf8'));
-    await write(`${name}.svg`, await page.evaluate(exportSvg, { scene }));
+    await write(`${name}.svg`, await page.evaluate(exportSvg, { scene, prefix: `${name}-` }));
     const frames = [];
     for (const frame of scene.elements.filter((el) => el.type === 'frame' && !el.isDeleted)) {
       const m = /^(\d+)\s+(.+)$/.exec(frame.name ?? '');
       if (!m) throw new Error(`frame "${frame.name}" does not start with its number`);
-      const file = `${name}--${m[1].padStart(2, '0')}.svg`;
-      await write(file, await page.evaluate(exportSvg, { scene, frameId: frame.id }));
+      const stem = `${name}--${m[1].padStart(2, '0')}`;
+      const file = `${stem}.svg`;
+      await write(file, await page.evaluate(exportSvg, { scene, frameId: frame.id, prefix: `${stem}-` }));
       frames.push({ file, caption: m[2] });
     }
     frames.sort((a, b) => a.file.localeCompare(b.file));

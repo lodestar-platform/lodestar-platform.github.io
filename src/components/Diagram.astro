@@ -1,6 +1,7 @@
 ---
 // An Excalidraw diagram, inline: src/generated/diagrams/<name>.svg (make diagrams). `alt` names the SVG; its links stay
-// focusable. A missing alt or SVG fails the build.
+// focusable. A missing alt or SVG fails the build. The SVG never shrinks its smallest label below 12px: below that
+// width the figure scrolls, and it is focusable so that a keyboard can scroll it.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -9,12 +10,19 @@ interface Props {
   alt: string;
 }
 
+const MIN_LABEL_PX = 12;
 const { name, alt } = Astro.props;
 if (!alt?.trim()) throw new Error(`Diagram "${name}" has no alt`);
-const file = join(process.cwd(), 'src/generated/diagrams', `${name}.svg`);
+const source = readFileSync(join(process.cwd(), 'src/generated/diagrams', `${name}.svg`), 'utf8');
+const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
+const smallest = Math.min(...[...source.matchAll(/font-size="([\d.]+)/g)].map((m) => Number(m[1])));
+const minWidth = Math.ceil((viewWidth * MIN_LABEL_PX) / smallest);
+const id = `diagram-${name}`;
 const escaped = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const svg = readFileSync(file, 'utf8')
-  .replace(/^<svg\b/, `<svg role="group" aria-label="${escaped}"`);
+const svg = source.replace(
+  /^<svg\b/,
+  `<svg id="${id}" role="group" aria-label="${escaped}" style="min-width: ${minWidth}px"`,
+);
 ---
 
-<figure class="diagram"><Fragment set:html={svg} /></figure>
+<figure class="diagram" tabindex="0" aria-labelledby={id}><Fragment set:html={svg} /></figure>

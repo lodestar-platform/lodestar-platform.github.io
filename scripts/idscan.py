@@ -3,7 +3,7 @@
 
 Usage: idscan.py [--names FILE] [--allow FILE] [--exclude GLOB]... PATH...
 Exit 0 when clean; else exit 1 with one `path:line: kind: excerpt` line per finding.
-An .excalidraw file is parsed instead: only its text, originalText, link and frame name values are scanned,
+An .excalidraw file is parsed instead: every string value is scanned except random identifiers (SKIP_KEYS),
 and a finding reads `path:elements[i].field: kind: excerpt`.
 The excerpt keeps only the first two characters of the value.
 """
@@ -78,18 +78,28 @@ def files(paths):
             yield p
 
 
+SKIP_KEYS = {"id", "groupIds", "containerId", "frameId", "elementId", "index"}  # random identifiers, not content
+
+
+def strings(value, loc):
+    """(location, string) for every string in parsed JSON, except under SKIP_KEYS."""
+    if isinstance(value, str):
+        yield loc, value
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from strings(v, f"{loc}[{i}]")
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if k not in SKIP_KEYS:
+                yield from strings(v, f"{loc}.{k}" if loc else k)
+
+
 def lines(path, data):
-    """(location, text) pairs to scan: each line, or each text field of an .excalidraw file's elements."""
+    """(location, text) pairs to scan: each line, or each string value of an .excalidraw file."""
     text = data.decode("utf-8", "replace")
     if not path.endswith(".excalidraw"):
         return enumerate(text.splitlines(), 1)
-    fields = ("text", "originalText", "link", "name")
-    return (
-        (f"elements[{i}].{f}", el[f])
-        for i, el in enumerate(json.loads(text).get("elements", []))
-        for f in fields
-        if isinstance(el.get(f), str) and (f != "name" or el.get("type") == "frame")
-    )
+    return strings(json.loads(text), "")
 
 
 def main():

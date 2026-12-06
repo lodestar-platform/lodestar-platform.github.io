@@ -36,3 +36,8 @@ button[data-open-modal] kbd {
 figure.diagram svg text {
   pointer-events: none;
 }
+
+/* A diagram scrolls sideways rather than shrink its labels (Diagram.astro sets the SVG's min-width). */
+figure.diagram {
+  overflow-x: auto;
+}
