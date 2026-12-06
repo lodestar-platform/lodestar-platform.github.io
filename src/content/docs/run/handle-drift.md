@@ -18,11 +18,11 @@ Drift is a difference between the code and the real resources, caused by a chang
 
 1. **Read the issue.** Each line is a resource that differs from the code. Find out who changed it and why.
 2. **Decide whether the change should stay.**
-   - **It should go.** Apply the code again. For an environment root, the owner starts an apply run by hand and approves its plan, as in [Apply infrastructure](/run/apply-infrastructure/). It sets the resources back to the code.
+   - **It should go.** Apply the code again. For an environment root, the owner starts `apply.yml` by hand with mode `apply`, then approves its plan, as in [Apply infrastructure](/run/apply-infrastructure/). It sets the resources back to the code.
    - **It should stay.** Write it into the code in a pull request. The plan in the pull request should then show no change for it.
 3. **Let the next drift run close the issue.** To check sooner, start the drift run by hand.
 
-For the GitHub settings root, including a `FAIL` from the settings check, follow the drift section of [Change a GitHub setting](/run/change-a-github-setting/).
+For the GitHub settings root, including a `FAIL` from the settings check, follow "When drift finds a change made by hand" in [Change a GitHub setting](/run/change-a-github-setting/).
 
 ## Drift in an app's environments
 

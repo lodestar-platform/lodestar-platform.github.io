@@ -11,7 +11,7 @@ A project on Lodestar starts from the [project template](https://github.com/lode
 - **A service to build on.** A backend and a frontend, each built into its own image, with a Helm chart and values for dev, qa and production.
 - **Checks on every pull request.** Two required checks gate every merge. [Checks and gates](/build/checks-and-gates/) lists what runs.
 - **Signed images.** Images are built only on `main` and release tags, scanned, then signed with no stored key and attested. [Keyless signing](/build/keyless-signing/) explains how, and how to verify one.
-- **Releases from pull request titles.** Conventional Commit titles drive the versions and the changelog, and a release tag deploys to production after a reviewer approves. [Ship a change](/build/ship-a-change/) walks through it.
+- **Releases from pull request titles.** Conventional Commit titles drive the versions and the changelog, and the template's release tag deploys to production after a reviewer approves. On Lodestar a project runs in dev and qa only until the platform's [production cluster](/start-here/roadmap/) arrives, Planned (P6). [Ship a change](/build/ship-a-change/) walks through it.
 - **Updates as pull requests.** Renovate proposes every version update.
 - **Weekly checks after release.** The deployed images are scanned again every week, and an optional check compares each environment with what was deployed to it.
 

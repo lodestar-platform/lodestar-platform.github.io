@@ -9,7 +9,7 @@ The cloud is code in `infra`'s environment roots, one for the apps cluster and o
 ## The flow
 
 1. **Open a pull request.** CI posts a plan summary to the pull request: counts and the address of each change, never a value. Review it like any change, then merge.
-2. **CI plans again on `main`.** The merge starts the apply workflow. It plans each changed root again with the read-only planner and checks the plan against policy guards. A guard stops the run on any delete, a lowered deletion protection, a privileged role grant, or a change to the CI identities. Nothing then waits for approval.
+2. **CI plans again on `main`.** The merge starts the apply workflow. It plans each changed root again with the read-only planner and checks the plan against policy guards. The guards catch any delete, a lowered deletion protection, a privileged role grant, and a change to the CI identities. If a guard stops the run, nothing waits for approval.
 3. **The owner approves.** The run waits in the root's GitHub environment. The owner compares the summary with the pull request's plan and approves, or rejects. Production then waits five more minutes before it applies. [`infra`'s CI applies doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/ci-applies.md#2-approving-a-run-and-reading-the-summary) shows what to check.
 4. **CI applies exactly that plan.** A separate apply identity applies the reviewed plan file, and a second plan must then report no changes. The run comments on the merged pull request.
 
