@@ -6,7 +6,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
-.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links docs-links-dist test-py
+.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links docs-links-dist test-py idscan
 
 help:
 	@printf 'Available Makefile commands:\n'
@@ -20,7 +20,8 @@ help:
 	  docs-a11y "Scan the built site with axe (needs docs-build)" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
 	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)" \
-	  test-py "Run the workflow tests (pytest, hash-pinned)"
+	  test-py "Run the workflow tests (pytest, hash-pinned)" \
+	  idscan "Scan the sources and the built site for identifiers (needs docs-build)"
 
 tools:
 	@scripts/tools.sh install
@@ -58,3 +59,8 @@ test-py:
 	@test -x .tools/uv-tools/test/bin/pytest || { uv venv --quiet --python "$$(uv python find --managed-python 3.13)" .tools/uv-tools/test \
 	  && uv pip install --quiet --python .tools/uv-tools/test/bin/python --require-hashes --no-deps -r tools/requirements/test.txt; }
 	@.tools/uv-tools/test/bin/python -m pytest -q tests
+
+# The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
+# The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
+idscan:
+	@python3 scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ README.md dist/

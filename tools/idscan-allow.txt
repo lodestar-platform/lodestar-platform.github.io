@@ -1,0 +1,2 @@
+# path<TAB>kind<TAB>sha256 of the full matched value<TAB>reason
+# The path is a glob (fnmatch; * crosses /). Never write the value itself, only its digest.
