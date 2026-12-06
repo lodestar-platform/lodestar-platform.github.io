@@ -12,13 +12,13 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 | Repository | Visibility | Holds | Status |
 |---|---|---|---|
-| [infra](https://github.com/lodestar-platform/infra) | public | Infrastructure as code with OpenTofu: the cloud foundations, keyless identities, secret containers, and the GitHub settings (organization, repositories, rulesets, environments, Actions policy). Later also the project registry. | Built. The registry is Planned (P3). |
-| [pipelines](https://github.com/lodestar-platform/pipelines) | public | Reusable workflows and actions, gate profiles and the gate planner, the admission policy built from the profiles, the tenant generator, the Renovate preset, and the template-update workflow. | Planned (P2) |
-| A private deployment repository | private | What runs where: cluster add-ons and policies, tenants with their private values, and each environment's rendered manifests. | Planned (P3) |
+| <img src="/brand/infra.svg" alt="" width="24" height="24"> [infra](https://github.com/lodestar-platform/infra) | public | Infrastructure as code with OpenTofu: the cloud foundations, keyless identities, secret containers, and the GitHub settings (organization, repositories, rulesets, environments, Actions policy). Later also the project registry. | Built. The registry is Planned (P3). |
+| <img src="/brand/pipelines.svg" alt="" width="24" height="24"> [pipelines](https://github.com/lodestar-platform/pipelines) | public | Reusable workflows and actions, gate profiles and the gate planner, the admission policy built from the profiles, the tenant generator, the Renovate preset, and the template-update workflow. | Planned (P2) |
+| <img src="/brand/deploy.svg" alt="" width="24" height="24"> A private deployment repository | private | What runs where: cluster add-ons and policies, tenants with their private values, and each environment's rendered manifests. | Planned (P3) |
 | charts | public | A library chart that renders every standard object, and the component charts for tenants and secret stores, released as signed OCI artifacts. | Planned (P2b) |
-| [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The reference service and the project template. | Built. Generating projects from it is Planned (P5). |
-| [.github](https://github.com/lodestar-platform/.github) | public | The organization profile and the brand icons. | Built |
-| [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This documentation site. | Built |
+| <img src="/brand/fullstack-template.svg" alt="" width="24" height="24"> [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The reference service and the project template. | Built. Generating projects from it is Planned (P5). |
+| <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> [.github](https://github.com/lodestar-platform/.github) | public | The organization profile and the brand icons. | Built |
+| <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This documentation site. | Built |
 | Project repositories | public unless a project must be private | One per project, generated from the template, with thin CI. | Planned (P5) |
 
 ## How changes land
