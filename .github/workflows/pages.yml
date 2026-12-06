@@ -1,0 +1,127 @@
+name: Pages
+
+# Publishes the docs site to GitHub Pages on a push to main, then checks its links online. A weekly run
+# only checks the links of the live site. Pull requests build the site in ci.yml and never deploy.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    name: Check that Pages is enabled
+    if: github.event_name == 'push' && github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read # read the repository's Pages settings, to skip the deploy when Pages is off
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if source="$(gh api "repos/${REPO}/pages" --jq '.build_type' 2>"$RUNNER_TEMP/pages.err")"; then
+            if [[ "$source" == "workflow" ]]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::notice title=Docs site not deployed::Pages builds from a branch here; set Settings > Pages > Source to GitHub Actions."
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/pages.err"; then
+            echo "::notice title=Docs site not deployed::GitHub Pages is not enabled for this repository."
+          else
+            cat "$RUNNER_TEMP/pages.err" >&2
+            exit 1
+          fi
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: pages
+    if: needs.pages.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: make tools docs-install docs-build
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/
+
+  # The only job that holds pages: write and id-token: write, in the github-pages environment.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write # publish the uploaded artifact to GitHub Pages
+      id-token: write # deploy-pages proves the run's identity to Pages with an OIDC token
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # After the deploy, or alone on the weekly schedule (Build and Deploy are skipped then).
+  links:
+    name: Links (online)
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.result == 'success' || github.event_name == 'schedule') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # open or update the one "Broken links" issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: make tools
+      - id: lychee
+        run: |
+          set +e
+          lychee --no-progress --config lychee.toml --format markdown --output "$RUNNER_TEMP/report.md" https://lodestar-platform.github.io/
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Open or update the issue
+        if: steps.lychee.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title="Broken links on the docs site"
+          n="$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [[ -n "$n" ]]; then
+            gh issue comment "$n" --repo "$REPO" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/report.md"
+          fi
+      - name: Fail when links are broken
+        if: steps.lychee.outputs.code != '0'
+        env:
+          CODE: ${{ steps.lychee.outputs.code }}
+        run: |
+          echo "::error::lychee exited with ${CODE}"
+          exit 1

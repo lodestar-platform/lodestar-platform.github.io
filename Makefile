@@ -6,18 +6,20 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
-.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y
+.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links test-py
 
 help:
 	@printf 'Available Makefile commands:\n'
 	@printf '  %-8s %s\n' \
 	  help "List these commands (the default)" \
 	  tools "Install the pinned toolchain into ./.tools" \
-	  check "Run the gates: gitleaks, actionlint, zizmor" \
+	  check "Run the gates: gitleaks, actionlint, zizmor, pytest" \
 	  docs-install "Install the docs site's dependencies (frozen lockfile)" \
 	  docs-test "Run the docs site's unit tests" \
 	  docs-build "Build the docs site into dist/" \
-	  docs-a11y "Scan the built site with axe (needs docs-build)"
+	  docs-a11y "Scan the built site with axe (needs docs-build)" \
+	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
+	  test-py "Run the workflow tests (pytest, hash-pinned)"
 
 tools:
 	@scripts/tools.sh install
@@ -29,7 +31,7 @@ actions:
 	@actionlint
 	@zizmor --offline --no-progress .github
 
-check: secrets actions
+check: secrets actions test-py
 
 docs-install:
 	@pnpm install --frozen-lockfile
@@ -43,3 +45,12 @@ docs-build:
 docs-a11y:
 	@pnpm exec playwright install chromium
 	@pnpm exec playwright test
+
+docs-links:
+	@lychee --offline --no-progress --config lychee.toml --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
+
+# pytest and PyYAML install from hash-pinned tools/requirements/test.txt into their own venv.
+test-py:
+	@test -x .tools/uv-tools/test/bin/pytest || { uv venv --quiet --python "$$(uv python find --managed-python 3.13)" .tools/uv-tools/test \
+	  && uv pip install --quiet --python .tools/uv-tools/test/bin/python --require-hashes --no-deps -r tools/requirements/test.txt; }
+	@.tools/uv-tools/test/bin/python -m pytest -q tests

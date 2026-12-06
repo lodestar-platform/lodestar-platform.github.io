@@ -1,0 +1,66 @@
+"""Guards on the workflow files: required jobs, triggers, permissions and pinning."""
+import re
+from pathlib import Path
+
+import yaml
+
+WF = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+
+
+def load(name):
+    doc = yaml.safe_load((WF / name).read_text())
+    doc["on"] = doc.pop(True, doc.get("on"))  # YAML reads a bare `on` as True
+    return doc
+
+
+def test_ci_ok_needs_every_docs_job():
+    jobs = load("ci.yml")["jobs"]
+    names = {j["name"] for j in jobs.values()}
+    assert {"Docs site (build and axe)", "Doc links (lychee)", "Tests (pytest)", "CI OK"} <= names
+    others = set(jobs) - {"ci-ok"}
+    assert set(jobs["ci-ok"]["needs"]) == others
+    assert len(others) == 5
+
+
+def test_pages_workflow_runs_only_on_push_to_main_and_weekly():
+    on = load("pages.yml")["on"]
+    assert set(on) == {"push", "schedule"}
+    assert on["push"]["branches"] == ["main"]
+    assert len(on["schedule"]) == 1 and len(on["schedule"][0]["cron"].split()) == 5
+
+
+def test_deploy_job_has_only_contents_read_pages_write_id_token_write():
+    doc = load("pages.yml")
+    assert doc["permissions"] == {}
+    deploy = doc["jobs"]["deploy"]
+    assert deploy["name"] == "Deploy to GitHub Pages"
+    assert deploy["environment"]["name"] == "github-pages"
+    assert deploy["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
+    writers = [k for k, j in doc["jobs"].items() if "issues" in j.get("permissions", {})]
+    assert writers == ["links"]
+
+
+def test_every_action_is_pinned_by_sha():
+    for f in WF.glob("*.yml"):
+        for line in f.read_text().splitlines():
+            m = re.search(r"uses:\s*(\S+)", line)
+            if m and not m.group(1).startswith("./"):
+                assert re.search(r"@[0-9a-f]{40}$", m.group(1)), f"{f.name}: {line.strip()}"
+                assert re.search(r"# v\d", line), f"{f.name}: no version comment: {line.strip()}"
+
+
+def test_no_expression_inside_run():
+    def runs(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "run":
+                    yield v
+                else:
+                    yield from runs(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from runs(v)
+
+    for f in WF.glob("*.yml"):
+        for r in runs(yaml.safe_load(f.read_text())):
+            assert "${{" not in r, f"{f.name}: {r}"
