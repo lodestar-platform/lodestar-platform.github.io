@@ -34,7 +34,7 @@ All platform repositories moved into the `lodestar-platform` organization. The c
 
 The organization's settings, repositories, rulesets, environments and Actions policy are code in the [infra](https://github.com/lodestar-platform/infra) repository. They were imported from the live settings without changes. A weekly drift check covers them.
 
-**Exit check:** a plan shows no changes, and the old scripts that set GitHub settings by hand are retired.
+**Exit check:** a plan shows no changes; `infra`'s settings script is removed, and the template's script refuses repositories managed as code. The template keeps that script as a setup tool for people who use the template outside this organization.
 
 ## Docs: this site
 
@@ -46,7 +46,7 @@ This site has its build, checks and publishing in place, and these first pages. 
 
 **Status:** Planned (P2).
 
-The shared CI logic moves out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, a task interface, gate profiles and the planner that picks the gates, a single required check, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset.
+The shared CI logic moves out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, a task interface, gate profiles and the planner that picks the gates, a shared `CI OK` aggregator, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset.
 
 **Exit check:** the template's CI is made of thin callers and gives the same results as before. It runs the strictest profile, and the policy tests pass.
 

@@ -38,7 +38,7 @@ Logins from CI to the cloud use short-lived tokens, not stored keys. Long-lived 
 
 **Why:** a key that doesn't exist can't be stolen and never needs rotating.
 
-**Enforced by:** keyless cloud logins from GitHub Actions, which are built. Keyless image signing and the few unavoidable keys, readable only by the shared workflows, are Planned (P2).
+**Enforced by:** keyless cloud logins from GitHub Actions, and keyless signing in the template's CI, which are built. The template signs its images and charts with cosign and no stored key (Sigstore keyless), and attests their provenance and SBOM with GitHub's attestations. Moving this into the shared workflows, and keeping the few unavoidable keys readable only by those workflows, is Planned (P2).
 
 ## Build once, promote many
 

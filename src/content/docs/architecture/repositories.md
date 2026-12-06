@@ -17,13 +17,14 @@ The platform is split into repositories by job. Each shared thing has exactly on
 | A private deployment repository | private | What runs where: cluster add-ons and policies, tenants with their private values, and each environment's rendered manifests. | Planned (P3) |
 | charts | public | A library chart that renders every standard object, and the component charts for tenants and secret stores, released as signed OCI artifacts. | Planned (P2b) |
 | [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The reference service and the project template. | Built. Generating projects from it is Planned (P5). |
-| [.github](https://github.com/lodestar-platform/.github) | public | The organization profile and the default community files. | Built |
+| [.github](https://github.com/lodestar-platform/.github) | public | The organization profile and the brand icons. | Built |
 | [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This documentation site. | Built |
 | Project repositories | public unless a project must be private | One per project, generated from the template, with thin CI. | Planned (P5) |
 
 ## How changes land
 
-- **Public repositories:** a pull request, a single required check, and a squash merge. `pipelines` and charts cut versioned releases with release-please. Planned (P2).
+- **Every repository:** a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge.
+- **Releases:** `pipelines` and charts will cut versioned releases with release-please. Planned (P2).
 - **infra:** CI plans every pull request. Changes are applied only with the platform owner's approval.
 - **The deployment repository:** signed commits only. Project branches are written only by the promotion job. Planned (P4).
 

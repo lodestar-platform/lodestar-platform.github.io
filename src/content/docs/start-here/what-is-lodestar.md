@@ -48,7 +48,7 @@ Diagram: a developer opens a pull request in an app repository that was generate
 - **A private deployment repository** will hold what runs where: cluster add-ons, tenants and each environment's rendered manifests. It is private because it holds the real environment values. Planned (P3).
 - **charts** will hold the shared library chart and the component charts, released as signed OCI artifacts. Planned (P2b).
 - **[infra](https://github.com/lodestar-platform/infra)** holds the cloud foundations, the keyless identities and the GitHub settings as code. It will also hold the project registry. Planned (P3).
-- **[.github](https://github.com/lodestar-platform/.github)** holds the organization profile and the default community files.
+- **[.github](https://github.com/lodestar-platform/.github)** holds the organization profile and the brand icons.
 - **[lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io)** is this site.
 
 [Repositories](/architecture/repositories/) has the detail.
