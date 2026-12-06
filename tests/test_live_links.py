@@ -28,7 +28,7 @@ def serve(site, tmp_path, sitemap=None):
 
 
 def run(base):
-    env_path = f"{ROOT / '.tools' / 'bin'}:/usr/bin:/bin"
+    env_path = "/usr/bin:/bin"  # no .tools/bin: the script must find lychee itself
     return subprocess.run(["bash", str(ROOT / "scripts" / "live-links.sh"), base],
                           capture_output=True, text=True, env={"PATH": env_path}, timeout=120)
 

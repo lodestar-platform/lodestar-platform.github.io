@@ -111,6 +111,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
+          if [[ ! -s "$RUNNER_TEMP/report.md" ]]; then
+            echo "::error::The link check did not run (no report); see the lychee step"
+            exit 1
+          fi
           title="Broken links on the docs site"
           n="$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
           if [[ -n "$n" ]]; then

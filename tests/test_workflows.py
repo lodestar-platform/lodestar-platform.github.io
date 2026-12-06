@@ -71,3 +71,10 @@ def test_no_bytecode_is_tracked():
 
     files = subprocess.run(["git", "ls-files"], cwd=WF, capture_output=True, text=True, check=True).stdout.splitlines()
     assert not [f for f in files if f.endswith(".pyc") or "__pycache__/" in f]
+
+
+def test_issue_step_requires_a_report():
+    steps = load("pages.yml")["jobs"]["links"]["steps"]
+    run = next(s for s in steps if s.get("name") == "Open or update the issue")["run"]
+    assert '-s "$RUNNER_TEMP/report.md"' in run
+    assert run.index('-s "$RUNNER_TEMP/report.md"') < run.index("gh issue")
