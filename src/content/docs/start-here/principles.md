@@ -3,7 +3,7 @@ title: Principles
 description: The design principles of the Lodestar platform, why each exists, and what enforces it.
 status: mixed
 sidebar:
-  order: 2
+  order: 3
 ---
 
 Each principle below says what it means, why it exists, and what enforces it. Where the enforcement isn't built yet, it is marked with its phase.

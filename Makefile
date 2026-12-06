@@ -6,7 +6,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
-.PHONY: help tools secrets actions check docs-install docs-test docs-build docs-a11y docs-links docs-links-dist test-py idscan
+.PHONY: help tools secrets actions check docs-install docs-test diagrams docs-build docs-a11y docs-links docs-links-dist test-py idscan
 
 help:
 	@printf 'Available Makefile commands:\n'
@@ -16,6 +16,7 @@ help:
 	  check "Run the gates: gitleaks, actionlint, zizmor, pytest" \
 	  docs-install "Install the docs site's dependencies (frozen lockfile)" \
 	  docs-test "Run the docs site's unit tests" \
+	  diagrams "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
 	  docs-build "Build the docs site into dist/" \
 	  docs-a11y "Scan the built site with axe (needs docs-build)" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
@@ -41,9 +42,14 @@ docs-install:
 docs-test:
 	@node --test test/
 
-# Mermaid diagrams render at build time in headless Chromium.
+# Excalidraw exports offline in Playwright's Chromium; any request outside its local server fails it.
+diagrams:
+	@node scripts/export-diagrams.mjs
+
+# Mermaid and Excalidraw diagrams render at build time in headless Chromium.
 docs-build:
 	@pnpm exec playwright install chromium
+	@$(MAKE) --no-print-directory diagrams
 	@pnpm exec astro build
 
 docs-a11y:
@@ -67,4 +73,4 @@ test-py:
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
 idscan:
-	@python3 scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ README.md dist/
+	@python3 scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ diagrams/ README.md dist/

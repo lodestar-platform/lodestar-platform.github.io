@@ -26,3 +26,18 @@ button[data-open-modal] kbd {
   display: inline;
   vertical-align: middle;
 }
+
+/* Excalidraw diagrams (src/components/Diagram.astro) are drawn for a light background; the dark theme inverts them,
+   keeping their hues. Labels pass clicks through to the linked shape beneath them. */
+:root[data-theme='dark'] figure.diagram svg {
+  filter: invert(93%) hue-rotate(180deg);
+}
+
+figure.diagram svg text {
+  pointer-events: none;
+}
+
+/* A diagram scrolls sideways rather than shrink its labels (Diagram.astro sets the SVG's min-width). */
+figure.diagram {
+  overflow-x: auto;
+}
