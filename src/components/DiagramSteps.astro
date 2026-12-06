@@ -16,7 +16,8 @@ const { name, alt } = Astro.props;
 if (!alt?.trim()) throw new Error(`DiagramSteps "${name}" has no alt`);
 const dir = join(process.cwd(), 'src/generated/diagrams');
 const frames: { file: string; caption: string }[] = JSON.parse(readFileSync(join(dir, `${name}.frames.json`), 'utf8'));
-const escaped = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const escaped = escape(alt);
 const steps = frames.map(({ file, caption }, i) => {
   const source = readFileSync(join(dir, file), 'utf8');
   const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
@@ -24,7 +25,7 @@ const steps = frames.map(({ file, caption }, i) => {
   const minWidth = Math.ceil((viewWidth * MIN_LABEL_PX) / smallest);
   const svg = source.replace(
     /^<svg\b/,
-    `<svg role="img" aria-label="${escaped} Step ${i + 1} of ${frames.length}: ${caption.replace(/"/g, '&quot;')}" style="min-width: ${minWidth}px"`,
+    `<svg role="img" aria-label="${escaped} Step ${i + 1} of ${frames.length}: ${escape(caption)}" style="min-width: ${minWidth}px"`,
   );
   return { svg, caption };
 });
@@ -65,6 +66,7 @@ const steps = frames.map(({ file, caption }, i) => {
       figure.append(controls);
       figure.classList.add('stepping');
       let current = 0;
+      let spoken = false; // the live region stays empty until a control is used, so nothing is announced on load
       let timer: number | undefined;
       const stop = () => {
         clearInterval(timer);
@@ -76,12 +78,13 @@ const steps = frames.map(({ file, caption }, i) => {
         steps.forEach((step, i) => (step.hidden = i !== n));
         previous.disabled = n === 0;
         next.disabled = n === steps.length - 1;
-        status.textContent = steps[n].querySelector('.caption')!.textContent;
+        if (spoken) status.textContent = steps[n].querySelector('.caption')!.textContent;
         if (n === steps.length - 1) stop();
       };
-      previous.addEventListener('click', () => (stop(), show(current - 1)));
-      next.addEventListener('click', () => (stop(), show(current + 1)));
+      previous.addEventListener('click', () => ((spoken = true), stop(), show(current - 1)));
+      next.addEventListener('click', () => ((spoken = true), stop(), show(current + 1)));
       play.addEventListener('click', () => {
+        spoken = true;
         if (timer !== undefined) return stop();
         if (current === steps.length - 1) show(0);
         play.textContent = 'Pause';

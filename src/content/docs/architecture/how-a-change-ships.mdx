@@ -8,13 +8,13 @@ sidebar:
 
 import DiagramSteps from '../../../components/DiagramSteps.astro';
 
-This page describes delivery by GitOps, which is planned. The cluster side is Planned (P3) and app delivery is Planned (P4). Until then, the template's own CI builds, signs and deploys its images.
+This page describes delivery by GitOps, which is planned. The cluster side is Planned (P3), app delivery is Planned (P4), and production is Planned (P6). Until then, the template's own CI builds, signs and deploys its images.
 
 ## The path of one change
 
 <DiagramSteps name="how-a-change-ships" alt="Eight steps of a change, from a pull request in an app repository to a running production cluster, through a signed deployment repository." />
 
-Diagram: a pull request in an app repository must pass its gates before it merges. The merge builds the images once, signs them and attests them. A promotion commits the rendered manifests, signed, to the project's dev and qa branch of the deployment repository. Argo CD pulls that branch, checks the commit's signature, and deploys to dev, then to qa. For production, a release tag and the platform owner's review promote the same image digests to the project's production branch, which Argo CD deploys the same way.
+Diagram: a pull request in an app repository must pass its gates before it merges. The merge builds the images once, signs them and attests them. A promotion commits the rendered manifests, signed, to the project's dev and qa branch of the deployment repository. Argo CD pulls that branch, checks the commit's signature, and deploys to dev, then to qa; that delivery is Planned (P4), as is the promotion, while the branches are Planned (P3). For production, a release tag and the platform owner's review promote the same image digests to the project's production branch, which Argo CD deploys the same way; production is Planned (P6).
 
 ## The deployment repository
 

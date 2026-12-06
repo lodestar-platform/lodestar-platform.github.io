@@ -41,8 +41,8 @@ test('diagram: scrolls rather than shrinks on a phone', async ({ page }) => {
   expect(await figure.evaluate((f) => f.scrollWidth > f.clientWidth)).toBe(true);
 });
 
-test('diagram: no duplicate ids in a page', async ({ page }) => {
-  await page.goto(PAGE);
+for (const path of [PAGE, '/architecture/how-a-change-ships/']) test(`diagram: no duplicate ids in a page, ${path}`, async ({ page }) => {
+  await page.goto(path);
   const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((el) => el.id));
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });

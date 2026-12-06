@@ -16,7 +16,7 @@ test('steps: keyboard and captions', async ({ page }) => {
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
   }
-  await expect(figure.locator('[aria-live="polite"]')).toHaveText(/^Step 1 of 8: Open a pull request$/);
+  await expect(figure.locator('[aria-live="polite"]')).toHaveText('');
   await page.keyboard.press('Enter');
   await expect(figure.locator('[aria-live="polite"]')).toHaveText(/^Step 2 of 8: /);
   await expect(figure.locator('li.step:visible')).toHaveCount(1);
