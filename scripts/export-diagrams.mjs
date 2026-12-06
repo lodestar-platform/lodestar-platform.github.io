@@ -16,6 +16,20 @@ const OUT = dirUrl(process.env.OUT_DIR, 'src/generated/diagrams/');
 const MAX_BYTES = 300 * 1024;
 const bundle = await readFile(new URL('node_modules/@excalidraw/utils/dist/prod/index.js', ROOT));
 
+// Every link is checked before a browser starts.
+const sources = (await readdir(SRC)).filter((f) => f.endsWith('.excalidraw')).sort();
+let badLink = false;
+for (const source of sources) {
+  const { elements = [] } = JSON.parse(await readFile(new URL(source, SRC), 'utf8'));
+  for (const { id, link } of elements) {
+    if (link && !/^(\/(?!\/)|https:\/\/)/.test(link)) {
+      console.error(`export-diagrams: ${source}: ${id} has link ${link}: use a site path or https://`);
+      badLink = true;
+    }
+  }
+}
+if (badLink) process.exit(1);
+
 const server = createServer((req, res) => {
   if (req.url === '/excalidraw-utils.js') return res.writeHead(200, { 'content-type': 'text/javascript' }).end(bundle);
   res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>export</title>');
@@ -87,14 +101,10 @@ const write = async (file, svg) => {
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
-const sources = (await readdir(SRC)).filter((f) => f.endsWith('.excalidraw')).sort();
 for (const source of sources) {
   const name = source.slice(0, -'.excalidraw'.length);
   try {
     const scene = JSON.parse(await readFile(new URL(source, SRC), 'utf8'));
-    for (const { id, link } of scene.elements) {
-      if (link && !/^(\/(?!\/)|https:\/\/)/.test(link)) throw new Error(`${id} has link ${link}: use a site path or https://`);
-    }
     await write(`${name}.svg`, await page.evaluate(exportSvg, { scene, prefix: `${name}-` }));
     const frames = [];
     for (const frame of scene.elements.filter((el) => el.type === 'frame' && !el.isDeleted)) {
