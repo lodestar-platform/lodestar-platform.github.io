@@ -16,10 +16,10 @@ def load(name):
 def test_ci_ok_needs_every_docs_job():
     jobs = load("ci.yml")["jobs"]
     names = {j["name"] for j in jobs.values()}
-    assert {"Docs site (build and axe)", "Doc links (lychee)", "Tests (pytest)", "CI OK"} <= names
+    assert {"Docs site (build and axe)", "Doc links (lychee)", "Tests (pytest)", "Identifier scan", "CI OK"} <= names
     others = set(jobs) - {"ci-ok"}
     assert set(jobs["ci-ok"]["needs"]) == others
-    assert len(others) == 5
+    assert len(others) == 6
 
 
 def test_pages_workflow_runs_only_on_push_to_main_and_weekly():

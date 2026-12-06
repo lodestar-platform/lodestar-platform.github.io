@@ -1,0 +1,21 @@
+# path<TAB>kind<TAB>sha256 of the full matched value<TAB>reason
+# The path is a glob (fnmatch; * crosses /). Never write the value itself, only its digest.
+src/*	name	210c02b1472d4b8d7d2cf4b57f2e6cf646cc11916ae6ba8c576dbb5143c9b949	public brand of this site; the template's ban on the word does not apply here
+dist/*	name	210c02b1472d4b8d7d2cf4b57f2e6cf646cc11916ae6ba8c576dbb5143c9b949	public brand of this site; the template's ban on the word does not apply here
+README.md	name	210c02b1472d4b8d7d2cf4b57f2e6cf646cc11916ae6ba8c576dbb5143c9b949	public brand of this site; the template's ban on the word does not apply here
+dist/*.js	email	0e94d9d2f4c98aa745a1c33aa77446d7a3259a267418eddaaff3422affd5a7f2	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	101d5dc30b6dcc6122f15c83a22d9f1cdbe20e6e34d55cfa352de58d6a4d131b	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	130e98f751a4c5af270cf55af6791f209c8a3cf22b9f23325e0c0cb4345963be	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	140eec4a100efa803298588bd7b422641a20714cc81e5d80f75bf341b716fab8	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	273709118512dafa2b9b66d600e6f8e35d0dbc4c7e4b5925f872d458d3cb5521	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	2a8e694000a8331f7da8a5425b6fab57048d61a867a2d456b1cd6335795f2545	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	642216aad59d244d235a83839ea599109bbb897aa820da617c318e1b120d156f	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	8a788c9c8ab0f9e316fa1052568ca4d6ca0fa252cbd3e26ef98f1ef90b5c6394	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	91b69801836595d8ac114f84aeebb0106bd0ec3959b4e3efa8cb153e873e2e15	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	99890a71fcd513029f2b0089ff87794a92d37f094441bcd4850badbd11066120	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	b12ad0a69a335ce47d4dba0e1eabb92fbbf012bec2e39921aa01ef01664ba82c	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	ba482e685e32c04728a3ec106fb526c3224397d313729108ca7f08d3a61732d9	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	c7abd877327336e09864292f002c737f3614d0192f27bbcdcb07d03cf20cbed3	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	d0d8e681b8613ff606fd6e39d2f958e85155b1b9dd0534f2f5919154ae85f11c	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	d515f3b5d06415c397c0d946088679920897591cbbbb92ab2d14a7231d834233	author credit in a bundled third-party (pagefind) translation list
+dist/*.js	email	eb4e19c5a5c56f3b8765b9f79c3883e58c9e8eb8c437e983b3563658cfd61431	author credit in a bundled third-party (pagefind) translation list
