@@ -61,3 +61,13 @@ test('steps: ids are unique and labels are 13px or more', async ({ page }) => {
   });
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
 });
+
+test('steps: each SVG is a group with a name, so its links stay reachable', async ({ page }) => {
+  await page.goto(PAGE);
+  const svgs = page.locator('figure.diagram-steps li.step > svg');
+  await expect(svgs).toHaveCount(M);
+  for (let i = 0; i < M; i++) {
+    await expect(svgs.nth(i)).toHaveAttribute('role', 'group');
+    await expect(svgs.nth(i)).toHaveAttribute('aria-label', /\S/);
+  }
+});

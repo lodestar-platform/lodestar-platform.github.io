@@ -4,6 +4,7 @@
 // width the figure scrolls, and it is focusable so that a keyboard can scroll it.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { escapeAttribute, minWidthFor } from '../lib/diagram-svg.mjs';
 
 interface Props {
   name: string;
@@ -14,11 +15,9 @@ const MIN_LABEL_PX = 12;
 const { name, alt } = Astro.props;
 if (!alt?.trim()) throw new Error(`Diagram "${name}" has no alt`);
 const source = readFileSync(join(process.cwd(), 'src/generated/diagrams', `${name}.svg`), 'utf8');
-const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
-const smallest = Math.min(...[...source.matchAll(/font-size="([\d.]+)/g)].map((m) => Number(m[1])));
-const minWidth = Math.ceil((viewWidth * MIN_LABEL_PX) / smallest);
+const minWidth = minWidthFor(source, MIN_LABEL_PX);
 const id = `diagram-${name}`;
-const escaped = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const escaped = escapeAttribute(alt);
 const svg = source.replace(
   /^<svg\b/,
   `<svg id="${id}" role="group" aria-label="${escaped}" style="min-width: ${minWidth}px"`,

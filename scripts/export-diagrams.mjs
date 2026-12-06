@@ -1,14 +1,18 @@
 // Exports each diagrams/<name>.excalidraw to SVG in src/generated/diagrams/, once whole and once per frame.
 // @excalidraw/utils runs in Playwright's Chromium from a local server; its fonts are inlined in the bundle.
 // A frame's SVG has its @font-face rules stripped: the whole-diagram SVG keeps its own, and DiagramSteps inlines those once.
-// Exits 1 on a failed export, an SVG over 300 KB, or any request outside the local server.
+// Exits 1 on a failed export, a link that is not a site path or https, an SVG over 300 KB, or any request outside the local server.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = new URL('../', import.meta.url);
-const SRC = new URL('diagrams/', ROOT);
-const OUT = new URL('src/generated/diagrams/', ROOT);
+// DIAGRAMS_DIR and OUT_DIR (paths) override the defaults; the tests use them.
+const dirUrl = (path, fallback) => (path ? pathToFileURL(`${resolve(path)}/`) : new URL(fallback, ROOT));
+const SRC = dirUrl(process.env.DIAGRAMS_DIR, 'diagrams/');
+const OUT = dirUrl(process.env.OUT_DIR, 'src/generated/diagrams/');
 const MAX_BYTES = 300 * 1024;
 const bundle = await readFile(new URL('node_modules/@excalidraw/utils/dist/prod/index.js', ROOT));
 
@@ -88,6 +92,9 @@ for (const source of sources) {
   const name = source.slice(0, -'.excalidraw'.length);
   try {
     const scene = JSON.parse(await readFile(new URL(source, SRC), 'utf8'));
+    for (const { id, link } of scene.elements) {
+      if (link && !/^(\/(?!\/)|https:\/\/)/.test(link)) throw new Error(`${id} has link ${link}: use a site path or https://`);
+    }
     await write(`${name}.svg`, await page.evaluate(exportSvg, { scene, prefix: `${name}-` }));
     const frames = [];
     for (const frame of scene.elements.filter((el) => el.type === 'frame' && !el.isDeleted)) {

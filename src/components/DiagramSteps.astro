@@ -5,6 +5,7 @@
 // up to its step, and the last is the whole flow. `alt` names every SVG; a missing alt or file fails the build.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { escapeAttribute, minWidthFor } from '../lib/diagram-svg.mjs';
 
 interface Props {
   name: string;
@@ -16,18 +17,15 @@ const { name, alt } = Astro.props;
 if (!alt?.trim()) throw new Error(`DiagramSteps "${name}" has no alt`);
 const dir = join(process.cwd(), 'src/generated/diagrams');
 const frames: { file: string; caption: string }[] = JSON.parse(readFileSync(join(dir, `${name}.frames.json`), 'utf8'));
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const escaped = escape(alt);
+const escaped = escapeAttribute(alt);
 // The frames carry no font: the whole diagram's @font-face rules, whose subset covers every frame, go in once.
 const fontRules = readFileSync(join(dir, `${name}.svg`), 'utf8').match(/@font-face\s*\{[^}]*\}/g)?.join('\n') ?? '';
 const steps = frames.map(({ file, caption }, i) => {
   const source = readFileSync(join(dir, file), 'utf8');
-  const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
-  const smallest = Math.min(...[...source.matchAll(/font-size="([\d.]+)/g)].map((m) => Number(m[1])));
-  const minWidth = Math.ceil((viewWidth * MIN_LABEL_PX) / smallest);
+  const minWidth = minWidthFor(source, MIN_LABEL_PX);
   const svg = source.replace(
     /^<svg\b/,
-    `<svg role="img" aria-label="${escaped} Step ${i + 1} of ${frames.length}: ${escape(caption)}" style="min-width: ${minWidth}px"`,
+    `<svg role="group" aria-label="${escaped} Step ${i + 1} of ${frames.length}: ${escapeAttribute(caption)}" style="min-width: ${minWidth}px"`,
   );
   return { svg, caption };
 });

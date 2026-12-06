@@ -71,3 +71,36 @@ test('diagram: every source is used by a page', async () => {
     assert.ok(text.includes(`name="${f.slice(0, -'.excalidraw'.length)}"`), `${f} is used by no page`);
   }
 });
+
+const allowedLink = (link) => (link.startsWith('/') && !link.startsWith('//')) || link.startsWith('https://');
+
+test('diagram: every link in a source is a site path or https', async () => {
+  const dir = new URL('diagrams/', ROOT);
+  for (const name of (await readdir(dir)).filter((f) => f.endsWith('.excalidraw'))) {
+    const scene = JSON.parse(await readFile(new URL(name, dir), 'utf8'));
+    for (const { id, link } of scene.elements) {
+      if (link) assert.ok(allowedLink(link), `${name}: ${id} has link ${link}`);
+    }
+  }
+});
+
+test('diagram: the export fails on a javascript: link', async () => {
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { spawnSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const tmp = await mkdtemp(join(tmpdir(), 'diagrams-'));
+  try {
+    const rect = { id: 'a', type: 'rectangle', x: 0, y: 0, width: 100, height: 40, link: 'javascript:alert(1)', roughness: 0 };
+    const scene = { type: 'excalidraw', version: 2, elements: [rect], appState: {}, files: {} };
+    await writeFile(join(tmp, 'bad.excalidraw'), JSON.stringify(scene));
+    const run = spawnSync(process.execPath, [new URL('scripts/export-diagrams.mjs', ROOT).pathname], {
+      env: { ...process.env, DIAGRAMS_DIR: tmp, OUT_DIR: join(tmp, 'out') },
+      encoding: 'utf8',
+    });
+    assert.equal(run.status, 1, run.stdout + run.stderr);
+    assert.match(run.stderr, /javascript:alert\(1\)/);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
