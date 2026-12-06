@@ -41,3 +41,65 @@ figure.diagram svg text {
 figure.diagram {
   overflow-x: auto;
 }
+
+/* Step-through diagrams (src/components/DiagramSteps.astro): the same dark theme and sideways scroll as figure.diagram.
+   Without the script, every step shows in order; with it, one at a time, and the caption is in the live region. */
+:root[data-theme='dark'] figure.diagram-steps svg {
+  filter: invert(93%) hue-rotate(180deg);
+}
+
+figure.diagram-steps {
+  overflow-x: auto;
+}
+
+figure.diagram-steps svg text {
+  pointer-events: none;
+}
+
+figure.diagram-steps ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+figure.diagram-steps li.step {
+  margin: 0 0 1rem;
+}
+
+figure.diagram-steps li.step[hidden] {
+  display: none;
+}
+
+figure.diagram-steps .caption {
+  margin: 0;
+}
+
+figure.diagram-steps.stepping .caption {
+  display: none;
+}
+
+figure.diagram-steps .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+figure.diagram-steps .controls button {
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 0.25rem;
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-white);
+  cursor: pointer;
+}
+
+figure.diagram-steps .controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+figure.diagram-steps .status {
+  margin: 0 0 0 0.5rem;
+  font-weight: 600;
+}
