@@ -46,3 +46,49 @@ for (const path of [PAGE, '/build/how-a-change-ships/']) test(`diagram: no dupli
   const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((el) => el.id));
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
+
+// Every diagram on every page that has one: labels stay readable at 1280x800, and the fonts load once from the site.
+const PAGES = [
+  '/start-here/what-is-lodestar/',
+  PAGE,
+  '/run/repositories/',
+  '/run/identities-and-keys/',
+  '/run/github-settings-as-code/',
+  '/build/how-a-change-ships/',
+];
+
+for (const path of PAGES) test(`diagram: every label is 13px or more on desktop, ${path}`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(path);
+  const sizes = await page.locator('figure.diagram svg, figure.diagram-steps svg').evaluateAll((svgs) =>
+    svgs.flatMap((svg) => {
+      const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      if (!scale) return []; // a step that is not showing
+      return [...svg.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size').replace('px', '')) * scale);
+    }),
+  );
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
+});
+
+test('diagram: labels render in Nunito', async ({ page }) => {
+  const fonts = [];
+  page.on('response', (r) => /\.(ttf|woff2?)(\?|$)/.test(r.url()) && fonts.push(r.url()));
+  await page.goto(PAGE);
+  await page.evaluate(() => document.fonts.ready);
+  const label = page.locator('figure.diagram svg text').first();
+  expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Nunito' && f.status === 'loaded').length);
+  expect(loaded).toBe(1);
+  expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
+  expect(fonts.filter((u) => /nunito/i.test(decodeURIComponent(u)))).toHaveLength(1);
+});
+
+test('diagram: the 8-step page serves each font once', async ({ page }) => {
+  const fonts = [];
+  page.on('response', (r) => /\.(ttf|woff2?)(\?|$)/.test(r.url()) && fonts.push(r.url()));
+  await page.goto('/build/how-a-change-ships/');
+  await page.evaluate(() => document.fonts.ready);
+  expect(new Set(fonts).size).toBe(fonts.length);
+  expect(await page.evaluate(() => document.documentElement.innerHTML.includes('@font-face'))).toBe(false);
+});

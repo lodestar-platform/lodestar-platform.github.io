@@ -48,3 +48,19 @@ test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
     frames.forEach((f, i) => assert.ok(f.name.startsWith(`${i + 1} `), `${name}: frame "${f.name}" is not step ${i + 1}`));
   }
 });
+
+test('diagram: no exported SVG carries a font', async () => {
+  const dir = new URL('src/generated/diagrams/', ROOT);
+  const svgs = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.svg'));
+  assert.ok(svgs.length > 0, 'no exported SVG: run make diagrams');
+  for (const file of svgs) assert.doesNotMatch(await readFile(new URL(file, dir), 'utf8'), /@font-face/, file);
+});
+
+test('diagram: every source is used by a page', async () => {
+  const docs = new URL('src/content/docs/', ROOT);
+  const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
+  const text = (await Promise.all(files.map((f) => readFile(new URL(f, docs), 'utf8')))).join('\n');
+  for (const f of (await readdir(new URL('diagrams/', ROOT))).filter((n) => n.endsWith('.excalidraw'))) {
+    assert.ok(text.includes(`name="${f.slice(0, -'.excalidraw'.length)}"`), `${f} is used by no page`);
+  }
+});

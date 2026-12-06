@@ -46,7 +46,7 @@ docs-test:
 diagrams:
 	@node scripts/export-diagrams.mjs
 
-# Mermaid and Excalidraw diagrams render at build time in headless Chromium.
+# Excalidraw diagrams export at build time in headless Chromium.
 docs-build:
 	@pnpm exec playwright install chromium
 	@$(MAKE) --no-print-directory diagrams

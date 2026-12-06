@@ -4,6 +4,8 @@ description: Which identities the platform uses, what each can and cannot do, an
 status: mixed
 ---
 
+import Diagram from '../../../components/Diagram.astro';
+
 The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. The few keys that must exist are kept in the cloud's secret store, and only the shared workflows can read them.
 
 ## Cloud logins from CI
@@ -40,14 +42,7 @@ Renovate runs as the hosted Renovate app.
 
 Argo CD only accepts commits signed with a key it trusts. Each project has its own keys, one per trust level. Planned (P3).
 
-```mermaid
-flowchart LR
-  owner[Platform owner's key] -->|signs| platform[Platform branch: add-ons and tenants]
-  bot[Project bot key] -->|signs| nonprod[Project branch: dev and qa]
-  prodkey[Project production key] -->|signs, after the owner's review| production[Project branch: production]
-  owner -.->|break-glass| nonprod
-  owner -.->|break-glass| production
-```
+<Diagram name="identities-and-keys" alt="Three signing keys and the branches of the deployment repository each may sign: the owner signs the platform branch, the project bot signs dev and qa, the project production key signs production, and the owner may sign project branches as a break-glass path." />
 
 Diagram: three kinds of signing key, each allowed to change only its own branch of the deployment repository. The platform owner's key signs the platform branch, which holds the cluster add-ons and the tenants. A project's bot key signs that project's dev and qa branch. A project's production key signs that project's production branch, and only after the owner reviews the release. The owner's key may also sign on the project branches, as a break-glass path.
 

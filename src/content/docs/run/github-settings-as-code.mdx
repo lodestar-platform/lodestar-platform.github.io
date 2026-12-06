@@ -4,6 +4,8 @@ description: Which GitHub settings are code in infra, what a separate check veri
 status: built
 ---
 
+import Diagram from '../../../components/Diagram.astro';
+
 The organization's GitHub settings are code in the [`github/` root](https://github.com/lodestar-platform/infra/tree/main/github) of `infra`, written for OpenTofu. They were imported from the live settings without changes. [Change a GitHub setting](/run/change-a-github-setting/) is the runbook for changing one.
 
 ## What the code manages
@@ -36,14 +38,7 @@ The read-only App can't see everything. A ruleset's bypass list, for example, is
 
 ## Plans, drift and guards
 
-```mermaid
-flowchart LR
-  pr[Pull request changes github/] -->|CI| plan[Plan and settings check in the pull request]
-  plan -->|review, merge| owner[Owner applies locally with a short-lived token]
-  owner --> drift[Weekly drift run]
-  drift -->|difference| issue[Drift issue opened]
-  drift -->|no difference| closed[Drift issue closed]
-```
+<Diagram name="github-settings-as-code" alt="Flow from a pull request that changes github/, through a plan and check, the owner applying locally, and a weekly drift run that opens or closes a drift issue." />
 
 Diagram: a pull request that changes the `github/` root gets a plan and a settings check from CI. After review and merge, the platform owner applies the change from their own machine with a short-lived token. Every week a drift run plans the root again. If the live settings differ from the code, it opens an issue. If they match, it closes any open drift issue.
 

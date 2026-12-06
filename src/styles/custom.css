@@ -1,18 +1,19 @@
-/* Each Mermaid diagram is rendered twice at build time (src/lib/mermaid-themes.mjs): show the copy that matches the theme. */
-:root[data-theme='dark'] .diagram-light,
-:root:not([data-theme='dark']) .diagram-dark {
-  display: none;
+/* The diagram fonts (OFL), served once from the @excalidraw/utils package; the exported SVGs name them as Nunito and Cascadia. */
+@font-face {
+  font-family: Nunito;
+  src: url('../../node_modules/@excalidraw/utils/dist/prod/assets/Nunito ExtraLight Medium.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Cascadia;
+  src: url('../../node_modules/@excalidraw/utils/dist/prod/assets/Cascadia Code.ttf') format('truetype');
+  font-display: swap;
 }
 
 .diagram svg {
   max-width: 100%;
   height: auto;
-}
-
-/* Mermaid's dark theme draws edge labels in light grey on a mid grey (axe color-contrast); white text reads. */
-.diagram-dark .edgeLabel,
-.diagram-dark .edgeLabel p {
-  color: #fff !important;
 }
 
 /* The search button's accessible name is "Search"; its visible Ctrl+K hint would make the visible text differ
