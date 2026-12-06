@@ -18,15 +18,19 @@ export const topics = [
   },
   {
     label: 'Build on Lodestar',
-    link: '/build/how-a-change-ships/',
-    items: [{ label: 'Overview', items: ['build/how-a-change-ships'] }],
+    link: '/build/what-you-get/',
+    items: [
+      { label: 'Overview', items: ['build/what-you-get', 'build/how-a-change-ships'] },
+      { label: 'Guides', items: ['build/ship-a-change', 'build/start-a-project'] },
+      { label: 'Reference', items: ['build/checks-and-gates', 'build/keyless-signing'] },
+    ],
   },
   {
     label: 'Run Lodestar',
     link: '/run/the-organization/',
     items: [
       { label: 'Overview', items: ['run/the-organization', 'run/repositories', 'run/identities-and-keys'] },
-      { label: 'Guides', items: ['run/change-a-github-setting'] },
+      { label: 'Guides', items: ['run/change-a-github-setting', 'run/apply-infrastructure', 'run/handle-drift'] },
       { label: 'Reference', items: ['run/github-settings-as-code', 'run/decisions'] },
     ],
   },

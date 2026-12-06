@@ -50,3 +50,21 @@ test('no page links into planning or mentions wiki/plans', () => {
     assert.doesNotMatch(page.body, /\]\([^)]*\bplanning\b[^)]*\)|href=["'][^"']*\bplanning\b/, page.file);
   }
 });
+
+test('the build and run paths have their pages', () => {
+  const expected = {
+    'build/what-you-get.md': 'mixed',
+    'build/ship-a-change.md': 'mixed',
+    'build/start-a-project.md': 'planned',
+    'build/checks-and-gates.md': 'mixed',
+    'build/keyless-signing.mdx': 'built',
+    'run/apply-infrastructure.md': 'built',
+    'run/handle-drift.md': 'built',
+  };
+  for (const [file, want] of Object.entries(expected)) {
+    const page = pages.find((p) => p.file === file);
+    assert.ok(page, `${file} is missing`);
+    assert.equal(status(page), want, `${file}: status`);
+  }
+  assert.match(pages.find((p) => p.file === 'build/start-a-project.md').body, /Planned \(P5\)/);
+});
