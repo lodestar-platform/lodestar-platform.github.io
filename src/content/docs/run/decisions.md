@@ -2,8 +2,6 @@
 title: Decisions
 description: The platform's architecture decisions so far, one line each, with a link to the decision record where one exists.
 status: mixed
-sidebar:
-  order: 1
 ---
 
 Each line is one platform decision. Where the template has an architecture decision record (ADR) for it, the line links to it. The template's ADRs explain the context and the alternatives. A decision for a later phase is marked with that phase.

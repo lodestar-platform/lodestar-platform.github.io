@@ -2,13 +2,11 @@
 title: The organization
 description: What the lodestar-platform GitHub organization holds, the rules its repositories follow, and the marker that protects settings kept as code.
 status: built
-sidebar:
-  order: 4
 ---
 
-All platform repositories live in the [`lodestar-platform`](https://github.com/lodestar-platform) GitHub organization. [Repositories](/architecture/repositories/) lists them and what each holds.
+All platform repositories live in the [`lodestar-platform`](https://github.com/lodestar-platform) GitHub organization. [Repositories](/run/repositories/) lists them and what each holds.
 
-The organization's settings are code in `infra`. [GitHub settings as code](/architecture/github-settings-as-code/) explains how that code is planned, checked and applied.
+The organization's settings are code in `infra`. [GitHub settings as code](/run/github-settings-as-code/) explains how that code is planned, checked and applied.
 
 ## Rules for the organization
 

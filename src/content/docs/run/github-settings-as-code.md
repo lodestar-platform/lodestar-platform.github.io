@@ -2,11 +2,9 @@
 title: GitHub settings as code
 description: Which GitHub settings are code in infra, what a separate check verifies instead, and how changes are planned, applied and checked for drift.
 status: built
-sidebar:
-  order: 5
 ---
 
-The organization's GitHub settings are code in the [`github/` root](https://github.com/lodestar-platform/infra/tree/main/github) of `infra`, written for OpenTofu. They were imported from the live settings without changes. [Change a GitHub setting](/runbooks/change-a-github-setting/) is the runbook for changing one.
+The organization's GitHub settings are code in the [`github/` root](https://github.com/lodestar-platform/infra/tree/main/github) of `infra`, written for OpenTofu. They were imported from the live settings without changes. [Change a GitHub setting](/run/change-a-github-setting/) is the runbook for changing one.
 
 ## What the code manages
 
@@ -15,7 +13,7 @@ The organization's GitHub settings are code in the [`github/` root](https://gith
 - the environments, with their reviewers and deployment rules;
 - Pages;
 - the Actions policy of the organization and of each repository;
-- the `SETTINGS_AS_CODE` marker on every repository, described in [The organization](/architecture/the-organization/).
+- the `SETTINGS_AS_CODE` marker on every repository, described in [The organization](/run/the-organization/).
 
 No numeric ID, login, e-mail or token is written in the code. The few private inputs are read when the code runs.
 

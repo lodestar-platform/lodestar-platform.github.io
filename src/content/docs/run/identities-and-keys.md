@@ -2,8 +2,6 @@
 title: Identities and keys
 description: Which identities the platform uses, what each can and cannot do, and where the few keys live.
 status: mixed
-sidebar:
-  order: 2
 ---
 
 The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. The few keys that must exist are kept in the cloud's secret store, and only the shared workflows can read them.

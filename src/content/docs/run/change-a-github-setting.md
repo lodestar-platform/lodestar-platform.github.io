@@ -2,11 +2,9 @@
 title: Change a GitHub setting
 description: How a change to the organization's GitHub settings goes from a pull request to a clean drift run, and what to do when drift finds a change made by hand.
 status: built
-sidebar:
-  order: 1
 ---
 
-The organization's GitHub settings are code in `infra`. [GitHub settings as code](/architecture/github-settings-as-code/) explains what that code covers. This page is the flow for changing a setting. The exact commands are in `infra`'s docs, linked from each step.
+The organization's GitHub settings are code in `infra`. [GitHub settings as code](/run/github-settings-as-code/) explains what that code covers. This page is the flow for changing a setting. The exact commands are in `infra`'s docs, linked from each step.
 
 ## The flow
 

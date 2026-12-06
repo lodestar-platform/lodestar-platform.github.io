@@ -4,7 +4,7 @@ description: Documentation for the Lodestar platform.
 template: splash
 status: built
 hero:
-  tagline: Architecture, runbooks and decisions for the Lodestar platform.
+  tagline: Documentation for the Lodestar platform, for the people who build on it and the people who run it.
   image:
     file: ../../assets/brand/lodestar-platform.svg
 ---
@@ -14,7 +14,8 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 Lodestar is a shared platform for building, checking and delivering software projects the same way. Parts of it are built and parts are planned; every page says which.
 
 <CardGrid>
-  <LinkCard title="Start here" description="What the platform is, the principles behind it, and the roadmap." href="/start-here/what-is-lodestar/" />
-  <LinkCard title="Architecture" description="The repositories, the identities and keys, and how a change ships." href="/architecture/repositories/" />
-  <LinkCard title="Roadmap" description="The phases, and which are done, in progress or planned." href="/start-here/roadmap/" />
+  <LinkCard title="Build on Lodestar" description="For developers building an application on the platform: how a change goes from a pull request to a running service." href="/build/how-a-change-ships/" />
+  <LinkCard title="Run Lodestar" description="For the platform's admins and maintainers: the organization, the repositories, the identities and keys, how to change a GitHub setting, and the decisions so far." href="/run/the-organization/" />
 </CardGrid>
+
+New here? Start with [What is Lodestar](/start-here/what-is-lodestar/) and [How it fits together](/start-here/how-it-fits-together/).
