@@ -1,5 +1,6 @@
 """scripts/idscan.py finds identifiers in text and prints only a masked excerpt."""
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -89,10 +90,12 @@ def test_directories_are_walked_and_binaries_skipped(tmp_path):
 
 
 def test_the_names_file_does_not_ban_the_sites_own_name():
-    heading = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0]
-    word = heading.lstrip("# ").split()[0].lower()
+    config = (ROOT / "astro.config.mjs").read_text(encoding="utf-8")
+    title = re.search(r"\btitle:\s*['\"]([^'\"]+)['\"]", config).group(1)
+    words = re.findall(r"[a-z0-9]+", title.lower())
+    assert words
     listed = (ROOT / "tools" / "idscan-names.sha256").read_text(encoding="utf-8")
-    assert sha(word) not in listed
+    assert not [w for w in words if sha(w) in listed]
 
 
 def test_excluded_paths_are_skipped(tmp_path):
