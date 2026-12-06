@@ -2,6 +2,7 @@
 import functools
 import http.server
 import shutil
+import socket
 import subprocess
 import threading
 from pathlib import Path
@@ -10,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "live-links"
+LINK_FAILURE = 2  # lychee's exit code for failed links
 LYCHEE = ROOT / ".tools" / "bin" / "lychee"
 
 pytestmark = pytest.mark.skipif(not LYCHEE.exists(), reason=".tools/bin/lychee is missing; run make tools")
@@ -41,7 +43,9 @@ def test_every_sitemap_page_is_checked(tmp_path):
         server.shutdown()
     server, base = serve("broken", tmp_path)
     try:
-        assert run(base).returncode != 0  # the broken link is on the second page only
+        r = run(base)  # the broken link is on the second page only
+        assert r.returncode == LINK_FAILURE, r.stdout + r.stderr
+        assert "/missing/" in r.stdout + r.stderr
     finally:
         server.shutdown()
 
@@ -49,6 +53,18 @@ def test_every_sitemap_page_is_checked(tmp_path):
 def test_an_empty_sitemap_fails(tmp_path):
     server, base = serve("good", tmp_path, sitemap="<urlset></urlset>\n")
     try:
-        assert run(base).returncode != 0
+        r = run(base)
+        assert r.returncode == 1, r.stdout + r.stderr
+        assert "no <loc> URLs" in r.stderr
     finally:
         server.shutdown()
+
+
+def test_an_unreachable_sitemap_fails_before_lychee():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    r = run(f"http://127.0.0.1:{port}/")  # the socket is closed now: nothing listens
+    assert r.returncode != 0
+    assert "curl" in r.stderr
+    assert "Total" not in r.stdout + r.stderr  # no lychee summary
