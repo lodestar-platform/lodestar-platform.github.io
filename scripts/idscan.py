@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
-EMAIL = re.compile(r"[\w.+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
+EMAIL = re.compile(r"[\w.+-]+@(?!\d+x\.(?:png|jpe?g|webp|gif|svg|avif)\b)([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
 OK_EMAIL = re.compile(r"users\.noreply\.github\.com|example\.(?:com|org|net|invalid)", re.I)
 GCP_SA = re.compile(r"[\w.-]+\.iam\.gserviceaccount\.com", re.I)
 GCP_PATH = re.compile(r"projects/\d{6,}|billingAccounts/")
