@@ -49,11 +49,38 @@ test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
   }
 });
 
-test('diagram: no exported SVG carries a font', async () => {
+test('diagram: frames carry no font, whole diagrams do', async () => {
   const dir = new URL('src/generated/diagrams/', ROOT);
   const svgs = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.svg'));
   assert.ok(svgs.length > 0, 'no exported SVG: run make diagrams');
-  for (const file of svgs) assert.doesNotMatch(await readFile(new URL(file, dir), 'utf8'), /@font-face/, file);
+  for (const file of svgs) {
+    const text = await readFile(new URL(file, dir), 'utf8');
+    if (/--\d+\.svg$/.test(file)) assert.doesNotMatch(text, /@font-face|<style/, `${file}: a frame carries a font`);
+    else assert.match(text, /@font-face/, `${file}: a whole diagram lacks its font subset`);
+  }
+});
+
+test('diagram: the site ships no font files', async (t) => {
+  const dist = new URL('dist/', ROOT);
+  const files = await readdir(dist, { recursive: true }).catch(() => null);
+  if (!files) return t.skip('no dist: run make docs-build');
+  const fonts = files.filter((f) => /\.(ttf|woff2?)$/i.test(f) && !f.startsWith('_astro/'));
+  assert.deepEqual(fonts, []);
+  assert.deepEqual(files.filter((f) => /nunito|cascadia|excalidraw/i.test(f)), []);
+});
+
+test('diagram: every internal link points at a page, not a redirect', async () => {
+  const { redirects } = await import('../astro.config.mjs');
+  const docs = new URL('src/content/docs/', ROOT);
+  const files = new Set((await readdir(docs, { recursive: true })).map((f) => f.replace(/\.mdx?$/, '')));
+  for (const name of (await readdir(new URL('diagrams/', ROOT))).filter((f) => f.endsWith('.excalidraw'))) {
+    const scene = JSON.parse(await readFile(new URL(`diagrams/${name}`, ROOT), 'utf8'));
+    for (const { link } of scene.elements) {
+      if (!link?.startsWith('/')) continue;
+      assert.ok(!(link in redirects), `${name}: ${link} is a redirect`);
+      assert.ok(files.has(link === '/' ? 'index' : link.replace(/^\/|\/$/g, '')), `${name}: ${link} is no page`);
+    }
+  }
 });
 
 test('diagram: every source is used by a page', async () => {

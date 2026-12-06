@@ -168,7 +168,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/repositories/",
+      "link": "/run/repositories/",
       "locked": false,
       "id": "repositories",
       "type": "rectangle",
@@ -240,7 +240,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/how-a-change-ships/",
+      "link": "/build/how-a-change-ships/",
       "locked": false,
       "id": "deployment",
       "type": "rectangle",
@@ -312,7 +312,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/github-settings-as-code/",
+      "link": "/run/github-settings-as-code/",
       "locked": false,
       "id": "actions",
       "type": "rectangle",
@@ -636,7 +636,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/identities-and-keys/",
+      "link": "/run/identities-and-keys/",
       "locked": false,
       "id": "owner",
       "type": "rectangle",
@@ -712,7 +712,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/identities-and-keys/",
+      "link": "/run/identities-and-keys/",
       "locked": false,
       "id": "identities",
       "type": "rectangle",
@@ -868,7 +868,7 @@
         }
       ],
       "updated": 1,
-      "link": "/architecture/how-a-change-ships/",
+      "link": "/build/how-a-change-ships/",
       "locked": false,
       "id": "clusters",
       "type": "rectangle",

@@ -44,7 +44,7 @@ Argo CD only accepts commits signed with a key it trusts. Each project has its o
 
 <Diagram name="identities-and-keys" alt="Three signing keys and the branches of the deployment repository each may sign: the owner signs the platform branch, the project bot signs dev and qa, the project production key signs production, and the owner may sign project branches as a break-glass path." />
 
-Diagram: three kinds of signing key, each allowed to change only its own branch of the deployment repository. The platform owner's key signs the platform branch, which holds the cluster add-ons and the tenants. A project's bot key signs that project's dev and qa branch. A project's production key signs that project's production branch, and only after the owner reviews the release. The owner's key may also sign on the project branches, as a break-glass path.
+Diagram: Planned (P3). Three kinds of signing key, each allowed to change only its own branch of the deployment repository. The platform owner's key signs the platform branch, which holds the cluster add-ons and the tenants. A project's bot key signs that project's dev and qa branch. A project's production key signs that project's production branch, and only after the owner reviews the release. The owner's key may also sign on the project branches, as a break-glass path.
 
 | Key | Who can use it | Signs |
 |---|---|---|

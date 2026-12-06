@@ -1,16 +1,3 @@
-/* The diagram fonts (OFL), served once from the @excalidraw/utils package; the exported SVGs name them as Nunito and Cascadia. */
-@font-face {
-  font-family: Nunito;
-  src: url('../../node_modules/@excalidraw/utils/dist/prod/assets/Nunito ExtraLight Medium.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Cascadia;
-  src: url('../../node_modules/@excalidraw/utils/dist/prod/assets/Cascadia Code.ttf') format('truetype');
-  font-display: swap;
-}
-
 .diagram svg {
   max-width: 100%;
   height: auto;

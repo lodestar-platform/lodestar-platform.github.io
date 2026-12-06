@@ -71,24 +71,35 @@ for (const path of PAGES) test(`diagram: every label is 13px or more on desktop,
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
 });
 
+const nunito = (page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Nunito' && f.status === 'loaded').length;
+  });
+
 test('diagram: labels render in Nunito', async ({ page }) => {
-  const fonts = [];
-  page.on('response', (r) => /\.(ttf|woff2?)(\?|$)/.test(r.url()) && fonts.push(r.url()));
   await page.goto(PAGE);
-  await page.evaluate(() => document.fonts.ready);
   const label = page.locator('figure.diagram svg text').first();
   expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
-  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Nunito' && f.status === 'loaded').length);
-  expect(loaded).toBe(1);
+  expect(await nunito(page)).toBeGreaterThanOrEqual(1);
   expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
-  expect(fonts.filter((u) => /nunito/i.test(decodeURIComponent(u)))).toHaveLength(1);
 });
 
-test('diagram: the 8-step page serves each font once', async ({ page }) => {
-  const fonts = [];
-  page.on('response', (r) => /\.(ttf|woff2?)(\?|$)/.test(r.url()) && fonts.push(r.url()));
+test('diagram: labels render in Nunito on the steps page, at step 8', async ({ page }) => {
   await page.goto('/build/how-a-change-ships/');
-  await page.evaluate(() => document.fonts.ready);
-  expect(new Set(fonts).size).toBe(fonts.length);
-  expect(await page.evaluate(() => document.documentElement.innerHTML.includes('@font-face'))).toBe(false);
+  const figure = page.locator('figure.diagram-steps');
+  for (let i = 0; i < 7; i++) await figure.getByRole('button', { name: 'Next' }).click();
+  const label = figure.locator('li.step:visible svg text').first();
+  expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
+  expect(await nunito(page)).toBeGreaterThanOrEqual(1);
+  expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
+});
+
+test('diagram: one font rule per family on a steps page', async ({ page }) => {
+  await page.goto('/build/how-a-change-ships/');
+  const families = await page.evaluate(() =>
+    [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r) => r instanceof CSSFontFaceRule).map((r) => r.style.getPropertyValue('font-family')),
+  );
+  expect(families.filter((f, i) => families.indexOf(f) !== i)).toEqual([]);
+  expect(families.length).toBeGreaterThan(0);
 });

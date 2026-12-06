@@ -397,8 +397,8 @@
       "y": 582.0,
       "width": 250,
       "height": 120,
-      "text": "Private\ndeployment\nrepository.\nPlanned (P4)",
-      "originalText": "Private\ndeployment\nrepository.\nPlanned (P4)",
+      "text": "Private\ndeployment\nrepository.\nPlanned (P3)",
+      "originalText": "Private\ndeployment\nrepository.\nPlanned (P3)",
       "fontSize": 24,
       "fontFamily": 6,
       "textAlign": "center",
@@ -600,7 +600,7 @@
       "x": 430,
       "y": 1120,
       "width": 250,
-      "height": 164
+      "height": 194
     },
     {
       "angle": 0,
@@ -628,9 +628,9 @@
       "x": 430,
       "y": 1142.0,
       "width": 250,
-      "height": 120,
-      "text": "Cluster\nenvironments:\ndev, qa,\nproduction",
-      "originalText": "Cluster\nenvironments:\ndev, qa,\nproduction",
+      "height": 150,
+      "text": "Cluster\nenvironments: dev\nand qa;\nproduction:\nPlanned (P6)",
+      "originalText": "Cluster\nenvironments: dev\nand qa;\nproduction:\nPlanned (P6)",
       "fontSize": 24,
       "fontFamily": 6,
       "textAlign": "center",

@@ -1,6 +1,6 @@
 // Exports each diagrams/<name>.excalidraw to SVG in src/generated/diagrams/, once whole and once per frame.
-// @excalidraw/utils runs in Playwright's Chromium from a local server. The inlined @font-face rules are stripped: the site
-// serves Nunito and Cascadia once, from src/styles/custom.css.
+// @excalidraw/utils runs in Playwright's Chromium from a local server; its fonts are inlined in the bundle.
+// A frame's SVG has its @font-face rules stripped: the whole-diagram SVG keeps its own, and DiagramSteps inlines those once.
 // Exits 1 on a failed export, an SVG over 300 KB, or any request outside the local server.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -53,7 +53,7 @@ const exportSvg = async ({ scene, frameId, prefix }) => {
     a.setAttribute('href', href.slice(0, at));
     a.setAttribute('aria-label', label);
   }
-  for (const style of svg.querySelectorAll('style')) {
+  for (const style of frameId ? svg.querySelectorAll('style') : []) {
     style.textContent = style.textContent.replace(/@font-face\s*\{[^}]*\}/g, '');
     if (!style.textContent.trim()) style.remove();
   }
