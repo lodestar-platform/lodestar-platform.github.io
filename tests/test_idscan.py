@@ -86,3 +86,27 @@ def test_directories_are_walked_and_binaries_skipped(tmp_path):
     (tmp_path / "d" / "b.png").write_bytes(b"\x00\x89PNG 123456789012")
     r = subprocess.run([sys.executable, str(SCRIPT), str(tmp_path / "d")], capture_output=True, text=True, check=False)
     assert r.returncode == 1 and "a.svg:1: long-number" in r.stdout and "b.png" not in r.stdout
+
+
+def test_the_names_file_does_not_ban_the_sites_own_name():
+    heading = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0]
+    word = heading.lstrip("# ").split()[0].lower()
+    listed = (ROOT / "tools" / "idscan-names.sha256").read_text(encoding="utf-8")
+    assert sha(word) not in listed
+
+
+def test_excluded_paths_are_skipped(tmp_path):
+    (tmp_path / "vendor").mkdir()
+    (tmp_path / "vendor" / "a.js").write_text("id 123456789012\n", encoding="utf-8")
+    (tmp_path / "b.html").write_text("id 123456789012\n", encoding="utf-8")
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), "--exclude", str(tmp_path / "vendor" / "*.js"), str(tmp_path)],
+        capture_output=True, text=True, check=False,
+    )
+    assert r.returncode == 1 and "b.html" in r.stdout and "a.js" not in r.stdout
+
+
+def test_the_built_html_is_scanned():
+    recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nidscan:\n")[1].splitlines()[0]
+    assert " dist/" in recipe + " "
+    assert not [g for g in recipe.split("--exclude")[1:] if "html" in g.split()[0]]

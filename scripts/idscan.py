@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scan text files for identifiers that must not be published.
 
-Usage: idscan.py [--names FILE] [--allow FILE] PATH...
+Usage: idscan.py [--names FILE] [--allow FILE] [--exclude GLOB]... PATH...
 Exit 0 when clean; else exit 1 with one `path:line: kind: excerpt` line per finding.
 The excerpt keeps only the first two characters of the value.
 """
@@ -79,11 +79,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--names", default=TOOLS / "idscan-names.sha256")
     ap.add_argument("--allow", default=TOOLS / "idscan-allow.txt")
+    ap.add_argument("--exclude", action="append", default=[], help="fnmatch glob of paths to skip")
     ap.add_argument("paths", nargs="+")
     args = ap.parse_args()
     names, allow = hashes(args.names), allowed(args.allow)
     found = 0
     for path in files(args.paths):
+        if any(fnmatch.fnmatchcase(path, g) for g in args.exclude):
+            continue
         data = Path(path).read_bytes()
         if b"\0" in data:
             continue

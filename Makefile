@@ -60,5 +60,7 @@ test-py:
 	  && uv pip install --quiet --python .tools/uv-tools/test/bin/python --require-hashes --no-deps -r tools/requirements/test.txt; }
 	@.tools/uv-tools/test/bin/python -m pytest -q tests
 
+# The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
+# The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
 idscan:
-	@python3 scripts/idscan.py src/ public/ README.md dist/
+	@python3 scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ README.md dist/
