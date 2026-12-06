@@ -91,7 +91,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      issues: write # open or update the one "Broken links" issue
+      issues: write # open, update or close the one "Broken links" issue
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,11 +116,22 @@ jobs:
             exit 1
           fi
           title="Broken links on the docs site"
-          n="$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          n="$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number,title | jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')"
           if [[ -n "$n" ]]; then
             gh issue comment "$n" --repo "$REPO" --body-file "$RUNNER_TEMP/report.md"
           else
             gh issue create --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/report.md"
+          fi
+      - name: Close the issue when links pass
+        if: steps.lychee.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title="Broken links on the docs site"
+          n="$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number,title | jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')"
+          if [[ -n "$n" ]]; then
+            gh issue close "$n" --repo "$REPO" --comment "Links pass again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           fi
       - name: Fail when links are broken
         if: steps.lychee.outputs.code != '0'

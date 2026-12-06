@@ -84,3 +84,16 @@ def test_docs_job_checks_the_built_sites_links():
     runs = " ".join(s.get("run", "") for s in load("ci.yml")["jobs"]["docs"]["steps"])
     assert "docs-links-dist" in runs
     assert runs.index("docs-build") < runs.index("docs-links-dist")
+
+
+def test_links_job_closes_the_issue_when_links_pass():
+    steps = load("pages.yml")["jobs"]["links"]["steps"]
+    by_name = {s.get("name"): s for s in steps}
+    close = by_name["Close the issue when links pass"]
+    assert close["if"] == "steps.lychee.outputs.code == '0'"
+    assert "${{" not in close["run"]
+    assert "gh issue close" in close["run"]
+    assert "GITHUB_RUN_ID" in close["run"]
+    for name in ("Open or update the issue", "Close the issue when links pass"):
+        run = by_name[name]["run"]
+        assert ".title == $title" in run
