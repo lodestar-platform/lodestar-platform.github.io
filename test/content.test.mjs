@@ -32,11 +32,14 @@ test('a page naming pipelines, charts, Argo CD or Kyverno is planned or mixed, o
   }
 });
 
-test('every mermaid block is followed by a figcaption or a description paragraph starting "Diagram:"', () => {
+test('no page uses a mermaid block', () => {
+  for (const page of pages) assert.doesNotMatch(page.body, /^```mermaid/m, page.file);
+});
+
+test('every Diagram and DiagramSteps is followed by a Diagram: paragraph', () => {
   for (const page of pages) {
-    for (const m of page.body.matchAll(/^```mermaid\n[\s\S]*?^```\s*$/gm)) {
-      const next = page.body.slice(m.index + m[0].length).trimStart();
-      assert.ok(/^(Diagram:|<figcaption)/.test(next), `${page.file}: a mermaid block has no description after it`);
+    for (const m of page.body.matchAll(/<Diagram(?:Steps)?\b[^>]*\/>/g)) {
+      assert.match(page.body.slice(m.index + m[0].length).trimStart(), /^Diagram:/, `${page.file}: a diagram has no Diagram: paragraph`);
     }
   }
 });

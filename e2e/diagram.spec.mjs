@@ -46,3 +46,60 @@ for (const path of [PAGE, '/build/how-a-change-ships/']) test(`diagram: no dupli
   const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((el) => el.id));
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
+
+// Every diagram on every page that has one: labels stay readable at 1280x800, and the fonts load once from the site.
+const PAGES = [
+  '/start-here/what-is-lodestar/',
+  PAGE,
+  '/run/repositories/',
+  '/run/identities-and-keys/',
+  '/run/github-settings-as-code/',
+  '/build/how-a-change-ships/',
+];
+
+for (const path of PAGES) test(`diagram: every label is 13px or more on desktop, ${path}`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(path);
+  const sizes = await page.locator('figure.diagram svg, figure.diagram-steps svg').evaluateAll((svgs) =>
+    svgs.flatMap((svg) => {
+      const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      if (!scale) return []; // a step that is not showing
+      return [...svg.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size').replace('px', '')) * scale);
+    }),
+  );
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
+});
+
+const nunito = (page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Nunito' && f.status === 'loaded').length;
+  });
+
+test('diagram: labels render in Nunito', async ({ page }) => {
+  await page.goto(PAGE);
+  const label = page.locator('figure.diagram svg text').first();
+  expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
+  expect(await nunito(page)).toBeGreaterThanOrEqual(1);
+  expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
+});
+
+test('diagram: labels render in Nunito on the steps page, at step 8', async ({ page }) => {
+  await page.goto('/build/how-a-change-ships/');
+  const figure = page.locator('figure.diagram-steps');
+  for (let i = 0; i < 7; i++) await figure.getByRole('button', { name: 'Next' }).click();
+  const label = figure.locator('li.step:visible svg text').first();
+  expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
+  expect(await nunito(page)).toBeGreaterThanOrEqual(1);
+  expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
+});
+
+test('diagram: one font rule per family on a steps page', async ({ page }) => {
+  await page.goto('/build/how-a-change-ships/');
+  const families = await page.evaluate(() =>
+    [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r) => r instanceof CSSFontFaceRule).map((r) => r.style.getPropertyValue('font-family')),
+  );
+  expect(families.filter((f, i) => families.indexOf(f) !== i)).toEqual([]);
+  expect(families.length).toBeGreaterThan(0);
+});

@@ -18,6 +18,8 @@ const dir = join(process.cwd(), 'src/generated/diagrams');
 const frames: { file: string; caption: string }[] = JSON.parse(readFileSync(join(dir, `${name}.frames.json`), 'utf8'));
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const escaped = escape(alt);
+// The frames carry no font: the whole diagram's @font-face rules, whose subset covers every frame, go in once.
+const fontRules = readFileSync(join(dir, `${name}.svg`), 'utf8').match(/@font-face\s*\{[^}]*\}/g)?.join('\n') ?? '';
 const steps = frames.map(({ file, caption }, i) => {
   const source = readFileSync(join(dir, file), 'utf8');
   const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
@@ -32,6 +34,7 @@ const steps = frames.map(({ file, caption }, i) => {
 ---
 
 <figure class="diagram-steps" tabindex="0" aria-label={alt}>
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute"><style set:html={fontRules} /></svg>
   <ol>
     {
       steps.map(({ svg, caption }, i) => (

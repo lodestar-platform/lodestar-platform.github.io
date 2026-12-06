@@ -48,3 +48,26 @@ test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
     frames.forEach((f, i) => assert.ok(f.name.startsWith(`${i + 1} `), `${name}: frame "${f.name}" is not step ${i + 1}`));
   }
 });
+
+test('diagram: every internal link points at a page, not a redirect', async () => {
+  const { redirects } = await import('../astro.config.mjs');
+  const docs = new URL('src/content/docs/', ROOT);
+  const files = new Set((await readdir(docs, { recursive: true })).map((f) => f.replace(/\.mdx?$/, '')));
+  for (const name of (await readdir(new URL('diagrams/', ROOT))).filter((f) => f.endsWith('.excalidraw'))) {
+    const scene = JSON.parse(await readFile(new URL(`diagrams/${name}`, ROOT), 'utf8'));
+    for (const { link } of scene.elements) {
+      if (!link?.startsWith('/')) continue;
+      assert.ok(!(link in redirects), `${name}: ${link} is a redirect`);
+      assert.ok(files.has(link === '/' ? 'index' : link.replace(/^\/|\/$/g, '')), `${name}: ${link} is no page`);
+    }
+  }
+});
+
+test('diagram: every source is used by a page', async () => {
+  const docs = new URL('src/content/docs/', ROOT);
+  const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
+  const text = (await Promise.all(files.map((f) => readFile(new URL(f, docs), 'utf8')))).join('\n');
+  for (const f of (await readdir(new URL('diagrams/', ROOT))).filter((n) => n.endsWith('.excalidraw'))) {
+    assert.ok(text.includes(`name="${f.slice(0, -'.excalidraw'.length)}"`), `${f} is used by no page`);
+  }
+});

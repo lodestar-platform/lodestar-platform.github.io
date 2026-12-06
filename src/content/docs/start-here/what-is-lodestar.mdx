@@ -4,6 +4,8 @@ description: What the Lodestar platform is for, and how its parts fit together.
 status: mixed
 ---
 
+import Diagram from '../../../components/Diagram.astro';
+
 Lodestar is a platform for software projects. Every project on it is built, checked, signed and delivered the same way.
 
 Some of it is built today and some is planned. Planned parts are marked with the phase that delivers them, such as Planned (P2). The [roadmap](/start-here/roadmap/) lists the phases.
@@ -26,28 +28,19 @@ Some of it is built today and some is planned. Planned parts are marked with the
 
 ## The parts at a glance
 
-```mermaid
-flowchart TD
-  dev([Developer]) -->|pull request| app[App repository, generated from the template]
-  app -->|calls shared workflows by version| pipelines[pipelines: shared workflows and gates. Planned P2]
-  pipelines -->|build, scan, sign, attest| registry[(Container registry: images and charts)]
-  pipelines -->|signed commit of rendered manifests| deploy[Private deployment repository. Planned P4]
-  deploy -->|pulled by| argo[Argo CD in each cluster. Planned P3]
-  argo -->|admission checks signer and evidence| cluster[Cluster environments: dev, qa, production]
-  infra[infra: cloud, identities, GitHub settings, project registry] -.->|project registry feeds| deploy
-```
+<Diagram name="what-is-lodestar" alt="Flow of a change from a developer to the clusters: a pull request in an app repository, the shared pipelines, the container registry, the private deployment repository, Argo CD and the cluster environments, with infra feeding the deployment repository." />
 
-Diagram: a developer opens a pull request in an app repository that was generated from the template. The app repository calls the shared workflows in `pipelines` by version. Those workflows build, scan, sign and attest images and charts, and store them in a container registry. They then commit the rendered manifests, signed, to a private deployment repository. Argo CD in each cluster pulls from that repository, and admission control checks each image's signer and evidence before it runs in dev, qa or production. The `infra` repository holds the cloud, the identities, the GitHub settings and the project registry, which feeds the deployment repository. Everything after the app repository is planned, in phases P2 to P4.
+Diagram: a developer opens a pull request in an app repository that was generated from the template. The app repository calls the shared workflows in `pipelines` by version. Those workflows build, scan, sign and attest images and charts, and store them in a container registry. They then commit the rendered manifests, signed, to a private deployment repository. Argo CD in each cluster pulls from that repository, and admission control checks each image's signer and evidence before it runs in dev and qa. Production is Planned (P6). The `infra` repository holds the cloud, the identities, the GitHub settings and the project registry, which feeds the deployment repository. Everything after the app repository is planned, in phases P2 to P6.
 
 ## The repositories
 
-- **App repositories** hold a project's code, its Dockerfiles, a thin chart, its environment values and thin caller workflows. They are generated from the <img src="/brand/fullstack-template.svg" alt="" width="24" height="24"> [template](https://github.com/lodestar-platform/fullstack_template). Generating new projects is Planned (P5).
-- <img src="/brand/pipelines.svg" alt="" width="24" height="24"> **[pipelines](https://github.com/lodestar-platform/pipelines)** will hold the shared workflows and actions, the gate profiles, the admission policy built from those profiles, and the Renovate preset. Planned (P2).
-- <img src="/brand/deploy.svg" alt="" width="24" height="24"> **A private deployment repository** will hold what runs where: cluster add-ons, tenants and each environment's rendered manifests. It is private because it holds the real environment values. Planned (P3).
+- **App repositories** hold a project's code, its Dockerfiles, a thin chart, its environment values and thin caller workflows. They are generated from the <img src="/brand/fullstack-template.svg" alt="" width="24" height="24" /> [template](https://github.com/lodestar-platform/fullstack_template). Generating new projects is Planned (P5).
+- <img src="/brand/pipelines.svg" alt="" width="24" height="24" /> **[pipelines](https://github.com/lodestar-platform/pipelines)** will hold the shared workflows and actions, the gate profiles, the admission policy built from those profiles, and the Renovate preset. Planned (P2).
+- <img src="/brand/deploy.svg" alt="" width="24" height="24" /> **A private deployment repository** will hold what runs where: cluster add-ons, tenants and each environment's rendered manifests. It is private because it holds the real environment values. Planned (P3).
 - **charts** will hold the shared library chart and the component charts, released as signed OCI artifacts. Planned (P2b).
-- <img src="/brand/infra.svg" alt="" width="24" height="24"> **[infra](https://github.com/lodestar-platform/infra)** holds the cloud foundations, the keyless identities and the GitHub settings as code. It will also hold the project registry. Planned (P3).
-- <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> **[.github](https://github.com/lodestar-platform/.github)** holds the organization profile and the brand icons.
-- <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> **[lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io)** is this site.
+- <img src="/brand/infra.svg" alt="" width="24" height="24" /> **[infra](https://github.com/lodestar-platform/infra)** holds the cloud foundations, the keyless identities and the GitHub settings as code. It will also hold the project registry. Planned (P3).
+- <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24" /> **[.github](https://github.com/lodestar-platform/.github)** holds the organization profile and the brand icons.
+- <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24" /> **[lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io)** is this site.
 
 [Repositories](/run/repositories/) has the detail.
 

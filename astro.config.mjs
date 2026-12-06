@@ -1,12 +1,8 @@
 // The platform documentation site: Astro + Starlight, built to static HTML for GitHub Pages.
-import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
-import rehypeMermaid from 'rehype-mermaid';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
-
-import { rehypeMermaidThemes } from './src/lib/mermaid-themes.mjs';
 
 // The three paths of the site, one sidebar each. A group with no page yet is left out until its phase adds one.
 export const topics = [
@@ -62,13 +58,6 @@ export default defineConfig({
   site: 'https://lodestar-platform.github.io',
   base: '/',
   redirects,
-  markdown: {
-    // Astro 7 defaults to the satteri processor; the mermaid rehype plugins need unified.
-    processor: unified({
-      // Build-time diagrams: inline SVG, no diagram JavaScript in the pages. A diagram that fails to render fails the build.
-      rehypePlugins: [rehypeMermaidThemes, [rehypeMermaid, { strategy: 'inline-svg' }]],
-    }),
-  },
   integrations: [
     starlight({
       title: 'Lodestar Platform',

@@ -1,5 +1,6 @@
 // Exports each diagrams/<name>.excalidraw to SVG in src/generated/diagrams/, once whole and once per frame.
 // @excalidraw/utils runs in Playwright's Chromium from a local server; its fonts are inlined in the bundle.
+// A frame's SVG has its @font-face rules stripped: the whole-diagram SVG keeps its own, and DiagramSteps inlines those once.
 // Exits 1 on a failed export, an SVG over 300 KB, or any request outside the local server.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -51,6 +52,10 @@ const exportSvg = async ({ scene, frameId, prefix }) => {
     if (!label) throw new Error(`a link has no text to name it: ${href}`);
     a.setAttribute('href', href.slice(0, at));
     a.setAttribute('aria-label', label);
+  }
+  for (const style of frameId ? svg.querySelectorAll('style') : []) {
+    style.textContent = style.textContent.replace(/@font-face\s*\{[^}]*\}/g, '');
+    if (!style.textContent.trim()) style.remove();
   }
   const ids = new Set([...svg.querySelectorAll('[id]')].map((el) => el.id));
   const rename = (id) => (ids.has(id) ? `${prefix}${id}` : id);
