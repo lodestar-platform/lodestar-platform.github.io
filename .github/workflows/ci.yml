@@ -64,7 +64,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
-      - run: make tools docs-install docs-test docs-build docs-a11y
+      - run: make tools docs-install docs-test docs-build docs-links-dist docs-a11y
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
