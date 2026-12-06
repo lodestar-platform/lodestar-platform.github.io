@@ -1,7 +1,7 @@
 // The step-through diagram (src/components/DiagramSteps.astro) on How a change ships.
 import { expect, test } from '@playwright/test';
 
-const PAGE = '/architecture/how-a-change-ships/';
+const PAGE = '/build/how-a-change-ships/';
 const M = 8;
 
 test('steps: keyboard and captions', async ({ page }) => {

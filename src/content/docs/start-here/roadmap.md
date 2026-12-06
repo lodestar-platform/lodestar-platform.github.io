@@ -2,8 +2,6 @@
 title: Roadmap
 description: The phases of the Lodestar platform, and which are done, in progress or planned.
 status: mixed
-sidebar:
-  order: 4
 ---
 
 The platform is built in phases. Each phase ends with an exit check that must pass before it counts as done. The phases have no dates.

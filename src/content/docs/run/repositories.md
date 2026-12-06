@@ -2,8 +2,6 @@
 title: Repositories
 description: The repositories of the Lodestar platform, what each holds, and how they depend on each other.
 status: mixed
-sidebar:
-  order: 1
 ---
 
 The platform is split into repositories by job. Each shared thing has exactly one home.
@@ -23,7 +21,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 ## How changes land
 
-- **`infra`, `fullstack_template` and this site's repository:** a ruleset on `main` requires a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge. [The organization](/architecture/the-organization/) describes the ruleset.
+- **`infra`, `fullstack_template` and this site's repository:** a ruleset on `main` requires a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
 - **Releases:** `pipelines` and charts will cut versioned releases with release-please. Planned (P2).
 - **infra:** CI plans every pull request. Changes are applied only with the platform owner's approval.
 - **The deployment repository:** signed commits only. Project branches are written only by the promotion job. Planned (P4).

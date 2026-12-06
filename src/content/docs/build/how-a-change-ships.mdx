@@ -2,8 +2,6 @@
 title: How a change ships
 description: How a change will travel from a pull request to a running cluster, through a signed deployment repository.
 status: planned
-sidebar:
-  order: 3
 ---
 
 import DiagramSteps from '../../../components/DiagramSteps.astro';
@@ -18,7 +16,7 @@ Diagram: a pull request in an app repository must pass its gates before it merge
 
 ## The deployment repository
 
-A private repository holds what runs where. It has one branch per trust level, and each branch accepts commits signed only by the keys for that level. [Identities and keys](/architecture/identities-and-keys/) describes the keys.
+A private repository holds what runs where. It has one branch per trust level, and each branch accepts commits signed only by the keys for that level. [Identities and keys](/run/identities-and-keys/) describes the keys.
 
 - **The platform branch** holds each cluster's bootstrap, its add-ons and its tenants. The add-ons include Argo CD itself, Kyverno with the generated policies, a deletion policy, External Secrets and backups. A tenant is one project environment's namespace, quota, network policy, access rules and Argo CD application. Only the platform owner's key signs this branch.
 - **A project's non-production branch** holds the rendered manifests for dev and qa, one folder per environment. Each folder also has a release file that records the image digests, the chart version and the source commit. The project's bot key signs it.

@@ -2,8 +2,6 @@
 title: What is Lodestar
 description: What the Lodestar platform is for, and how its parts fit together.
 status: mixed
-sidebar:
-  order: 1
 ---
 
 Lodestar is a platform for software projects. Every project on it is built, checked, signed and delivered the same way.
@@ -51,7 +49,7 @@ Diagram: a developer opens a pull request in an app repository that was generate
 - <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> **[.github](https://github.com/lodestar-platform/.github)** holds the organization profile and the brand icons.
 - <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24"> **[lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io)** is this site.
 
-[Repositories](/architecture/repositories/) has the detail.
+[Repositories](/run/repositories/) has the detail.
 
 ## One change, end to end
 
@@ -64,7 +62,7 @@ This is how a change will ship once the delivery phases are done. Planned (P4).
 5. qa follows by itself. Production follows a release tag, after the platform owner's review, with the same image digests.
 6. A failed deploy reverts by itself.
 
-[How a change ships](/architecture/how-a-change-ships/) has the detail.
+[How a change ships](/build/how-a-change-ships/) has the detail.
 
 ## What it is not
 

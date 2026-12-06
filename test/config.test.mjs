@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import config, { sidebar } from '../astro.config.mjs';
+import config, { redirects, topics } from '../astro.config.mjs';
 import { defaultPort } from '../playwright.config.mjs';
 
 test('site is https://lodestar-platform.github.io and base is /', () => {
@@ -10,11 +10,25 @@ test('site is https://lodestar-platform.github.io and base is /', () => {
   assert.equal(config.base, '/');
 });
 
-test("the sidebar's top-level labels are exactly the four sections", () => {
+test('the topics are exactly the three paths', () => {
   assert.deepEqual(
-    sidebar.map((item) => item.label),
-    ['Start here', 'Architecture', 'Runbooks', 'Decisions'],
+    topics.map((item) => item.label),
+    ['Start here', 'Build on Lodestar', 'Run Lodestar'],
   );
+});
+
+test('every redirect target exists', async () => {
+  assert.equal(Object.keys(redirects).length, 7);
+  for (const target of Object.values(redirects)) {
+    const base = new URL(`../src/content/docs${target.replace(/\/$/, '')}`, import.meta.url);
+    const found = await Promise.any(['.md', '.mdx', '/index.md', '/index.mdx'].map((e) => access(new URL(base.href + e))));
+    assert.equal(found, undefined, target);
+  }
+});
+
+test('no page is left under architecture, runbooks or decisions', async () => {
+  const files = await readdir(new URL('../src/content/docs/', import.meta.url), { recursive: true });
+  assert.deepEqual(files.filter((f) => /^(architecture|runbooks|decisions)(\/|$)/.test(f) && /\.mdx?$/.test(f)), []);
 });
 
 test('pnpm-workspace.yaml sets minimumReleaseAge to 10080', async () => {
