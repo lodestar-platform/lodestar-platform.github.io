@@ -55,6 +55,7 @@ const PAGES = [
   '/run/identities-and-keys/',
   '/run/github-settings-as-code/',
   '/build/how-a-change-ships/',
+  '/build/keyless-signing/',
 ];
 
 for (const path of PAGES) test(`diagram: every label is 13px or more on desktop, ${path}`, async ({ page }) => {

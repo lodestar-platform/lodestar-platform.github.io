@@ -1,0 +1,41 @@
+---
+title: Keyless signing
+description: How the template's CI signs each image with no stored key, and how to verify an image before you trust it.
+status: built
+---
+
+import DiagramSteps from '../../../components/DiagramSteps.astro';
+
+The template's CI signs every image it releases with cosign, and no signing key is stored anywhere. Sigstore's keyless signing ties each signature to the workflow that made it instead. [Identities and keys](/run/identities-and-keys/) describes the platform's identities.
+
+## How an image is signed
+
+<DiagramSteps name="keyless-signing" alt="Four steps of keyless signing: a CI job on main or a release tag asks GitHub for an OIDC token, the token proves who it is and gets a short-lived certificate, cosign signs the image digest, and the signing is recorded in a public transparency log." />
+
+Diagram: a CI job on `main` or a release tag asks GitHub for an OIDC token. The token proves which workflow and repository are running, and Sigstore issues a short-lived certificate for it. cosign signs the image digest with a key that exists only for that signing. The signing is recorded in Sigstore's public transparency log.
+
+- **Only `main` and release tags sign.** A pull request never pushes or signs an image.
+- **Only images that passed the gates are signed.** Signing waits until every image passed the vulnerability scan and the structure checks.
+- **The digest is signed, not a tag.** An image is a multi-platform index, and its signature and provenance are on the index digest, the one deploys use.
+- **The certificate names the build workflow.** It names the template's reusable build workflow and the ref it ran from, not the release workflow that called it.
+- **The run checks its own signature.** Right after signing, the run verifies the signature and fails if it doesn't pass.
+- **Attestations sit beside the signature.** Each image gets a build provenance attestation and SBOM attestations from GitHub's attestations, stored next to the image. GitHub offers these only to public repositories, or to private ones on GitHub Enterprise Cloud.
+- **The chart is signed the same way,** on release tags, by its own workflow.
+
+The transparency log is public. Keyless signing writes the repository's name, the workflow's ref and the commit into it, so even a private repository's name becomes visible there.
+
+## How to verify an image
+
+Verify by digest, never by tag, and check all three of these in the signing certificate:
+
+1. **The identity:** the template's reusable build workflow, at the ref you expect (`main` or a release tag).
+2. **The issuer:** GitHub Actions' OIDC issuer.
+3. **The repository claim:** the repository that ran the workflow.
+
+The identity and the issuer alone are not enough. Any repository can call a public reusable workflow, and its certificate then names the same workflow. Only the repository claim tells them apart.
+
+Check the provenance and the SBOM attestations as well, and limit them to the same signer workflow. The commands are in the template's [Verifying an image](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/security.md#verifying-an-image), and each release carries a `provenance.md` file with them filled in for its own digests.
+
+## Where the cluster checks it
+
+The template ships example Kyverno admission policies that refuse an image without this signature and provenance. The template's [admission control doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/admission-control.md) describes them. The platform's own check at admission is Planned (P3).
