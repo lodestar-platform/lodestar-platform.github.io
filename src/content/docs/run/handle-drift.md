@@ -22,7 +22,7 @@ Drift is a difference between the code and the real resources, caused by a chang
    - **It should stay.** Write it into the code in a pull request. The plan in the pull request should then show no change for it.
 3. **Let the next drift run close the issue.** To check sooner, start the drift run by hand.
 
-For the GitHub settings root, including a `FAIL` from the settings check, follow "When drift finds a change made by hand" in [Change a GitHub setting](/run/change-a-github-setting/).
+For the GitHub settings root, including a `FAIL` from the settings check, follow [Change a GitHub setting](/run/change-a-github-setting/#when-drift-finds-a-change-made-by-hand).
 
 ## Drift in an app's environments
 

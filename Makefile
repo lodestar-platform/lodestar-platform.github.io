@@ -62,7 +62,7 @@ docs-links:
 	@lychee --offline --no-progress --config lychee.toml --fallback-extensions md,mdx --exclude '/src/content/docs/brand/' --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
 
 docs-links-dist:
-	@lychee --offline --no-progress --config lychee.toml --root-dir "$(CURDIR)/dist" 'dist/**/*.html'
+	@lychee --offline --no-progress --config lychee.toml --index-files index.html --root-dir "$(CURDIR)/dist" 'dist/**/*.html'
 
 # pytest and PyYAML install from hash-pinned tools/requirements/test.txt into their own venv.
 test-py:
