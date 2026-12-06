@@ -20,17 +20,31 @@ test('diagrams: every source is valid', async () => {
   }
 });
 
-test('diagrams: every Diagram has alt and a Diagram: paragraph', async () => {
+test('diagrams: every Diagram and DiagramSteps has alt and a Diagram: paragraph', async () => {
   const docs = new URL('src/content/docs/', ROOT);
   const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
   let count = 0;
   for (const file of files) {
     const text = await readFile(new URL(file, docs), 'utf8');
-    for (const m of text.matchAll(/<Diagram\b[^>]*\/>/g)) {
+    for (const m of text.matchAll(/<Diagram(?:Steps)?\b[^>]*\/>/g)) {
       count++;
-      assert.ok(/\balt="[^"]*\S[^"]*"/.test(m[0]), `${file}: a Diagram has no alt`);
+      assert.ok(/\balt="[^"]*\S[^"]*"/.test(m[0]), `${file}: a diagram has no alt`);
       assert.match(text.slice(m.index + m[0].length).trimStart(), /^Diagram:/, `${file}: no Diagram: paragraph`);
     }
   }
   assert.ok(count > 0, 'no page uses <Diagram');
+});
+
+test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
+  const docs = new URL('src/content/docs/', ROOT);
+  const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
+  const steps = [];
+  for (const file of files) steps.push(...(await readFile(new URL(file, docs), 'utf8')).matchAll(/<DiagramSteps\b[^>]*name="([^"]+)"/g));
+  assert.ok(steps.length > 0, 'no page uses <DiagramSteps');
+  for (const [, name] of steps) {
+    const scene = JSON.parse(await readFile(new URL(`diagrams/${name}.excalidraw`, ROOT), 'utf8'));
+    const frames = scene.elements.filter((el) => el.type === 'frame');
+    assert.ok(frames.length > 1, `${name}: needs frames`);
+    frames.forEach((f, i) => assert.ok(f.name.startsWith(`${i + 1} `), `${name}: frame "${f.name}" is not step ${i + 1}`));
+  }
 });

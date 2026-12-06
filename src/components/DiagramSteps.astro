@@ -1,0 +1,96 @@
+---
+// A step-through Excalidraw diagram: src/generated/diagrams/<name>--NN.svg, one per frame, and <name>.frames.json
+// (make diagrams). Every step is in the HTML, so without JavaScript, or with reduced motion, all of them show in order.
+// Otherwise the script shows one at a time, with Previous, Play/Pause and Next. Each SVG is a whole picture of the flow
+// up to its step, and the last is the whole flow. `alt` names every SVG; a missing alt or file fails the build.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  alt: string;
+}
+
+const MIN_LABEL_PX = 12;
+const { name, alt } = Astro.props;
+if (!alt?.trim()) throw new Error(`DiagramSteps "${name}" has no alt`);
+const dir = join(process.cwd(), 'src/generated/diagrams');
+const frames: { file: string; caption: string }[] = JSON.parse(readFileSync(join(dir, `${name}.frames.json`), 'utf8'));
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const escaped = escape(alt);
+const steps = frames.map(({ file, caption }, i) => {
+  const source = readFileSync(join(dir, file), 'utf8');
+  const viewWidth = Number(source.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
+  const smallest = Math.min(...[...source.matchAll(/font-size="([\d.]+)/g)].map((m) => Number(m[1])));
+  const minWidth = Math.ceil((viewWidth * MIN_LABEL_PX) / smallest);
+  const svg = source.replace(
+    /^<svg\b/,
+    `<svg role="img" aria-label="${escaped} Step ${i + 1} of ${frames.length}: ${escape(caption)}" style="min-width: ${minWidth}px"`,
+  );
+  return { svg, caption };
+});
+---
+
+<figure class="diagram-steps" tabindex="0" aria-label={alt}>
+  <ol>
+    {
+      steps.map(({ svg, caption }, i) => (
+        <li class="step">
+          <Fragment set:html={svg} />
+          <p class="caption">
+            Step {i + 1} of {steps.length}: {caption}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<script>
+  // Adds the controls, and shows one step at a time. Play advances every 2.5 seconds, stops at the last step, and
+  // never loops. With reduced motion the steps stay as they are.
+  const STEP_MS = 2500;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const figure of document.querySelectorAll<HTMLElement>('figure.diagram-steps')) {
+      const steps = [...figure.querySelectorAll<HTMLElement>('li.step')];
+      const button = (label: string) => Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+      const previous = button('Previous');
+      const play = button('Play');
+      const next = button('Next');
+      const status = document.createElement('p');
+      status.className = 'status';
+      status.setAttribute('aria-live', 'polite');
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+      controls.append(previous, play, next, status);
+      figure.append(controls);
+      figure.classList.add('stepping');
+      let current = 0;
+      let spoken = false; // the live region stays empty until a control is used, so nothing is announced on load
+      let timer: number | undefined;
+      const stop = () => {
+        clearInterval(timer);
+        timer = undefined;
+        play.textContent = 'Play';
+      };
+      const show = (n: number) => {
+        current = n;
+        steps.forEach((step, i) => (step.hidden = i !== n));
+        previous.disabled = n === 0;
+        next.disabled = n === steps.length - 1;
+        if (spoken) status.textContent = steps[n].querySelector('.caption')!.textContent;
+        if (n === steps.length - 1) stop();
+      };
+      previous.addEventListener('click', () => ((spoken = true), stop(), show(current - 1)));
+      next.addEventListener('click', () => ((spoken = true), stop(), show(current + 1)));
+      play.addEventListener('click', () => {
+        spoken = true;
+        if (timer !== undefined) return stop();
+        if (current === steps.length - 1) show(0);
+        play.textContent = 'Pause';
+        timer = window.setInterval(() => show(current + 1), STEP_MS);
+      });
+      show(0);
+    }
+  }
+</script>
