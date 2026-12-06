@@ -51,8 +51,9 @@ docs-a11y:
 	@pnpm exec playwright test
 
 # Site links (/start-here/roadmap/) resolve to their source files through the .md and .mdx fallbacks.
+# /brand/ icons live in public/, outside this root: docs-links-dist and test/brand.test.mjs check them.
 docs-links:
-	@lychee --offline --no-progress --config lychee.toml --fallback-extensions md,mdx --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
+	@lychee --offline --no-progress --config lychee.toml --fallback-extensions md,mdx --exclude '/src/content/docs/brand/' --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
 
 docs-links-dist:
 	@lychee --offline --no-progress --config lychee.toml --root-dir "$(CURDIR)/dist" 'dist/**/*.html'

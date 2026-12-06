@@ -20,3 +20,9 @@
 button[data-open-modal] kbd {
   display: none !important;
 }
+
+/* Brand icons sit inline, in front of a repository's name (Starlight shows content images as blocks). */
+.sl-markdown-content img[src^='/brand/'] {
+  display: inline;
+  vertical-align: middle;
+}

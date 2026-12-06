@@ -15,6 +15,17 @@ export const sidebar = [
   { label: 'Decisions', items: [{ autogenerate: { directory: 'decisions' } }] },
 ];
 
+// The header mark, copied from the brand icons. Decorative: the site title beside it says the name.
+export const logo = { src: './src/assets/brand/lodestar-platform.svg', alt: '' };
+
+// Link previews use the brand's social card.
+const socialImage = 'https://lodestar-platform.github.io/brand/lodestar-platform-social.png';
+export const head = [
+  { tag: 'meta', attrs: { property: 'og:image', content: socialImage } },
+  { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Lodestar Platform' } },
+  { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage } },
+];
+
 export default defineConfig({
   site: 'https://lodestar-platform.github.io',
   base: '/',
@@ -30,6 +41,8 @@ export default defineConfig({
       title: 'Lodestar Platform',
       description: 'Documentation for the Lodestar platform: architecture, runbooks and decisions.',
       disable404Route: true,
+      logo,
+      head,
       customCss: ['./src/styles/custom.css'],
       sidebar,
       // Internal links and their #anchors; a broken one fails the build.
