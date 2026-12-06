@@ -1,0 +1,26 @@
+# pnpm reads its settings from this file.
+
+# The store and the cache live in the repository's gitignored .tools/, never under $HOME.
+storeDir: .tools/pnpm/store
+cacheDir: .tools/pnpm/cache
+
+# Resolve, and accept from the lockfile, only releases at least 7 days old (10080 minutes), transitive ones included.
+minimumReleaseAge: 10080
+
+# Only direct dependencies may come from git or a tarball URL.
+blockExoticSubdeps: true
+
+# Fail when a package's trust evidence drops (for example from provenance to none) against its earlier releases.
+trustPolicy: no-downgrade
+
+# Never download another pnpm, and keep pnpm's own record out of pnpm-lock.yaml.
+pmOnFail: ignore
+
+# No dependency build script runs: every package that declares one is denied here, and an install fails on one not listed.
+strictDepBuilds: true
+allowBuilds:
+  fsevents: false
+
+# mermaid (through mermaid-isomorphic and rehype-mermaid) pins katex to a 0.16 release with a known advisory; this takes the fixed 0.18 line. Drop the override once mermaid itself requires katex 0.18.2 or newer.
+overrides:
+  katex: '>=0.18.2 <0.19'
