@@ -1,0 +1,6 @@
+# Link check for the docs. `make docs-links` runs it offline (files and anchors); pages.yml runs it
+# online against the published site.
+include_fragments = "anchor-only"
+max_retries = 2
+timeout = 20
+accept = ["200..=299"]

@@ -35,6 +35,9 @@ run() {
 # Executable path(s) inside the unpacked artifact: "<relpath>:<link name>" (VER is the pinned version).
 exes_for() {
   case "$1" in
+    node) echo "node-v$VER-linux-x64/bin/node:node" ;;
+    pnpm) echo "pnpm:pnpm" ;;
+    lychee) echo "lychee-x86_64-unknown-linux-gnu/lychee:lychee" ;;
     *) echo "$1:$1" ;;
   esac
 }

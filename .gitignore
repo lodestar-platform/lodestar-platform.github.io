@@ -1,2 +1,9 @@
 # local toolchain
 /.tools/
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+__pycache__/
+.pytest_cache/
