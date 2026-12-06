@@ -35,9 +35,6 @@ run() {
 # Executable path(s) inside the unpacked artifact: "<relpath>:<link name>" (VER is the pinned version).
 exes_for() {
   case "$1" in
-    bats) echo "bats-core-$VER/bin/bats:bats" ;;
-    shellcheck) echo "shellcheck-v$VER/shellcheck:shellcheck" ;;
-    tflint-ruleset-google) echo "" ;;
     *) echo "$1:$1" ;;
   esac
 }
@@ -115,7 +112,7 @@ install_uv() { # pkg
 }
 
 install_pin() { # uses NAME VER URL SHA
-  local dest file plug
+  local dest file
   case "$URL" in
     uv:python)
       run env UV_PYTHON_BIN_DIR="$TOOLS_DIR/bin" uv python install "$VER"; return ;;
@@ -147,17 +144,8 @@ install_pin() { # uses NAME VER URL SHA
       TMP=""
     fi
   fi
-  if [[ "$NAME" == tflint-ruleset-google ]]; then
-    # tflint's plugin layout: <plugin dir>/<source>/<version>/<binary>; Makefile sets TFLINT_PLUGIN_DIR.
-    plug="$TOOLS_DIR/tflint-plugins/github.com/terraform-linters/$NAME/$VER"
-    run mkdir -p "$plug"
-    [[ "$DRY_RUN" == "true" || -f "$dest/$NAME" ]] || die "$NAME: '$NAME' not found in the artifact"
-    run chmod +x "$dest/$NAME"
-    run ln -sfn "$dest/$NAME" "$plug/$NAME"
-  else
-    run mkdir -p "$TOOLS_DIR/bin"
-    link_exes "$dest"
-  fi
+  run mkdir -p "$TOOLS_DIR/bin"
+  link_exes "$dest"
 }
 
 # split_row LINE: set NAME VER PLAT URL SHA from exactly five tab-separated, non-empty fields.
