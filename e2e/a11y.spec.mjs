@@ -1,12 +1,11 @@
 // Accessibility gate for the built site: axe scans every page in dist/sitemap-0.xml, in the light and the dark
-// theme, and fails on a serious or critical violation.
+// theme, and fails on any violation.
 import { readFileSync } from 'node:fs';
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const BLOCKING = new Set(['serious', 'critical']);
 
 const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
@@ -27,8 +26,7 @@ for (const path of pages) {
         ),
       );
       const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      const blocking = violations.filter((v) => BLOCKING.has(v.impact));
-      expect(blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+      expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
     });
   }
 }
