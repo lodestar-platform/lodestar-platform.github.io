@@ -1,0 +1,17 @@
+---
+title: How it fits together
+description: The Lodestar platform in context, with the people who use it and the systems around it.
+status: mixed
+sidebar:
+  order: 4
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+Lodestar sits between the people who use it and the two systems it runs on: GitHub and the cloud. Parts of it are planned, and the diagram marks them with their phase, such as Planned (P3). Each box links to the page that explains it.
+
+<Diagram name="how-it-fits-together" alt="Context diagram of the Lodestar platform, with the people who use it, GitHub and the cloud." />
+
+Diagram: an app developer opens pull requests, and the platform owner reviews, approves and applies changes. Lodestar keeps its code and settings on GitHub, in the repositories, and a private deployment repository is Planned (P3). GitHub Actions runs the plans, the drift checks and CI, and GitHub Pages publishes this documentation site. In the cloud, CI logs in through the identities without stored keys, and the few keys are in the secret store. Storing signed images in the container registry through the shared workflows is Planned (P2). Argo CD delivering to the clusters, for dev, qa and production, is Planned (P3).
+
+[What is Lodestar](/start-here/what-is-lodestar/) describes the parts, and [Repositories](/architecture/repositories/) lists the repositories.

@@ -3,12 +3,15 @@
 
 Usage: idscan.py [--names FILE] [--allow FILE] [--exclude GLOB]... PATH...
 Exit 0 when clean; else exit 1 with one `path:line: kind: excerpt` line per finding.
+An .excalidraw file is parsed instead: only its text, originalText, link and frame name values are scanned,
+and a finding reads `path:elements[i].field: kind: excerpt`.
 The excerpt keeps only the first two characters of the value.
 """
 import argparse
 import fnmatch
 import hashlib
 import ipaddress
+import json
 import os
 import re
 import sys
@@ -75,6 +78,20 @@ def files(paths):
             yield p
 
 
+def lines(path, data):
+    """(location, text) pairs to scan: each line, or each text field of an .excalidraw file's elements."""
+    text = data.decode("utf-8", "replace")
+    if not path.endswith(".excalidraw"):
+        return enumerate(text.splitlines(), 1)
+    fields = ("text", "originalText", "link", "name")
+    return (
+        (f"elements[{i}].{f}", el[f])
+        for i, el in enumerate(json.loads(text).get("elements", []))
+        for f in fields
+        if isinstance(el.get(f), str) and (f != "name" or el.get("type") == "frame")
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--names", default=TOOLS / "idscan-names.sha256")
@@ -90,7 +107,7 @@ def main():
         data = Path(path).read_bytes()
         if b"\0" in data:
             continue
-        for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+        for n, line in lines(path, data):
             for kind, value in findings(line, names):
                 if any(fnmatch.fnmatchcase(path, g) and k == kind and h == digest(value) for g, k, h in allow):
                     continue

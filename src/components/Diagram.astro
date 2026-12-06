@@ -1,0 +1,20 @@
+---
+// An Excalidraw diagram, inline: src/generated/diagrams/<name>.svg (make diagrams). `alt` names the SVG; its links stay
+// focusable. A missing alt or SVG fails the build.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  alt: string;
+}
+
+const { name, alt } = Astro.props;
+if (!alt?.trim()) throw new Error(`Diagram "${name}" has no alt`);
+const file = join(process.cwd(), 'src/generated/diagrams', `${name}.svg`);
+const escaped = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const svg = readFileSync(file, 'utf8')
+  .replace(/^<svg\b/, `<svg role="group" aria-label="${escaped}"`);
+---
+
+<figure class="diagram"><Fragment set:html={svg} /></figure>

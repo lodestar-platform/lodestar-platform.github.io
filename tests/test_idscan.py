@@ -1,5 +1,6 @@
 """scripts/idscan.py finds identifiers in text and prints only a masked excerpt."""
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -14,14 +15,14 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def scan(tmp_path, text, allow=""):
-    (tmp_path / "page.html").write_text(text, encoding="utf-8")
+def scan(tmp_path, text, allow="", name="page.html"):
+    (tmp_path / name).write_text(text, encoding="utf-8")
     names = tmp_path / "names.sha256"
     names.write_text(f"# test names\n{sha(SYNTHETIC)}\n", encoding="utf-8")
     allowfile = tmp_path / "allow.txt"
     allowfile.write_text(allow, encoding="utf-8")
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--names", str(names), "--allow", str(allowfile), str(tmp_path / "page.html")],
+        [sys.executable, str(SCRIPT), "--names", str(names), "--allow", str(allowfile), str(tmp_path / name)],
         capture_output=True, text=True, check=False,
     )
 
@@ -113,3 +114,21 @@ def test_the_built_html_is_scanned():
     recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nidscan:\n")[1].splitlines()[0]
     assert " dist/" in recipe + " "
     assert not [g for g in recipe.split("--exclude")[1:] if "html" in g.split()[0]]
+
+
+def excalidraw(*elements):
+    return json.dumps({"type": "excalidraw", "version": 2, "elements": list(elements), "files": {}})
+
+
+def test_excalidraw_text_fields_are_scanned(tmp_path):
+    text = {"type": "text", "text": "mail jane@corp.test", "originalText": "ok", "link": None}
+    link = {"type": "rectangle", "link": "mailto:jane@corp.test"}
+    r = scan(tmp_path, excalidraw(text, link), name="d.excalidraw")
+    assert r.returncode == 1
+    assert "d.excalidraw:elements[0].text: email: ja…" in r.stdout
+    assert "d.excalidraw:elements[1].link: email: ja…" in r.stdout
+
+
+def test_excalidraw_numbers_outside_text_pass(tmp_path):
+    el = {"type": "rectangle", "seed": 1234567890, "updated": 1765000000000, "link": None}
+    assert scan(tmp_path, excalidraw(el), name="d.excalidraw").returncode == 0
