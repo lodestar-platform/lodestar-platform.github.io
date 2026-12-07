@@ -111,7 +111,7 @@ def test_excluded_paths_are_skipped(tmp_path):
 
 
 def test_the_built_html_is_scanned():
-    recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nidscan:\n")[1].splitlines()[0]
+    recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nidscan:")[1].splitlines()[1]
     assert " dist/" in recipe + " "
     assert not [g for g in recipe.split("--exclude")[1:] if "html" in g.split()[0]]
 
@@ -138,3 +138,12 @@ def test_excalidraw_any_string_is_scanned(tmp_path):
     scene = json.dumps({"type": "excalidraw", "appState": {"name": "jane@corp.test"}, "elements": [], "files": {}})
     r = scan(tmp_path, scene, name="d.excalidraw")
     assert r.returncode == 1 and "d.excalidraw:appState.name: email: ja…" in r.stdout
+
+
+def test_image_scale_suffix_is_not_an_email(tmp_path):
+    assert scan(tmp_path, "icon@2x.png\na/b/brand@3x.webp\n").returncode == 0
+
+
+def test_email_next_to_image_name_still_found(tmp_path):
+    r = scan(tmp_path, "icon@2x.png someone@corp.test\n")
+    assert r.returncode == 1 and ":1: email: so…" in r.stdout

@@ -65,12 +65,17 @@ docs-links-dist:
 	@lychee --offline --no-progress --config lychee.toml --index-files index.html --root-dir "$(CURDIR)/dist" 'dist/**/*.html'
 
 # pytest and PyYAML install from hash-pinned tools/requirements/test.txt into their own venv.
-test-py:
-	@test -x .tools/uv-tools/test/bin/pytest || { uv venv --quiet --python "$$(uv python find --managed-python 3.13)" .tools/uv-tools/test \
-	  && uv pip install --quiet --python .tools/uv-tools/test/bin/python --require-hashes --no-deps -r tools/requirements/test.txt; }
-	@.tools/uv-tools/test/bin/python -m pytest -q tests
+VENV := .tools/uv-tools/test
+
+$(VENV)/.stamp: tools/requirements/test.txt
+	@uv venv --clear --quiet --python "$$(uv python find --managed-python 3.13)" $(VENV) \
+	  && uv pip install --quiet --python $(VENV)/bin/python --require-hashes --no-deps -r tools/requirements/test.txt \
+	  && touch $@
+
+test-py: $(VENV)/.stamp
+	@$(VENV)/bin/python -m pytest -q tests
 
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
-idscan:
-	@python3 scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ diagrams/ README.md dist/
+idscan: $(VENV)/.stamp
+	@$(VENV)/bin/python scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ diagrams/ README.md dist/
