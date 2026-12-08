@@ -60,9 +60,9 @@ A shared library chart and the component charts move out of the template into a 
 
 **Status:** Planned (P3).
 
-Argo CD is installed once, then manages itself and every cluster add-on from Git. The add-ons include Kyverno with the generated policies, a policy that guards deletions, backups with Velero, and secrets from the cloud's secret store. The project registry and the tenant generator arrive here, with the signing keys for the private deployment repository.
+Argo CD is installed once, then manages itself and every cluster add-on from Git. The add-ons include Kyverno with the generated policies, a policy that guards deletions, backups with Velero, and secrets from the cloud's secret store. Kyverno's admission controller runs three replicas, Kyverno's minimum for high availability, spread across nodes with a disruption budget: its webhooks fail closed, so with a single replica a node drain stops every Pod change, an operator's included. The project registry and the tenant generator arrive here, with the signing keys for the private deployment repository.
 
-**Exit check:** every add-on is synced and healthy. The cluster refuses an unsigned image, a commit signed with the wrong key, and an edit made in the GitHub web interface. The recovery drills are recorded, including a backup restore.
+**Exit check:** every add-on is synced and healthy. The cluster refuses an unsigned image, a commit signed with the wrong key, and an edit made in the GitHub web interface. The recovery drills are recorded, including a backup restore. A node drain under load keeps admissions working.
 
 ## P4: App delivery by GitOps
 
