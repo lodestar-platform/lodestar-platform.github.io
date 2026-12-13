@@ -6,53 +6,66 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
-.PHONY: help tools secrets actions check docs-install docs-test diagrams docs-build docs-a11y docs-links docs-links-dist test-py idscan
+# Old target name=new target name. Each old name keeps working until 2027-01-15 (see the end of this file).
+RENAMED := secrets=secrets-check actions=actions-check idscan=ids-check docs-test=unit-test docs-a11y=e2e-test test-py=python-test diagrams=diagrams-render
+old_of = $(firstword $(subst =, ,$(1)))
+new_of = $(lastword $(subst =, ,$(1)))
+
+.PHONY: help tools check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
+  unit-test e2e-test python-test diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
 
 help:
 	@printf 'Available Makefile commands:\n'
-	@printf '  %-8s %s\n' \
+	@printf '  %-16s %s\n' \
 	  help "List these commands (the default)" \
 	  tools "Install the pinned toolchain into ./.tools" \
-	  check "Run the gates: gitleaks, actionlint, zizmor, pytest" \
+	  check "Run the gates: secrets-check, actions-check, python-test" \
+	  test "Run every suite: unit-test, python-test, e2e-test (e2e-test needs docs-build)" \
+	  secrets-check "Scan the repository history for secrets (gitleaks)" \
+	  actions-check "Lint the workflows (actionlint, zizmor)" \
+	  ids-check "Scan the sources and the built site for identifiers (needs docs-build)" \
 	  docs-install "Install the docs site's dependencies (frozen lockfile)" \
-	  docs-test "Run the docs site's unit tests" \
-	  diagrams "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
+	  unit-test "Run the docs site's unit tests (node)" \
+	  e2e-test "Run the Playwright tests, axe included, on the built site (needs docs-build)" \
+	  python-test "Run the workflow and script tests (pytest, hash-pinned)" \
+	  diagrams-render "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
 	  docs-build "Build the docs site into dist/" \
-	  docs-a11y "Scan the built site with axe (needs docs-build)" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
-	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)" \
-	  test-py "Run the workflow tests (pytest, hash-pinned)" \
-	  idscan "Scan the sources and the built site for identifiers (needs docs-build)"
+	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)"
+	@printf '\nRenamed (until 2027-01-15):\n'
+	@printf '  %-16s %s\n' $(foreach r,$(RENAMED),$(call old_of,$(r)) "make $(call new_of,$(r))")
 
 tools:
 	@scripts/tools.sh install
 
-secrets:
+secrets-check:
 	@gitleaks git --redact --no-banner .
 
-actions:
+actions-check:
 	@actionlint
 	@zizmor --offline --no-progress .github
 
-check: secrets actions test-py
+check: secrets-check actions-check python-test
+
+test: unit-test python-test e2e-test
 
 docs-install:
 	@pnpm install --frozen-lockfile
 
-docs-test:
+unit-test:
 	@node --test tests/unit/
 
 # Excalidraw exports offline in Playwright's Chromium; any request outside its local server fails it.
-diagrams:
+diagrams-render:
 	@node scripts/export-diagrams.mjs
 
 # Excalidraw diagrams export at build time in headless Chromium.
 docs-build:
 	@pnpm exec playwright install chromium
-	@$(MAKE) --no-print-directory diagrams
+	@$(MAKE) --no-print-directory diagrams-render
 	@pnpm exec astro build
 
-docs-a11y:
+e2e-test:
 	@pnpm exec playwright install chromium
 	@pnpm exec playwright test
 
@@ -72,10 +85,18 @@ $(VENV)/.stamp: tools/requirements/test.txt
 	  && uv pip install --quiet --python $(VENV)/bin/python --require-hashes --no-deps -r tools/requirements/test.txt \
 	  && touch $@
 
-test-py: $(VENV)/.stamp
+python-test: $(VENV)/.stamp
 	@$(VENV)/bin/python -m pytest -q tests/python
 
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
-idscan: $(VENV)/.stamp
+ids-check: $(VENV)/.stamp
 	@$(VENV)/bin/python scripts/idscan.py --exclude 'dist/_astro/*.js' --exclude 'dist/pagefind/pagefind*' src/ public/ diagrams/ README.md dist/
+
+# The old names: print one line to stderr, then run the new target. Delete this block after 2027-01-15.
+define renamed
+$(1):
+	@echo '⚠ make $(1) is now make $(2); $(1) stops working on 2027-01-15' >&2
+	@$$(MAKE) --no-print-directory $(2)
+endef
+$(foreach r,$(RENAMED),$(eval $(call renamed,$(call old_of,$(r)),$(call new_of,$(r)))))

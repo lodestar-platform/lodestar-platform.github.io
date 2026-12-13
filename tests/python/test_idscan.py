@@ -111,7 +111,7 @@ def test_excluded_paths_are_skipped(tmp_path):
 
 
 def test_the_built_html_is_scanned():
-    recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nidscan:")[1].splitlines()[1]
+    recipe = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nids-check:")[1].splitlines()[1]
     assert " dist/" in recipe + " "
     assert not [g for g in recipe.split("--exclude")[1:] if "html" in g.split()[0]]
 
