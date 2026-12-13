@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { readdir, readFile } from 'node:fs/promises';
 
-const ROOT = new URL('../', import.meta.url);
+const ROOT = new URL('../../', import.meta.url);
 
 test('diagram: frames carry no font, whole diagrams do', async () => {
   const dir = new URL('src/generated/diagrams/', ROOT);

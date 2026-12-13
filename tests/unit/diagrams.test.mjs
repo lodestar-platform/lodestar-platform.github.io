@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const ROOT = new URL('../', import.meta.url);
+const ROOT = new URL('../../', import.meta.url);
 
 test('diagrams: every source is valid', async () => {
   const dir = new URL('diagrams/', ROOT);
@@ -50,7 +50,7 @@ test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
 });
 
 test('diagram: every internal link points at a page, not a redirect', async () => {
-  const { redirects } = await import('../astro.config.mjs');
+  const { redirects } = await import('../../astro.config.mjs');
   const docs = new URL('src/content/docs/', ROOT);
   const files = new Set((await readdir(docs, { recursive: true })).map((f) => f.replace(/\.mdx?$/, '')));
   for (const name of (await readdir(new URL('diagrams/', ROOT))).filter((f) => f.endsWith('.excalidraw'))) {

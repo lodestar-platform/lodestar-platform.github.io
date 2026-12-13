@@ -40,7 +40,7 @@ docs-install:
 	@pnpm install --frozen-lockfile
 
 docs-test:
-	@node --test test/
+	@node --test tests/unit/
 
 # Excalidraw exports offline in Playwright's Chromium; any request outside its local server fails it.
 diagrams:
@@ -57,7 +57,7 @@ docs-a11y:
 	@pnpm exec playwright test
 
 # Site links (/start-here/roadmap/) resolve to their source files through the .md and .mdx fallbacks.
-# /brand/ icons live in public/, outside this root: docs-links-dist and test/brand.test.mjs check them.
+# /brand/ icons live in public/, outside this root: docs-links-dist and tests/unit/brand.test.mjs check them.
 docs-links:
 	@lychee --offline --no-progress --config lychee.toml --fallback-extensions md,mdx --exclude '/src/content/docs/brand/' --root-dir "$(CURDIR)/src/content/docs" 'src/content/**/*.md' 'src/content/**/*.mdx' README.md
 
@@ -73,7 +73,7 @@ $(VENV)/.stamp: tools/requirements/test.txt
 	  && touch $@
 
 test-py: $(VENV)/.stamp
-	@$(VENV)/bin/python -m pytest -q tests
+	@$(VENV)/bin/python -m pytest -q tests/python
 
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.

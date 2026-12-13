@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const ROOT = new URL('../src/content/docs/', import.meta.url);
+const ROOT = new URL('../../src/content/docs/', import.meta.url);
 
 const files = (await readdir(ROOT, { recursive: true })).filter((f) => /\.mdx?$/.test(f));
 const pages = await Promise.all(

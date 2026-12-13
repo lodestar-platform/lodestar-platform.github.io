@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { access, readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import { logo } from '../astro.config.mjs';
+import { logo } from '../../astro.config.mjs';
 
-const ROOT = new URL('../', import.meta.url);
+const ROOT = new URL('../../', import.meta.url);
 
 test('the Starlight config sets a logo, and its file exists', async () => {
   assert.ok(logo?.src, 'no logo in astro.config.mjs');

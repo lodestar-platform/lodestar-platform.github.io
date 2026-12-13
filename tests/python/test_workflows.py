@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-WF = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+WF = Path(__file__).resolve().parent.parent.parent / ".github" / "workflows"
 
 
 def load(name):
