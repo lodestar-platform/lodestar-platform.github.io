@@ -14,11 +14,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PINS="${PINS:-$ROOT/tools/pins.tsv}"
 REQS="${REQS:-$ROOT/tools/requirements}"
 TOOLS_DIR="${TOOLS_DIR:-$ROOT/.tools}"
-DRY_RUN=false # only --dry-run sets it
-TMP="" PART=""
+readonly ROOT PINS REQS TOOLS_DIR
+dry_run=false # only --dry-run sets it
 
 die() { echo "tools: $*" >&2; exit 1; }
-cleanup() { rm -rf "${TMP:-}" "${PART:-}"; }
+cleanup() { rm -rf "${tmp:-}" "${part:-}"; }
 trap cleanup EXIT
 
 case "$(uname -s)-$(uname -m)" in
@@ -26,16 +26,17 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) PLATFORM=darwin-arm64 ;;
   *) die "unsupported platform $(uname -s)-$(uname -m)" ;;
 esac
+readonly PLATFORM
 
 # run: print the argv and execute nothing under --dry-run.
 run() {
-  if [[ "$DRY_RUN" == "true" ]]; then echo "  -> $*"; else "$@"; fi
+  if [[ "$dry_run" == "true" ]]; then echo "  -> $*"; else "$@"; fi
 }
 
-# Executable path(s) inside the unpacked artifact: "<relpath>:<link name>" (VER is the pinned version).
+# Executable path(s) inside the unpacked artifact: "<relpath>:<link name>" (pin_ver is the pinned version).
 exes_for() {
   case "$1" in
-    node) echo "node-v$VER-linux-x64/bin/node:node" ;;
+    node) echo "node-v$pin_ver-linux-x64/bin/node:node" ;;
     pnpm) echo "pnpm:pnpm" ;;
     lychee) echo "lychee-x86_64-unknown-linux-gnu/lychee:lychee" ;;
     *) echo "$1:$1" ;;
@@ -52,7 +53,7 @@ uv_exes_for() {
 verify() { # file sha256
   local got
   got="$(sha256sum "$1" | cut -d' ' -f1)"
-  [[ "$got" == "$2" ]] || die "checksum mismatch for $NAME $VER: expected $2, got $got; refusing to install"
+  [[ "$got" == "$2" ]] || die "checksum mismatch for $pin_name $pin_ver: expected $2, got $got; refusing to install"
 }
 
 # Interpreter for scripts/safe_extract.py: a system python3 >= 3.12, else the uv-managed one.
@@ -61,7 +62,7 @@ safe_python() {
     command -v python3
   else
     uv python find --managed-python "$(pin_version python)" 2>/dev/null \
-      || die "$NAME: needs python >= 3.12 (system python3 too old; run 'scripts/tools.sh install python')"
+      || die "$pin_name: needs python >= 3.12 (system python3 too old; run 'scripts/tools.sh install python')"
   fi
 }
 
@@ -69,14 +70,14 @@ safe_python() {
 safe_extract() { # archive dest
   local py
   py="$(safe_python)"
-  "$py" -I "$ROOT/scripts/safe_extract.py" "$1" "$2" || die "$NAME: unsafe archive; refusing to install"
+  "$py" -I "$ROOT/scripts/safe_extract.py" "$1" "$2" || die "$pin_name: unsafe archive; refusing to install"
 }
 
 link_exes() { # dir of the unpacked artifact
   local pair rel name
-  for pair in $(exes_for "$NAME"); do
+  for pair in $(exes_for "$pin_name"); do
     rel="${pair%%:*}"; name="${pair##*:}"
-    [[ "$DRY_RUN" == "true" || -f "$1/$rel" ]] || die "$NAME: '$rel' not found in the artifact"
+    [[ "$dry_run" == "true" || -f "$1/$rel" ]] || die "$pin_name: '$rel' not found in the artifact"
     run chmod +x "$1/$rel"
     run ln -sfn "$1/$rel" "$TOOLS_DIR/bin/$name"
   done
@@ -88,95 +89,95 @@ pin_version() { # name -> version of that pin (platform "any")
 
 install_uv() { # pkg
   local pkg="$1" req venv py exe pybin
-  req="$REQS/$NAME.txt"
-  [[ -f "$req" ]] || die "$NAME: missing hash-pinned requirements $req; refusing to install"
-  grep -qiE "^${pkg//./\\.}==${VER//./\\.}([[:space:]\\]|\$)" "$req" || die "$NAME: $req does not pin $pkg==$VER; refusing to install"
-  grep -q -- '--hash=sha256:' "$req" || die "$NAME: $req has no hashes; refusing to install"
+  req="$REQS/$pin_name.txt"
+  [[ -f "$req" ]] || die "$pin_name: missing hash-pinned requirements $req; refusing to install"
+  grep -qiE "^${pkg//./\\.}==${pin_ver//./\\.}([[:space:]\\]|\$)" "$req" || die "$pin_name: $req does not pin $pkg==$pin_ver; refusing to install"
+  grep -q -- '--hash=sha256:' "$req" || die "$pin_name: $req has no hashes; refusing to install"
   py="$(pin_version python)"
-  venv="$TOOLS_DIR/uv-tools/$NAME"
-  echo "==> $NAME $VER (uv, --require-hashes, python ${py:-default})"
+  venv="$TOOLS_DIR/uv-tools/$pin_name"
+  echo "==> $pin_name $pin_ver (uv, --require-hashes, python ${py:-default})"
   # The uv-managed interpreter by path, never a system python that happens to match 3.13.
-  if [[ "$DRY_RUN" == "true" ]]; then
+  if [[ "$dry_run" == "true" ]]; then
     pybin="<uv-managed python ${py:-3.13}>"
   else
     pybin="$(uv python find --managed-python "${py:-3.13}" 2>/dev/null || true)"
     if [[ -z "$pybin" ]]; then
       UV_PYTHON_BIN_DIR="$TOOLS_DIR/bin" uv python install "${py:-3.13}"
-      pybin="$(uv python find --managed-python "${py:-3.13}")" || die "$NAME: no uv-managed python ${py:-3.13}"
+      pybin="$(uv python find --managed-python "${py:-3.13}")" || die "$pin_name: no uv-managed python ${py:-3.13}"
     fi
   fi
   run rm -rf "$venv"
   run uv venv --quiet --python "$pybin" "$venv"
   run uv pip install --quiet --python "$venv/bin/python" --require-hashes --no-deps -r "$req"
   run mkdir -p "$TOOLS_DIR/bin"
-  for exe in $(uv_exes_for "$NAME"); do
+  for exe in $(uv_exes_for "$pin_name"); do
     run ln -sfn "$venv/bin/$exe" "$TOOLS_DIR/bin/$exe"
   done
 }
 
-install_pin() { # uses NAME VER URL SHA
-  local dest file
-  case "$URL" in
+install_pin() { # uses pin_name pin_ver pin_url pin_sha
+  local dest file tmp="" part=""
+  case "$pin_url" in
     uv:python)
-      run env UV_PYTHON_BIN_DIR="$TOOLS_DIR/bin" uv python install "$VER"; return ;;
-    uv:*) install_uv "${URL#uv:}"; return ;;
+      run env UV_PYTHON_BIN_DIR="$TOOLS_DIR/bin" uv python install "$pin_ver"; return ;;
+    uv:*) install_uv "${pin_url#uv:}"; return ;;
   esac
-  dest="$TOOLS_DIR/opt/$NAME-$VER"
-  if [[ -d "$dest" && "$DRY_RUN" != "true" ]]; then
-    echo "$NAME $VER already installed"
+  dest="$TOOLS_DIR/opt/$pin_name-$pin_ver"
+  if [[ -d "$dest" && "$dry_run" != "true" ]]; then
+    echo "$pin_name $pin_ver already installed"
   else
-    echo "==> $NAME $VER ($URL)"
-    if [[ "$DRY_RUN" == "true" ]]; then
-      echo "  -> download, verify sha256 $SHA, extract to $dest"
+    echo "==> $pin_name $pin_ver ($pin_url)"
+    if [[ "$dry_run" == "true" ]]; then
+      echo "  -> download, verify sha256 $pin_sha, extract to $dest"
     else
-      TMP="$(mktemp -d)"
-      file="$TMP/${URL##*/}"
-      curl -fsSL --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "$file" "$URL"
-      verify "$file" "$SHA"
-      PART="$dest.part"
-      rm -rf "$PART"
-      mkdir -p "$PART"
-      if [[ "$URL" == *.tar.* || "$URL" == *.tgz || "$URL" == *.zip ]]; then
-        safe_extract "$file" "$PART"
+      tmp="$(mktemp -d)"
+      file="$tmp/${pin_url##*/}"
+      curl -fsSL --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "$file" "$pin_url"
+      verify "$file" "$pin_sha"
+      part="$dest.part"
+      rm -rf "$part"
+      mkdir -p "$part"
+      if [[ "$pin_url" == *.tar.* || "$pin_url" == *.tgz || "$pin_url" == *.zip ]]; then
+        safe_extract "$file" "$part"
       else
-        cp "$file" "$PART/$NAME"
+        cp "$file" "$part/$pin_name"
       fi
-      mv "$PART" "$dest"
-      PART=""
-      rm -rf "$TMP"
-      TMP=""
+      mv "$part" "$dest"
+      part=""
+      rm -rf "$tmp"
+      tmp=""
     fi
   fi
   run mkdir -p "$TOOLS_DIR/bin"
   link_exes "$dest"
 }
 
-# split_row LINE: set NAME VER PLAT URL SHA from exactly five tab-separated, non-empty fields.
+# split_row LINE: set pin_name pin_ver pin_plat pin_url pin_sha from exactly five tab-separated, non-empty fields.
 split_row() {
   local line="$1" rest tabs
   tabs="${line//[^$'\t']/}"
   [[ ${#tabs} -eq 4 ]] || die "malformed pin (need exactly 5 tab-separated fields): $line"
-  NAME="${line%%$'\t'*}"; rest="${line#*$'\t'}"
-  VER="${rest%%$'\t'*}"; rest="${rest#*$'\t'}"
-  PLAT="${rest%%$'\t'*}"; rest="${rest#*$'\t'}"
-  URL="${rest%%$'\t'*}"; SHA="${rest#*$'\t'}"
-  [[ -n "$NAME" && -n "$VER" && -n "$PLAT" && -n "$URL" && -n "$SHA" ]] || die "malformed pin (empty field): $line"
+  pin_name="${line%%$'\t'*}"; rest="${line#*$'\t'}"
+  pin_ver="${rest%%$'\t'*}"; rest="${rest#*$'\t'}"
+  pin_plat="${rest%%$'\t'*}"; rest="${rest#*$'\t'}"
+  pin_url="${rest%%$'\t'*}"; pin_sha="${rest#*$'\t'}"
+  [[ -n "$pin_name" && -n "$pin_ver" && -n "$pin_plat" && -n "$pin_url" && -n "$pin_sha" ]] || die "malformed pin (empty field): $line"
 }
 
 cmd_install() {
-  local wanted=" $* " found=" " line n NAME VER PLAT URL SHA
+  local wanted=" $* " found=" " line n pin_name pin_ver pin_plat pin_url pin_sha
   [[ -r "$PINS" ]] || die "cannot read $PINS"
   while IFS= read -r line || [[ -n "$line" ]]; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     split_row "$line"
-    [[ "$PLAT" == any || "$PLAT" == "$PLATFORM" ]] || continue
-    [[ $# -eq 0 || "$wanted" == *" $NAME "* ]] || continue
-    found+="$NAME "
-    [[ "$URL" == uv:* || "$SHA" =~ ^[0-9a-f]{64}$ ]] || die "$NAME: pin has no sha256"
+    [[ "$pin_plat" == any || "$pin_plat" == "$PLATFORM" ]] || continue
+    [[ $# -eq 0 || "$wanted" == *" $pin_name "* ]] || continue
+    found+="$pin_name "
+    [[ "$pin_url" == uv:* || "$pin_sha" =~ ^[0-9a-f]{64}$ ]] || die "$pin_name: pin has no sha256"
     install_pin
   done < "$PINS"
   for n in "$@"; do [[ "$found" == *" $n "* ]] || die "no pin named '$n' for $PLATFORM"; done
-  if [[ "$DRY_RUN" == "true" ]]; then echo "dry-run: nothing was installed"; else echo "done: tools in $TOOLS_DIR/bin"; fi
+  if [[ "$dry_run" == "true" ]]; then echo "dry-run: nothing was installed"; else echo "done: tools in $TOOLS_DIR/bin"; fi
 }
 
 cmd_list() {
@@ -184,8 +185,8 @@ cmd_list() {
 }
 
 args=()
-for a in "$@"; do
-  if [[ "$a" == --dry-run ]]; then DRY_RUN=true; else args+=("$a"); fi
+for arg in "$@"; do
+  if [[ "$arg" == --dry-run ]]; then dry_run=true; else args+=("$arg"); fi
 done
 set -- "${args[@]:-}"
 case "${1:-}" in
