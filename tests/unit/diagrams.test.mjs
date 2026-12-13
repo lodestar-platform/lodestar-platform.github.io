@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const ROOT = new URL('../../', import.meta.url);
 
-test('diagrams: every source is valid', async () => {
+test('every diagram source is valid', async () => {
   const dir = new URL('diagrams/', ROOT);
   const names = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.excalidraw'));
   assert.ok(names.length > 0, 'no diagrams/*.excalidraw source');
@@ -20,7 +20,7 @@ test('diagrams: every source is valid', async () => {
   }
 });
 
-test('diagrams: every Diagram and DiagramSteps has alt and a Diagram: paragraph', async () => {
+test('every Diagram and DiagramSteps has alt and a Diagram: paragraph', async () => {
   const docs = new URL('src/content/docs/', ROOT);
   const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
   let count = 0;
@@ -35,7 +35,7 @@ test('diagrams: every Diagram and DiagramSteps has alt and a Diagram: paragraph'
   assert.ok(count > 0, 'no page uses <Diagram');
 });
 
-test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
+test('DiagramSteps is used and its frames are numbered', async () => {
   const docs = new URL('src/content/docs/', ROOT);
   const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
   const steps = [];
@@ -49,7 +49,7 @@ test('diagrams: DiagramSteps is used and its frames are numbered', async () => {
   }
 });
 
-test('diagram: every internal link points at a page, not a redirect', async () => {
+test('every diagram internal link points at a page, not a redirect', async () => {
   const { redirects } = await import('../../astro.config.mjs');
   const docs = new URL('src/content/docs/', ROOT);
   const files = new Set((await readdir(docs, { recursive: true })).map((f) => f.replace(/\.mdx?$/, '')));
@@ -63,7 +63,7 @@ test('diagram: every internal link points at a page, not a redirect', async () =
   }
 });
 
-test('diagram: every source is used by a page', async () => {
+test('every diagram source is used by a page', async () => {
   const docs = new URL('src/content/docs/', ROOT);
   const files = (await readdir(docs, { recursive: true })).filter((f) => f.endsWith('.mdx'));
   const text = (await Promise.all(files.map((f) => readFile(new URL(f, docs), 'utf8')))).join('\n');
@@ -74,7 +74,7 @@ test('diagram: every source is used by a page', async () => {
 
 const allowedLink = (link) => (link.startsWith('/') && !link.startsWith('//')) || link.startsWith('https://');
 
-test('diagram: every link in a source is a site path or https', async () => {
+test('every link in a diagram source is a site path or https', async () => {
   const dir = new URL('diagrams/', ROOT);
   for (const name of (await readdir(dir)).filter((f) => f.endsWith('.excalidraw'))) {
     const scene = JSON.parse(await readFile(new URL(name, dir), 'utf8'));
@@ -84,7 +84,7 @@ test('diagram: every link in a source is a site path or https', async () => {
   }
 });
 
-test('diagram: the export fails on a javascript: link', async () => {
+test('the diagram export fails on a javascript: link', async () => {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
   const { spawnSync } = await import('node:child_process');
   const { tmpdir } = await import('node:os');

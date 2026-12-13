@@ -35,7 +35,7 @@ def run(base):
                           capture_output=True, text=True, env={"PATH": env_path}, timeout=120)
 
 
-def test_every_sitemap_page_is_checked(tmp_path):
+def test_live_links_checks_every_sitemap_page(tmp_path):
     server, base = serve("pass-every-link", tmp_path)
     try:
         assert run(base).returncode == 0
@@ -50,7 +50,7 @@ def test_every_sitemap_page_is_checked(tmp_path):
         server.shutdown()
 
 
-def test_an_empty_sitemap_fails(tmp_path):
+def test_live_links_fails_on_an_empty_sitemap(tmp_path):
     server, base = serve("pass-every-link", tmp_path, sitemap="<urlset></urlset>\n")
     try:
         r = run(base)
@@ -60,7 +60,7 @@ def test_an_empty_sitemap_fails(tmp_path):
         server.shutdown()
 
 
-def test_an_unreachable_sitemap_fails_before_lychee():
+def test_live_links_fails_on_an_unreachable_sitemap_before_lychee():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

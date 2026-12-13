@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const PAGE = '/start-here/how-it-fits-together/';
 
-test('diagram: inline with an accessible name', async ({ page }) => {
+test('a diagram renders inline with an accessible name', async ({ page }) => {
   await page.goto(PAGE);
   const svg = page.locator('figure.diagram svg').first();
   await expect(svg).toHaveAccessibleName(/\S/);
@@ -11,7 +11,7 @@ test('diagram: inline with an accessible name', async ({ page }) => {
   await expect(svg).toHaveAccessibleName(alt);
 });
 
-test('diagram: dark theme applies the filter', async ({ page }) => {
+test('the dark theme applies the filter to a diagram', async ({ page }) => {
   await page.goto(PAGE);
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   const filter = await page.locator('figure.diagram svg').first().evaluate((el) => getComputedStyle(el).filter);
@@ -25,7 +25,7 @@ const labelSizes = (page) =>
     return [...svg.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size').replace('px', '')) * scale);
   });
 
-test('diagram: labels are 13px or more on desktop', async ({ page }) => {
+test('diagram labels are 13px or more on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(PAGE);
   const sizes = await labelSizes(page);
@@ -33,7 +33,7 @@ test('diagram: labels are 13px or more on desktop', async ({ page }) => {
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
 });
 
-test('diagram: scrolls rather than shrinks on a phone', async ({ page }) => {
+test('a diagram scrolls rather than shrinks on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(PAGE);
   expect(Math.min(...(await labelSizes(page)))).toBeGreaterThanOrEqual(12);
@@ -78,7 +78,7 @@ const nunito = (page) =>
     return [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Nunito' && f.status === 'loaded').length;
   });
 
-test('diagram: labels render in Nunito', async ({ page }) => {
+test('diagram labels render in Nunito', async ({ page }) => {
   await page.goto(PAGE);
   const label = page.locator('figure.diagram svg text').first();
   expect(await label.evaluate((t) => getComputedStyle(t).fontFamily)).toMatch(/^"?Nunito/);
@@ -86,7 +86,7 @@ test('diagram: labels render in Nunito', async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
 });
 
-test('diagram: labels render in Nunito on the steps page, at step 8', async ({ page }) => {
+test('diagram labels render in Nunito on the steps page, at step 8', async ({ page }) => {
   await page.goto('/build/how-a-change-ships/');
   const figure = page.locator('figure.diagram-steps');
   for (let i = 0; i < 7; i++) await figure.getByRole('button', { name: 'Next' }).click();
@@ -96,7 +96,7 @@ test('diagram: labels render in Nunito on the steps page, at step 8', async ({ p
   expect(await page.evaluate(() => document.fonts.check('16px Nunito'))).toBe(true);
 });
 
-test('diagram: one font rule per family on a steps page', async ({ page }) => {
+test('a steps page has one diagram font rule per family', async ({ page }) => {
   await page.goto('/build/how-a-change-ships/');
   const families = await page.evaluate(() =>
     [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((r) => r instanceof CSSFontFaceRule).map((r) => r.style.getPropertyValue('font-family')),

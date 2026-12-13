@@ -40,7 +40,7 @@ def test_deploy_job_has_only_contents_read_pages_write_id_token_write():
     assert writers == ["links"]
 
 
-def test_every_action_is_pinned_by_sha():
+def test_actions_are_pinned_by_sha():
     for f in WF.glob("*.yml"):
         for line in f.read_text().splitlines():
             m = re.search(r"uses:\s*(\S+)", line)
@@ -49,7 +49,7 @@ def test_every_action_is_pinned_by_sha():
                 assert re.search(r"# v\d", line), f"{f.name}: no version comment: {line.strip()}"
 
 
-def test_no_expression_inside_run():
+def test_run_steps_hold_no_expression():
     def runs(node):
         if isinstance(node, dict):
             for k, v in node.items():
@@ -66,7 +66,7 @@ def test_no_expression_inside_run():
             assert "${{" not in r, f"{f.name}: {r}"
 
 
-def test_no_bytecode_is_tracked():
+def test_repository_tracks_no_bytecode():
     import subprocess
 
     files = subprocess.run(["git", "ls-files"], cwd=WF, capture_output=True, text=True, check=True).stdout.splitlines()

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const PAGE = '/build/how-a-change-ships/';
 const M = 8;
 
-test('steps: keyboard and captions', async ({ page }) => {
+test('steps respond to the keyboard and show captions', async ({ page }) => {
   await page.goto(PAGE);
   const figure = page.locator('figure.diagram-steps');
   const previous = figure.getByRole('button', { name: 'Previous' });
@@ -23,7 +23,7 @@ test('steps: keyboard and captions', async ({ page }) => {
   await expect(previous).toBeEnabled();
 });
 
-test('steps: play stops at the end', async ({ page }) => {
+test('step playback stops at the end', async ({ page }) => {
   await page.goto(PAGE);
   const figure = page.locator('figure.diagram-steps');
   await figure.getByRole('button', { name: 'Play' }).click();
@@ -35,7 +35,7 @@ test('steps: play stops at the end', async ({ page }) => {
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
-  test('steps: reduced motion shows all', async ({ page }) => {
+  test('steps all show under reduced motion', async ({ page }) => {
     await page.goto(PAGE);
     await expect(page.locator('figure.diagram-steps li.step:visible')).toHaveCount(M);
     await expect(page.locator('figure.diagram-steps button')).toHaveCount(0);
@@ -44,13 +44,13 @@ test.describe('reduced motion', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('steps: no-JS shows all', async ({ page }) => {
+  test('steps all show without JavaScript', async ({ page }) => {
     await page.goto(PAGE);
     await expect(page.locator('figure.diagram-steps li.step:visible')).toHaveCount(M);
   });
 });
 
-test('steps: ids are unique and labels are 13px or more', async ({ page }) => {
+test('step ids are unique and step labels are 13px or more', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(PAGE);
   const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((el) => el.id));
@@ -62,7 +62,7 @@ test('steps: ids are unique and labels are 13px or more', async ({ page }) => {
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
 });
 
-test('steps: each SVG is a group with a name, so its links stay reachable', async ({ page }) => {
+test('each step SVG is a group with a name, so its links stay reachable', async ({ page }) => {
   await page.goto(PAGE);
   const svgs = page.locator('figure.diagram-steps li.step > svg');
   await expect(svgs).toHaveCount(M);
