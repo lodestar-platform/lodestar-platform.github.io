@@ -46,7 +46,7 @@ The weekly settings check verifies that the baseline is still attached and still
 
 ## Commit e-mails
 
-Commits use GitHub's noreply address, never a personal e-mail. GitHub refuses a push whose commits would expose a private address. [`infra`'s operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/github-settings.md#132-the-github-noreply-address) shows how to set the address.
+Commits use GitHub's noreply address, never a personal e-mail. GitHub refuses a push whose commits would expose a private address. [`infra`'s operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/operate.md#132-the-github-noreply-address) shows how to set the address.
 
 ## The `SETTINGS_AS_CODE` marker
 

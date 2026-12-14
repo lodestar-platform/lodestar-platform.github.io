@@ -46,4 +46,4 @@ Diagram: a pull request that changes the `github/` root gets a plan and a settin
 - **Weekly drift.** Every week, CI plans the root against the live settings and runs the check. A difference opens or updates one issue, "Drift detected in github". A `FAIL` from the check fails the run. A clean run closes the issue.
 - **Destroy guards.** Deleting a repository, a ruleset, an environment, an Actions permission, the marker or a Pages site trips a GitHub destroy guard, with its own switch. The owner's apply runs the same guards with every switch off, so the normal apply can't delete any of these.
 
-The exact commands are in [`infra`'s `github/` README](https://github.com/lodestar-platform/infra/tree/main/github) and its [operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/github-settings.md).
+The exact commands are in [`infra`'s `github/` README](https://github.com/lodestar-platform/infra/tree/main/github) and its [operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-settings-and-export.md).
