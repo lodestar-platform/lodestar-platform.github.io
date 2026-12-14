@@ -101,7 +101,7 @@ STUB
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
   printf '#!/bin/sh\necho $$ >"%s/curl.pid"\nexec sleep 60\n' "${BATS_TEST_TMPDIR}" >"${BATS_TEST_TMPDIR}/stubs/curl"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/curl"
-  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" "${ROOT}/scripts/tools.sh" install kind >/dev/null 2>&1 &
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" "${ROOT}/scripts/tools.sh" install kind >/dev/null 2>&1 3>&- & # 3>&-: a failed assertion must not leave bats waiting on the stub
   pid=$!
   for _ in $(seq 100); do
     [ -s "${BATS_TEST_TMPDIR}/curl.pid" ] && break
@@ -117,6 +117,7 @@ STUB
   alive=0
   ! kill -0 "${pid}" 2>/dev/null || alive=1
   kill "$(cat "${BATS_TEST_TMPDIR}/curl.pid")" # the test's own stub child
+  rc=0
   wait "${pid}" || rc=$?
   [ "${alive}" -eq 0 ]
   [ "${rc}" -ne 0 ]
