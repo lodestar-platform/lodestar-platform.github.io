@@ -17,6 +17,15 @@ The tests live in `tests/unit/` (node), `tests/e2e/` (Playwright) and `tests/pyt
 
 The Pages workflow publishes the site on a push to main and checks its links online every week. It opens an issue when they break and closes it when they pass.
 
+## Scripts
+
+- `scripts/tools.sh`: installs the pinned, checksum-verified tools into `.tools/` (`make tools`, `make scripts-tools`), or lists the pins.
+  - Usage: `scripts/tools.sh [--dry-run] install [name...]` or `scripts/tools.sh list`.
+  - Exit codes: 0 done; 1 any failure (bad usage, unsupported platform, checksum mismatch, download error).
+- `scripts/live-links.sh`: reads the live site's sitemap with curl and runs lychee on every URL in it; the Pages workflow runs it every week.
+  - Usage: `scripts/live-links.sh BASE_URL [lychee args...]` (`BASE_URL` ends with a slash); `scripts/live-links.sh -h` prints the help.
+  - Exit codes: 0 every link passed; 1 the sitemap lists no URLs; 2 usage error; 127 curl, grep, sed or lychee is missing; otherwise curl's code (sitemap unreadable) or lychee's (its 2 means broken links).
+
 ## Contributing
 
 - Pull request titles follow Conventional Commits, for example `docs: fix a typo`.
