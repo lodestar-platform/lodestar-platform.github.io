@@ -4,6 +4,10 @@ SHELL := /bin/bash
 
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
+# make tools installs TOOLS_BASE (what every CI job and pages.yml download); the shell tools come with tools-shell.
+TOOLS_BASE := gitleaks python actionlint zizmor node pnpm lychee
+TOOLS_SHELL := shellcheck shfmt bats
+
 export PLAYWRIGHT_BROWSERS_PATH := $(CURDIR)/.tools/ms-playwright
 
 # Old target name=new target name. Each old name keeps working until 2027-01-15 (see the end of this file).
@@ -11,14 +15,15 @@ RENAMED := secrets=secrets-check actions=actions-check idscan=ids-check docs-tes
 old_of = $(firstword $(subst =, ,$(1)))
 new_of = $(lastword $(subst =, ,$(1)))
 
-.PHONY: help tools check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
-  unit-test e2e-test python-test diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
+.PHONY: help tools tools-shell check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
+  unit-test e2e-test python-test bats diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
 
 help:
 	@printf 'Available Makefile commands:\n'
 	@printf '  %-16s %s\n' \
 	  help "List these commands (the default)" \
-	  tools "Install the pinned toolchain into ./.tools" \
+	  tools "Install the pinned toolchain into ./.tools (not the shell tools)" \
+	  tools-shell "Install the pinned shell tools (shellcheck, shfmt, bats)" \
 	  check "Run the gates: secrets-check, actions-check, python-test" \
 	  test "Run every suite: unit-test, python-test, e2e-test (e2e-test needs docs-build)" \
 	  secrets-check "Scan the repository history for secrets (gitleaks)" \
@@ -28,6 +33,7 @@ help:
 	  unit-test "Run the docs site's unit tests (node)" \
 	  e2e-test "Run the Playwright tests, axe included, on the built site (needs docs-build)" \
 	  python-test "Run the workflow and script tests (pytest, hash-pinned)" \
+	  bats "Run the shell script tests (bats, tests/*.bats)" \
 	  diagrams-render "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
 	  docs-build "Build the docs site into dist/" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
@@ -36,7 +42,10 @@ help:
 	@printf '  %-16s %s\n' $(foreach r,$(RENAMED),$(call old_of,$(r)) "make $(call new_of,$(r))")
 
 tools:
-	@scripts/tools.sh install
+	@scripts/tools.sh install $(TOOLS_BASE)
+
+tools-shell:
+	@scripts/tools.sh install $(TOOLS_SHELL)
 
 secrets-check:
 	@gitleaks git --redact --no-banner .
@@ -87,6 +96,9 @@ $(VENV)/.stamp: tools/requirements/test.txt
 
 python-test: $(VENV)/.stamp
 	@$(VENV)/bin/python -m pytest -q tests/python
+
+bats: tools-shell
+	@bats tests/*.bats
 
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
