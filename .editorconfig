@@ -1,4 +1,4 @@
-# Shell style for editors; `make shfmt` passes the same settings as flags (shfmt -i 2 -ci), as orrery does.
+# Shell style for editors; `make scripts-lint` passes the same settings as flags (shfmt -i 2 -ci), as orrery does.
 root = true
 
 [*.{sh,bash}]

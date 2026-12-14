@@ -11,7 +11,7 @@ cap() { systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 "$
 cap make tools                # the pinned tools into .tools/bin
 cap make docs-install         # the site's dependencies
 cap make check                # secrets-check, actions-check, python-test, scripts-check
-cap make scripts-check         # shellcheck, shfmt and bats over scripts/ and tests/*.bats
+cap make scripts-check        # shellcheck, shfmt and bats over scripts/ and tests/*.bats
 cap make unit-test            # node tests in tests/unit/
 cap make docs-build           # build into dist/ (needs Chromium for the diagrams)
 cap make e2e-test             # Playwright and axe on dist/ (tests/e2e/; needs docs-build)
