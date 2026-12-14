@@ -4,9 +4,9 @@ The organization's public site, published with GitHub Pages from a workflow. The
 
 ## Checks
 
-`make help` lists every target. `make tools` installs the pinned, checksum-verified tools into `.tools/`. `make check` runs gitleaks, actionlint and zizmor (`secrets-check`, `actions-check`) plus the Python tests (`python-test`); `make test` runs the unit, Python and end-to-end suites. Each CI job runs these targets (after `make tools`):
+`make help` lists every target. `make tools` installs the pinned, checksum-verified tools into `.tools/` (`make tools-shell` adds the shell tools). `make check` runs gitleaks, actionlint and zizmor (`secrets-check`, `actions-check`) plus the Python tests (`python-test`); `make test` runs the unit, Python and end-to-end suites. Each CI job runs these targets (after `make tools`):
 
-- Repository: `secrets-check`
+- Repository: `secrets-check`, `bats` (after `make tools-shell`, which installs shellcheck, shfmt and bats)
 - Workflows: `actions-check`
 - Docs site: `docs-install unit-test docs-build docs-links-dist e2e-test`
 - Doc links: `docs-links` (offline lychee)

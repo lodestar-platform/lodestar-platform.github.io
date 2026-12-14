@@ -97,3 +97,20 @@ def test_links_job_closes_the_issue_when_links_pass():
     for name in ("Open or update the issue", "Close the issue when links pass"):
         run = by_name[name]["run"]
         assert ".title == $title" in run
+
+
+def test_every_pin_is_installed_by_tools_or_tools_shell():
+    root = WF.parent.parent
+    pins = {l.split("\t")[0] for l in (root / "tools/pins.tsv").read_text().splitlines() if l and l[0] != "#"}
+    mk = (root / "Makefile").read_text()
+    listed = set()
+    for var in ("TOOLS_BASE", "TOOLS_SHELL"):
+        listed |= set(re.search(rf"^{var} := (.*)$", mk, re.M).group(1).split())
+    assert pins == listed
+
+
+def test_only_the_repo_job_installs_the_shell_tools():
+    for name in ("ci.yml", "pages.yml"):
+        for job, body in load(name)["jobs"].items():
+            runs = " ".join(s.get("run", "") for s in body.get("steps", []))
+            assert ("tools-shell" in runs) == (name == "ci.yml" and job == "repo"), (name, job)
