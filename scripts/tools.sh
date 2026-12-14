@@ -36,6 +36,8 @@ run() {
 # Executable path(s) inside the unpacked artifact: "<relpath>:<link name>" (pin_ver is the pinned version).
 exes_for() {
   case "$1" in
+    bats) echo "bats-core-$pin_ver/bin/bats:bats" ;;
+    shellcheck) echo "shellcheck-v$pin_ver/shellcheck:shellcheck" ;;
     node) echo "node-v$pin_ver-linux-x64/bin/node:node" ;;
     pnpm) echo "pnpm:pnpm" ;;
     lychee) echo "lychee-x86_64-unknown-linux-gnu/lychee:lychee" ;;
