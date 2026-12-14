@@ -113,4 +113,4 @@ def test_only_the_repo_job_installs_the_shell_tools():
     for name in ("ci.yml", "pages.yml"):
         for job, body in load(name)["jobs"].items():
             runs = " ".join(s.get("run", "") for s in body.get("steps", []))
-            assert ("tools-shell" in runs) == (name == "ci.yml" and job == "repo"), (name, job)
+            assert ("scripts-tools" in runs) == (name == "ci.yml" and job == "repo"), (name, job)

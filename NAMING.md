@@ -10,7 +10,7 @@ The shared part is copied word for word from lodestar-platform/.github; it chang
 - **Prefix:** `PAGES_` (proposed; no setting carries it yet). The scripts read settings under bare names today (see the old names below).
 - **Area words:** the only first segments of make targets and `scripts/` names. The whole-system verbs of N4.1 stand alone.
 
-Area words: actions, diagrams, docs, e2e, ids, live, python, safe, secrets, tools, unit
+Area words: actions, diagrams, docs, e2e, ids, live, python, safe, scripts, secrets, tools, unit
 
 - **Old names still to move:**
   - the make targets `secrets`, `actions`, `idscan`, `docs-test`, `docs-a11y`, `test-py` and `diagrams`: aliases until 2027-01-15, then removed;
