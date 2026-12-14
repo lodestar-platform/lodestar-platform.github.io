@@ -33,7 +33,7 @@ help:
 	  unit-test "Run the docs site's unit tests (node)" \
 	  e2e-test "Run the Playwright tests, axe included, on the built site (needs docs-build)" \
 	  python-test "Run the workflow and script tests (pytest, hash-pinned)" \
-	  shellcheck "Lint scripts/*.sh (shellcheck, rules in .shellcheckrc)" \
+	  shellcheck "Lint scripts/*.sh and tests/*.bats (shellcheck, rules in .shellcheckrc)" \
 	  shfmt "Check the formatting of scripts/*.sh (shfmt -d -i 2 -ci; never rewrites)" \
 	  bats "Run the shell script tests (bats, tests/*.bats)" \
 	  diagrams-render "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
@@ -99,9 +99,9 @@ $(VENV)/.stamp: tools/requirements/test.txt
 python-test: $(VENV)/.stamp
 	@$(VENV)/bin/python -m pytest -q tests/python
 
-# shellcheck and shfmt cover the scripts. The bats files stay out of shellcheck (see the README).
+# shellcheck covers the scripts and the bats files; shfmt cannot parse bats, so it covers the scripts only.
 shellcheck: tools-shell
-	@shellcheck scripts/*.sh
+	@shellcheck scripts/*.sh tests/*.bats
 
 shfmt: tools-shell
 	@shfmt -d -i 2 -ci scripts/*.sh
