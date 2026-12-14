@@ -1,7 +1,7 @@
 name: CI
 
 # The same gates as `make check`, with the same pinned tools (`make tools` installs them from
-# tools/pins.tsv; the `repo` job alone adds the shell tools with `make tools-shell`).
+# tools/pins.tsv; the `repo` job alone adds the shell tools with `make scripts-tools`).
 # `CI OK` is the one required check.
 on:
   pull_request:
@@ -30,9 +30,9 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
-      - run: make tools tools-shell
+      - run: make tools scripts-tools
       - run: make secrets-check
-      - run: make shellcheck shfmt bats
+      - run: make scripts-check
 
   workflows:
     name: Workflows (actionlint, zizmor)

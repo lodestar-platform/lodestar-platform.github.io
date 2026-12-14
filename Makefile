@@ -4,7 +4,7 @@ SHELL := /bin/bash
 
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-# make tools installs TOOLS_BASE (what every CI job and pages.yml download); the shell tools come with tools-shell.
+# make tools installs TOOLS_BASE (what every CI job and pages.yml download); the shell tools come with scripts-tools.
 TOOLS_BASE := gitleaks python actionlint zizmor node pnpm lychee
 TOOLS_SHELL := shellcheck shfmt bats
 
@@ -15,16 +15,16 @@ RENAMED := secrets=secrets-check actions=actions-check idscan=ids-check docs-tes
 old_of = $(firstword $(subst =, ,$(1)))
 new_of = $(lastword $(subst =, ,$(1)))
 
-.PHONY: help tools tools-shell check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
-  unit-test e2e-test python-test shellcheck shfmt bats diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
+.PHONY: help tools scripts-tools check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
+  unit-test e2e-test python-test scripts-lint scripts-test scripts-check diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
 
 help:
 	@printf 'Available Makefile commands:\n'
 	@printf '  %-16s %s\n' \
 	  help "List these commands (the default)" \
 	  tools "Install the pinned toolchain into ./.tools (not the shell tools)" \
-	  tools-shell "Install the pinned shell tools (shellcheck, shfmt, bats)" \
-	  check "Run the gates: secrets-check, actions-check, python-test, shellcheck, shfmt, bats" \
+	  scripts-tools "Install the pinned shell tools (shellcheck, shfmt, bats)" \
+	  check "Run the gates: secrets-check, actions-check, python-test, scripts-check" \
 	  test "Run every suite: unit-test, python-test, e2e-test (e2e-test needs docs-build)" \
 	  secrets-check "Scan the repository history for secrets (gitleaks)" \
 	  actions-check "Lint the workflows (actionlint, zizmor)" \
@@ -33,9 +33,9 @@ help:
 	  unit-test "Run the docs site's unit tests (node)" \
 	  e2e-test "Run the Playwright tests, axe included, on the built site (needs docs-build)" \
 	  python-test "Run the workflow and script tests (pytest, hash-pinned)" \
-	  shellcheck "Lint scripts/*.sh and tests/*.bats (shellcheck, rules in .shellcheckrc)" \
-	  shfmt "Check the formatting of scripts/*.sh and tests/*.bats (shfmt -d -i 2 -ci; never rewrites)" \
-	  bats "Run the shell script tests (bats, tests/*.bats)" \
+	  scripts-lint "Lint scripts/*.sh and tests/*.bats: shellcheck, then shfmt -d (never rewrites)" \
+	  scripts-test "Run the shell script tests (bats, tests/*.bats)" \
+	  scripts-check "Run scripts-lint and scripts-test" \
 	  diagrams-render "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
 	  docs-build "Build the docs site into dist/" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
@@ -46,7 +46,7 @@ help:
 tools:
 	@scripts/tools.sh install $(TOOLS_BASE)
 
-tools-shell:
+scripts-tools:
 	@scripts/tools.sh install $(TOOLS_SHELL)
 
 secrets-check:
@@ -56,7 +56,7 @@ actions-check:
 	@actionlint
 	@zizmor --offline --no-progress .github
 
-check: secrets-check actions-check python-test shellcheck shfmt bats
+check: secrets-check actions-check python-test scripts-check
 
 test: unit-test python-test e2e-test
 
@@ -100,15 +100,15 @@ python-test: $(VENV)/.stamp
 	@$(VENV)/bin/python -m pytest -q tests/python
 
 # shellcheck and shfmt cover the scripts and the bats files (shfmt reads bats with -ln bats).
-shellcheck: tools-shell
+scripts-lint: scripts-tools
 	@shellcheck scripts/*.sh tests/*.bats
-
-shfmt: tools-shell
 	@shfmt -d -i 2 -ci scripts/*.sh
 	@shfmt -ln bats -d -i 2 -ci tests/*.bats
 
-bats: tools-shell
+scripts-test: scripts-tools
 	@bats tests/*.bats
+
+scripts-check: scripts-lint scripts-test
 
 # The excluded paths are built from dependencies (Starlight, Pagefind), not from this repository's content.
 # The content reaches dist/ as HTML, which stays scanned, and src/ is scanned too.
