@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   repo:
-    name: Repository (gitleaks)
+    name: Repository (gitleaks, shell)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -32,7 +32,7 @@ jobs:
           enable-cache: false
       - run: make tools tools-shell
       - run: make secrets-check
-      - run: make bats
+      - run: make shellcheck shfmt bats
 
   workflows:
     name: Workflows (actionlint, zizmor)
