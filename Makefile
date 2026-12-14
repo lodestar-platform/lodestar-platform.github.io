@@ -16,7 +16,7 @@ old_of = $(firstword $(subst =, ,$(1)))
 new_of = $(lastword $(subst =, ,$(1)))
 
 .PHONY: help tools tools-shell check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
-  unit-test e2e-test python-test bats diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
+  unit-test e2e-test python-test shellcheck shfmt bats diagrams-render $(foreach r,$(RENAMED),$(call old_of,$(r)))
 
 help:
 	@printf 'Available Makefile commands:\n'
@@ -24,7 +24,7 @@ help:
 	  help "List these commands (the default)" \
 	  tools "Install the pinned toolchain into ./.tools (not the shell tools)" \
 	  tools-shell "Install the pinned shell tools (shellcheck, shfmt, bats)" \
-	  check "Run the gates: secrets-check, actions-check, python-test" \
+	  check "Run the gates: secrets-check, actions-check, python-test, shellcheck, shfmt, bats" \
 	  test "Run every suite: unit-test, python-test, e2e-test (e2e-test needs docs-build)" \
 	  secrets-check "Scan the repository history for secrets (gitleaks)" \
 	  actions-check "Lint the workflows (actionlint, zizmor)" \
@@ -33,6 +33,8 @@ help:
 	  unit-test "Run the docs site's unit tests (node)" \
 	  e2e-test "Run the Playwright tests, axe included, on the built site (needs docs-build)" \
 	  python-test "Run the workflow and script tests (pytest, hash-pinned)" \
+	  shellcheck "Lint scripts/*.sh (shellcheck, rules in .shellcheckrc)" \
+	  shfmt "Check the formatting of scripts/*.sh (shfmt -d -i 2 -ci; never rewrites)" \
 	  bats "Run the shell script tests (bats, tests/*.bats)" \
 	  diagrams-render "Export diagrams/*.excalidraw to SVG in src/generated/ (needs Chromium)" \
 	  docs-build "Build the docs site into dist/" \
@@ -54,7 +56,7 @@ actions-check:
 	@actionlint
 	@zizmor --offline --no-progress .github
 
-check: secrets-check actions-check python-test
+check: secrets-check actions-check python-test shellcheck shfmt bats
 
 test: unit-test python-test e2e-test
 
@@ -96,6 +98,13 @@ $(VENV)/.stamp: tools/requirements/test.txt
 
 python-test: $(VENV)/.stamp
 	@$(VENV)/bin/python -m pytest -q tests/python
+
+# shellcheck and shfmt cover the scripts. The bats files stay out of shellcheck (see the README).
+shellcheck: tools-shell
+	@shellcheck scripts/*.sh
+
+shfmt: tools-shell
+	@shfmt -d -i 2 -ci scripts/*.sh
 
 bats: tools-shell
 	@bats tests/*.bats
