@@ -22,6 +22,7 @@ The Pages workflow publishes the site on a push to main and checks its links onl
 - `scripts/tools.sh`: installs the pinned, checksum-verified tools into `.tools/` (`make tools`, `make scripts-tools`), or lists the pins.
   - Usage: `scripts/tools.sh [--dry-run] install [name...]` or `scripts/tools.sh list`.
   - Exit codes: 0 done; 1 any failure (bad usage, unsupported platform, checksum mismatch, download error).
+  - A download retries a transient server error (a timeout, or HTTP 408, 429, 500, 502, 503, 504) 3 times, 5 s apart; a 404 fails at once. If `make tools` still stops with `curl: (22) The requested URL returned error: 504`, rerun it, then run `curl -fsSIL <url>` with the url from `tools/pins.tsv`.
 - `scripts/live-links.sh`: reads the live site's sitemap with curl and runs lychee on every URL in it; the Pages workflow runs it every week.
   - Usage: `scripts/live-links.sh BASE_URL [lychee args...]` (`BASE_URL` ends with a slash); `scripts/live-links.sh -h` prints the help.
   - Exit codes: 0 every link passed; 1 the sitemap lists no URLs; 2 usage error; 127 curl, grep, sed or lychee is missing; otherwise curl's code (sitemap unreadable) or lychee's (its 2 means broken links).

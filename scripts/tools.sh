@@ -143,7 +143,7 @@ install_pin() { # uses pin_name pin_ver pin_url pin_sha
     else
       tmp="$(mktemp -d)"
       file="${tmp}/${pin_url##*/}"
-      curl -fsSL --connect-timeout 10 --max-time 300 --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "${file}" "${pin_url}"
+      curl -fsSL --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 10 --max-time 300 --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "${file}" "${pin_url}"
       verify "${file}" "${pin_sha}"
       part="${dest}.part"
       rm -rf "${part}"
