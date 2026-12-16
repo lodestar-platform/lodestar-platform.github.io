@@ -135,6 +135,15 @@ STUB
   grep -q -- '--max-time 300 ' "${BATS_TEST_TMPDIR}/curl.log"
 }
 
+@test "tools.sh: the download passes --retry 3 --retry-delay 5 --retry-connrefused and never --retry-all-errors" {
+  fakepin "$(printf '#!/bin/sh\necho fake\n' | sha256sum | cut -d' ' -f1)"
+  stubcurl
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" run "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 0 ]
+  grep -q -- '--retry 3 --retry-delay 5 --retry-connrefused ' "${BATS_TEST_TMPDIR}/curl.log"
+  run -1 grep -q -- '--retry-all-errors' "${BATS_TEST_TMPDIR}/curl.log"
+}
+
 @test "tools.sh: a checksum mismatch is refused and nothing is installed" {
   fakepin "$(printf '0%.0s' {1..64})"
   run "${ROOT}/scripts/tools.sh" install kind
