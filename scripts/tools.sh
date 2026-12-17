@@ -122,7 +122,7 @@ install_uv() { # pkg
 }
 
 install_pin() { # uses pin_name pin_ver pin_url pin_sha
-  local dest file tmp="" part=""
+  local dest file tmp="" part="" attempt rc
   case "${pin_url}" in
     uv:python)
       run env UV_PYTHON_BIN_DIR="${TOOLS_DIR}/bin" uv python install "${pin_ver}"
@@ -143,7 +143,29 @@ install_pin() { # uses pin_name pin_ver pin_url pin_sha
     else
       tmp="$(mktemp -d)"
       file="${tmp}/${pin_url##*/}"
-      curl -fsSL --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 10 --max-time 300 --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "${file}" "${pin_url}"
+      # curl's own --retry skips a reset connection (exit 35, 52, 56); those get 2 more tries here, 5 s apart. Any other exit fails at once, with curl's status.
+      # A partial file from a failed try is overwritten by the next one (-o) and removed with tmp; verify never sees it.
+      # The failure lines use echo and exit "${rc}", not die: die always exits 1, and the status must stay curl's.
+      attempt=1
+      while :; do
+        rc=0
+        curl -fsSL --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 10 --max-time 300 --proto "${TOOLS_PROTO:-=https}" --proto-redir =https -o "${file}" "${pin_url}" || rc=$?
+        [[ "${rc}" -ne 0 ]] || break
+        case "${rc}" in
+          35 | 52 | 56) ;;
+          *)
+            echo "tools: download of ${pin_name} ${pin_ver} failed (curl exit ${rc})" >&2
+            exit "${rc}"
+            ;;
+        esac
+        if [[ "${attempt}" -ge 3 ]]; then
+          echo "tools: download of ${pin_name} ${pin_ver} failed (curl exit ${rc}) after ${attempt} attempts" >&2
+          exit "${rc}"
+        fi
+        attempt=$((attempt + 1))
+        echo "⚠ download of ${pin_name} reset (curl exit ${rc}), attempt ${attempt} of 3" >&2
+        sleep 5
+      done
       verify "${file}" "${pin_sha}"
       part="${dest}.part"
       rm -rf "${part}"

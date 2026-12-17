@@ -333,3 +333,76 @@ PY
   [ "${output}" = $'kind 9.9.9\npyt 3.13' ]
   [ -z "${stderr}" ]
 }
+
+# curl's own --retry skips a reset connection; the script retries exit 35, 52 and 56 twice more (3 tries), 5 s apart.
+# reset_stubs: a curl stub that logs its arguments and exits with the Nth status of CURL_EXITS (the last repeats; a failing call leaves a partial file), and a no-wait sleep.
+reset_stubs() {
+  local real
+  real="$(command -v curl)"
+  fakepin x # writes the fixture; the pin is then redone with its real sha256
+  fakepin "$(sha256sum "${ART}/kind" | cut -d' ' -f1)"
+  mkdir -p "${BATS_TEST_TMPDIR}/stubs"
+  cat >"${BATS_TEST_TMPDIR}/stubs/curl" <<STUB
+#!/bin/bash
+echo "curl \$*" >>"${BATS_TEST_TMPDIR}/calls"
+n=\$(( \$(cat "${BATS_TEST_TMPDIR}/curlcount" 2>/dev/null || echo 0) + 1 )); echo "\$n" >"${BATS_TEST_TMPDIR}/curlcount"
+read -ra codes <<< "\${CURL_EXITS:-0}"; code=\${codes[\$((n - 1))]:-\${codes[-1]}}
+if [ "\$code" != 0 ]; then
+  while [ \$# -gt 0 ]; do [ "\$1" = -o ] && printf partial >"\$2"; shift; done
+  echo "curl: (\$code) stub failure" >&2; exit "\$code"
+fi
+exec "${real}" "\$@"
+STUB
+  printf '#!/bin/sh\nexit 0\n' >"${BATS_TEST_TMPDIR}/stubs/sleep"
+  chmod +x "${BATS_TEST_TMPDIR}/stubs/curl" "${BATS_TEST_TMPDIR}/stubs/sleep"
+  : >"${BATS_TEST_TMPDIR}/calls"
+}
+
+@test "tools.sh: a reset connection (curl exit 35) is retried once: it installs, with the warning line" {
+  reset_stubs
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" CURL_EXITS="35 0" run --separate-stderr "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" == *"⚠ download of kind reset (curl exit 35), attempt 2 of 3"* ]]
+  [ "$(grep -c '^curl ' "${BATS_TEST_TMPDIR}/calls")" -eq 2 ]
+  [ -L "${TOOLS_DIR}/bin/kind" ]
+}
+
+@test "tools.sh: an empty reply (curl exit 52) is retried too" {
+  reset_stubs
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" CURL_EXITS="52 0" run --separate-stderr "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" == *"curl exit 52"* ]]
+  [ "$(grep -c '^curl ' "${BATS_TEST_TMPDIR}/calls")" -eq 2 ]
+}
+
+@test "tools.sh: curl exit 56 three times fails after 3 attempts with exit 56 and installs nothing" {
+  reset_stubs
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" CURL_EXITS="56" run --separate-stderr "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 56 ]
+  [[ "${stderr}" == *"attempt 2 of 3"* ]]
+  [[ "${stderr}" == *"attempt 3 of 3"* ]]
+  [[ "${stderr}" == *"download of kind 9.9.9 failed (curl exit 56) after 3 attempts"* ]]
+  [ "$(grep -c '^curl ' "${BATS_TEST_TMPDIR}/calls")" -eq 3 ]
+  [ ! -e "${TOOLS_DIR}/bin" ]
+  [ ! -e "${TOOLS_DIR}/opt" ]
+  # setup points TMPDIR at ${SCRATCH}, so an empty scratch proves no partial file is left
+  [ -z "$(ls -A "${SCRATCH}")" ]
+}
+
+@test "tools.sh: curl exit 22 (an HTTP 404) fails at once with its own status: one call, no retry line" {
+  reset_stubs
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" CURL_EXITS="22" run --separate-stderr "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 22 ]
+  [[ "${stderr}" == *"download of kind 9.9.9 failed (curl exit 22)"* ]]
+  [[ "${stderr}" != *"attempt 2 of 3"* ]]
+  [ "$(grep -c '^curl ' "${BATS_TEST_TMPDIR}/calls")" -eq 1 ]
+}
+
+@test "tools.sh: every download attempt passes the same curl arguments" {
+  reset_stubs
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" CURL_EXITS="35 56 0" run --separate-stderr "${ROOT}/scripts/tools.sh" install kind
+  [ "${status}" -eq 0 ]
+  [ "$(grep -c '^curl ' "${BATS_TEST_TMPDIR}/calls")" -eq 3 ]
+  [ "$(sort -u "${BATS_TEST_TMPDIR}/calls" | wc -l)" -eq 1 ]
+  grep -qF -- 'curl -fsSL --retry 3 --retry-delay 5 --retry-connrefused --connect-timeout 10 --max-time 300 --proto =file --proto-redir =https -o ' "${BATS_TEST_TMPDIR}/calls"
+}
