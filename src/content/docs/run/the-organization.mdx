@@ -4,6 +4,8 @@ description: What the lodestar-platform GitHub organization holds, the rules its
 status: built
 ---
 
+import State from '../../../look/State.astro';
+
 All platform repositories live in the [`lodestar-platform`](https://github.com/lodestar-platform) GitHub organization. [Repositories](/run/repositories/) lists them and what each holds.
 
 The organization's settings are code in `infra`. [GitHub settings as code](/run/github-settings-as-code/) explains how that code is planned, checked and applied.
@@ -16,7 +18,7 @@ The organization's settings are code in `infra`. [GitHub settings as code](/run/
 
 ## Rulesets on `main`
 
-`infra`, `fullstack_template` and this site's repository each have a ruleset on `main`:
+`infra`, `fullstack_template`, `pipelines` <State is="now" /> and this site's repository each have a ruleset on `main`:
 
 - every change arrives by pull request;
 - two checks must pass: `CI OK`, and the pull-request title check, which enforces Conventional Commits;
@@ -24,7 +26,9 @@ The organization's settings are code in `infra`. [GitHub settings as code](/run/
 - no force-push, and the branch can't be deleted;
 - nobody bypasses it, the organization's owner included.
 
-The template also has a ruleset on its release tags: only the release App may create or move a `v*` tag.
+`.github` has a ruleset too: pull request and squash merge, with no required checks yet. The private deployment repository has none, as GitHub's free plan offers no rulesets for private repositories.
+
+The template and `pipelines` also have rulesets on their release tags: only the release App may create a `v*` tag. In the template only the App may move one; in `pipelines` nobody may move or delete one, the App included.
 
 The template's `prod` environment needs a reviewer's approval and accepts only `v*` tags. It is code in [`infra`](https://github.com/lodestar-platform/infra/blob/main/github/repositories.tf).
 

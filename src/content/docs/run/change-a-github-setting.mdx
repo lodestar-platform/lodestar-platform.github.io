@@ -25,6 +25,8 @@ Use this to change a repository, a ruleset, an environment or the Actions policy
 3. **Review and merge.** CI applies nothing here.
 4. **The owner applies,** on their own machine, with a token that lasts one day. [How to make the token](https://github.com/lodestar-platform/infra/blob/main/github/README.md#applying-owner). In a checkout of `infra`:
 
+   The apply also needs your own cloud login, for the state, and the variables `TF_VAR_state_bucket` and `TF_VAR_state_kms_key_id` (or an untracked `*.local.tfvars` file in `github/`). Run `make tools` once first.
+
    ```bash
    read -rs GITHUB_TOKEN
    export GITHUB_TOKEN

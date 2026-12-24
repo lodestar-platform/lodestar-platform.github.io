@@ -10,7 +10,7 @@ Today a project starts as a copy of the template. You name it with one script an
 
 ## Start today
 
-You need Git, Docker, `make` and bash 4 or newer, on Linux or macOS.
+You need Git, Docker, `make`, bash 4 or newer and `python3`, on Linux or macOS.
 
 1. **Make your repository.** Open the [template on GitHub](https://github.com/lodestar-platform/fullstack_template) and choose "Use this template". Then clone your copy and open a terminal in it.
 2. **Name it.** Fill in `infra/adapt/adopt.conf`, look at what would change, then run it:
@@ -24,6 +24,7 @@ You need Git, Docker, `make` and bash 4 or newer, on Linux or macOS.
 
    ```bash
    make tools
+   make python-install-dev
    make kind-up
    make kind-deploy
    ```
@@ -31,7 +32,7 @@ You need Git, Docker, `make` and bash 4 or newer, on Linux or macOS.
    **Check:** every Pod is `Running` or `Completed`:
 
    ```bash
-   kubectl --kubeconfig .local/kind/kubeconfig get pods -A
+   .tools/bin/kubectl-floor --kubeconfig .local/kind/kubeconfig get pods -A
    ```
 
 4. **Ship a change.** From here, [Ship a change](/build/ship-a-change/) applies.
@@ -48,6 +49,6 @@ The [upgrade guide](https://github.com/lodestar-platform/fullstack_template/blob
 
 1. **Generate the repository** from the template with Copier. [ADR 0039](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0039-copier-deferred.md) records why that waits.
 2. **Add one small entry** to the registry in `infra`, instead of copying workflows and settings.
-3. **The platform owner reviews the tenants** that a generator makes from the entry: namespace, quota, network policy, access rules and the Argo CD application of each environment. Nothing changes until the owner signs and merges them.
+3. **The platform owner reviews the tenants** that a generator makes from the entry. A tenant is one project environment's place in a cluster: its namespace, quota, network policy, access rules and Argo CD application. Nothing changes until the owner signs and merges them.
 4. **A script creates the project's signing keys.** [Identities and keys](/run/identities-and-keys/) describes them.
 5. **Updates arrive as pull requests.** A scheduled workflow proposes the template's changes and never merges them.
