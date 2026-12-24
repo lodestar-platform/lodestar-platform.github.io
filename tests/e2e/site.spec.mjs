@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { all, pages } from './pages.mjs';
 
-// 20 percent above the largest page of 2026-12-24 (140029 bytes as sent, 14 requests).
+// 20 percent above the largest page of 2026-12-24 (140055 bytes as sent, 14 requests).
 const BUDGET = { bytes: 168_000, requests: 17 };
 // one page of each kind: the start page, a text page, a reference page with a wide table, the 404 page
 const KINDS = ['/', '/build/start-a-project/', '/run/identities-and-keys/', '/404.html'];
@@ -38,6 +38,10 @@ for (const path of all) {
     const requests = [];
     page.on('requestfinished', (request) => requests.push(request));
     await page.goto(path, { waitUntil: 'networkidle' });
+    // the search box loads when the browser is idle: count it on every page, however slow the machine
+    await page.locator('#starlight__search input').waitFor({ state: 'attached' });
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.fonts.ready.then(() => window.shift)), 'layout shift').toBeLessThan(0.05);
     const sizes = await Promise.all(requests.map(async (r) => (await r.sizes()).responseBodySize));
     expect(sizes.reduce((a, b) => a + b, 0), 'bytes sent').toBeLessThanOrEqual(BUDGET.bytes);
