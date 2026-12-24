@@ -236,7 +236,12 @@ mobile-starlight-toc nav { background: var(--sl-color-bg); border-color: var(--l
 .ls-track li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ls-star); background: var(--sl-color-bg); color: var(--ls-ink); font: 700 0.9375rem var(--ls-head); }
 .ls-track li:not(:last-child)::after { content: ''; position: absolute; left: calc(1.05rem - 1px); top: 2.4rem; bottom: 0.3rem; width: 2px; background: var(--ls-line); }
 .ls-track strong { font: 650 1.125rem/2.1rem var(--ls-head); color: var(--ls-ink); } .ls-track p { margin: 0; max-width: 42rem; } .ls-by { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.3rem !important; font-size: 0.9375rem; color: var(--ls-dim); }
-.ls-state { vertical-align: -0.12em; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-size: 0.9375rem; color: var(--ls-ink); }
+.ls-pill { display: inline-block; vertical-align: 0.08em; white-space: nowrap; font: 500 0.8125rem/1.45 var(--sl-font); color: var(--ls-dim); border: 1px solid var(--sl-color-gray-3); border-radius: 1rem; padding: 0 0.55rem; }
+/* a part's logo: its own navy tile, which disappears by itself on navy areas; outlined in dark mode so it does not sink */
+.ls-logo { flex: none; display: block; width: var(--size); height: var(--size) !important; margin: 0 !important; border-radius: 22%; }
+.ls-logo[hidden] { display: none; }
+:root[data-theme="dark"] .ls-logo { box-shadow: 0 0 0 1px var(--sl-color-gray-5); }
+:root[data-theme="dark"] .ls-night .ls-logo { box-shadow: none; }
 @media (max-width: 49.99em) { .ls-flow { padding: 1rem; } .ls-row li { max-width: none; } }
 @media print { .ls-flow { break-inside: avoid; background: none; } }
 
