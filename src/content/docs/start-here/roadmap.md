@@ -10,8 +10,9 @@ The platform is built in phases. Each phase ends with an exit check that must pa
 |---|---|---|
 | P0 | Move into the organization; rename-safe identities | Done |
 | P1 | GitHub settings as code | Done |
-| Docs | This documentation site | In progress |
-| P2 | Shared workflows and gates | Planned (P2) |
+| Docs | This documentation site | Done |
+| Template 5.0 | A static frontend, identity-free code and the `prod` environment | Done |
+| P2 | Shared workflows and gates | In progress |
 | P2b | Shared charts | Planned (P2b) |
 | P3 | The cluster platform by GitOps | Planned (P3) |
 | P4 | App delivery by GitOps | Planned (P4) |
@@ -36,13 +37,19 @@ The organization's settings, repositories, rulesets, environments and Actions po
 
 ## Docs: this site
 
-**Status:** in progress. It runs alongside the other phases.
+**Status:** done for these pages. It runs alongside the other phases.
 
-This site has its build, checks and publishing in place, and these first pages. Each later phase adds its own pages before it counts as done.
+This site is live, with its build, checks and publishing in place. Each later phase adds its own pages before it counts as done.
+
+## Template 5.0
+
+**Status:** done.
+
+The template gained a second, static frontend built with Astro. A project's names and hosts moved out of the code. The environment `production` is now `prod`. The template's [upgrade guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/upgrade-to-v5.md) takes a 4.x project to 5.0.
 
 ## P2: Shared workflows and gates
 
-**Status:** Planned (P2).
+**Status:** in progress. It started in December 2026. No shared workflow is released yet.
 
 The shared CI logic moves out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, a task interface, gate profiles and the planner that picks the gates, a shared `CI OK` aggregator, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset.
 
@@ -60,7 +67,7 @@ A shared library chart and the component charts move out of the template into a 
 
 **Status:** Planned (P3).
 
-Argo CD is installed once, then manages itself and every cluster add-on from Git. The add-ons include Kyverno with the generated policies, a policy that guards deletions, backups with Velero, and secrets from the cloud's secret store. Kyverno's admission controller runs three replicas, Kyverno's minimum for high availability, spread across nodes with a disruption budget: its webhooks fail closed, so with a single replica a node drain stops every Pod change, an operator's included. The project registry and the tenant generator arrive here, with the signing keys for the private deployment repository.
+Argo CD is installed once, then manages itself and every cluster add-on from Git. The add-ons include Kyverno with the generated policies, a policy that guards deletions, backups with Velero, and secrets from OpenBao. Today the secrets are in the cloud's secret store. A trial of OpenBao passed. Kyverno's admission controller runs three replicas, Kyverno's minimum for high availability, spread across nodes with a disruption budget: its webhooks fail closed, so with a single replica a node drain stops every Pod change, an operator's included. The project registry and the tenant generator arrive here, with the signing keys for the private deployment repository.
 
 **Exit check:** every add-on is synced and healthy. The cluster refuses an unsigned image, a commit signed with the wrong key, and an edit made in the GitHub web interface. The recovery drills are recorded, including a backup restore. A node drain under load keeps admissions working.
 

@@ -39,8 +39,16 @@ The live test suite, which runs the whole stack, also blocks on `main` and tags.
 
 These report findings as warnings and never block: further dependency and package scans, infrastructure-as-code scans, a licence check, a dynamic scan of the backend after a release, and a performance audit of the frontend.
 
+## A guard at deploy
+
+Before a deploy upgrades a running release, it compares what runs with what it would apply. It stops when the release would lose its database volume. The template's [operations runbook](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/operations-runbook.md) covers removing one on purpose.
+
+## Replay a job locally
+
+`make ci-replay JOB=backend/lint` runs one CI job on your computer, in Docker. Not every job can be replayed. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) has the details.
+
 ## Gates the platform adds later
 
-- Gate profiles and a planner that picks the gates for each project, above a floor that every project meets. Planned (P2).
+- Gate profiles and a planner that picks the gates for each project, above a floor that every project meets. The floor, a short list of gates, is decided but not built yet. Planned (P2).
 - An attestation for each gate, and an admission policy built from the profiles. Planned (P2).
 - The cluster's own check of each image's signer and evidence at admission. Planned (P3).
