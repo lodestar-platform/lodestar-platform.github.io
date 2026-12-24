@@ -27,9 +27,13 @@ test('a page has no status but planned or now', () => {
 const MARK = /\b(Planned|Being built)\b|\bis="(now|planned)"|'(now|planned)'|<(PartPill|PartSection|Repo)\b/;
 const unbuilt = (page) => ['planned', 'now'].includes(front(page, 'status') ?? parts.find((p) => p.id === front(page, 'part'))?.state);
 
-test('a page naming pipelines, charts, Argo CD or Kyverno is about something not built, or marks it', () => {
+// What a name stands for: the test lets go of it once that part is finished.
+const LATER = { pipelines: 'pipelines', charts: 'charts', 'Argo CD': 'deploy', Kyverno: 'deploy' };
+
+test('a page naming pipelines, charts, Argo CD or Kyverno before they are built is about something not built, or marks it', () => {
+  const words = Object.keys(LATER).filter((w) => parts.find((p) => p.id === LATER[w]).state !== 'built');
   for (const page of pages) {
-    if (!/\b(pipelines|charts|Argo CD|Kyverno)\b/i.test(page.body)) continue;
+    if (!words.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(page.body))) continue;
     assert.ok(unbuilt(page) || MARK.test(page.body), `${page.file} names a planned part and marks nothing`);
   }
 });
