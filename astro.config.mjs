@@ -2,7 +2,7 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
-import lodestar from './src/lodestar/index.mjs';
+import look from './src/look/index.mjs';
 
 // The one menu of the site. A group with no page yet is left out until one exists.
 export const sidebar = [
@@ -79,10 +79,12 @@ export default defineConfig({
       // Internal links and their #anchors; a broken one fails the build.
       plugins: [
         starlightLinksValidator(),
-        // The shared look (src/lodestar/), with the link preview card of each page.
-        lodestar({
+        // The shared look (src/look/), with the link preview card of each page.
+        look({
           name: 'Lodestar',
           home: '/',
+          // readers''' "done" marks from before the storage key was renamed
+          oldDoneKey: 'lodestar-done:',
           sites: [
             { label: 'Platform', href: '/', current: true },
             { label: 'Fullstack template', href: '/fullstack_template/', current: false },
