@@ -280,13 +280,40 @@ site-search dialog { border-radius: 0.75rem; border: 1px solid var(--ls-line); b
 .ls-acts a:hover { background: #ffcf74; }
 .ls-acts a + a { background: none; color: #fff; box-shadow: inset 0 0 0 1.5px var(--ls-edge); }
 .ls-acts a + a:hover { background: #18244a; }
-.ls-map svg { display: block; width: 100%; height: auto; overflow: visible; }
-.ls-map path { fill: none; stroke: var(--ls-edge); stroke-width: 1.6; } .ls-map path.p { stroke-dasharray: 6 6; }
-.ls-map .s { fill: var(--ls-star); } .ls-map .h { fill: var(--sl-color-bg); stroke: var(--ls-star); stroke-width: 2.2; stroke-linejoin: round; } .ls-map circle { fill: var(--sl-color-bg); stroke: var(--ls-edge); stroke-width: 1.8; }
-.ls-map text { font: 650 26px var(--ls-head); fill: var(--ls-ink); } .ls-map text.d { font: 400 23px var(--sl-font); fill: var(--ls-dim); }
-.ls-map a:hover text:not(.d) { text-decoration: underline; } .ls-map a:focus-visible { outline: 3px solid var(--ls-edge); outline-offset: 6px; }
-.ls-key { display: flex; flex-wrap: wrap; gap: 0.35rem 1.5rem; margin-top: 1.25rem; font-size: 0.9375rem; color: var(--ls-dim); }
-.ls-key span { display: inline-flex; align-items: center; gap: 0.45rem; } .ls-key svg { width: 1rem; height: 1rem; }
+/* the map: one list, placed around the middle while its box is wide enough in letters, else in rows */
+.ls-map { container-type: inline-size; }
+.ls-hub ul { list-style: none; margin: 0; padding: 0; }
+.ls-hub li { margin: 0; line-height: 1.35; }
+.ls-hub a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1rem; align-content: center; padding-block: 0.5rem; text-decoration: none; border-radius: 0.5rem; }
+.ls-hub a > :first-child { grid-row: 1 / span 2; align-self: center; width: 40px; height: 40px !important; }
+.ls-hub span { display: block; grid-column: 2; font-size: 0.9375rem; color: var(--ls-dim); }
+.ls-hub .ls-name { font: 650 1.125rem/1.35 var(--ls-head); color: #fff; }
+.ls-hub b { display: inline-block; font-weight: 400; white-space: nowrap; }
+.ls-hub a:hover .ls-name { text-decoration: underline; text-underline-offset: 0.2em; }
+.ls-hub a:focus-visible, .ls-dots a:focus-visible { outline: 3px solid var(--ls-edge); outline-offset: 2px; }
+.ls-lines { display: none; }
+@container (min-width: 26em) {
+  .ls-hub { position: relative; height: 560px; max-width: 40rem; margin-inline: auto; }
+  .ls-lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ls-lines line { stroke: var(--ls-edge); stroke-width: 1.6; }
+  /* a node is placed by the middle of its logo: the words stand on the far side of the lines */
+  .ls-hub li { position: absolute; width: 10.5rem; transform: translate(-50%, -52px); text-align: center; }
+  .ls-hub li.over { transform: translate(-50%, calc(52px - 100%)); }
+  .ls-hub a { display: flex; flex-direction: column; align-items: center; padding: 0; }
+  .ls-hub li.over a { flex-direction: column-reverse; }
+  .ls-hub li.over .ls-name { order: 1; }
+  .ls-hub li:not(.over) a > :first-child { margin-bottom: 0.5rem !important; }
+  .ls-hub li.over a > :first-child { margin-top: 0.5rem !important; }
+  .ls-hub a > :first-child { width: 104px; height: 104px !important; flex: none; }
+  /* the reader's own project: the lines end at its ring */
+  .ls-hub li.ls-middle { left: 50%; width: 164px; height: 164px; transform: translate(-50%, -50%); display: grid; border-radius: 50%; background: #0b1530; border: 1.6px solid var(--ls-edge); }
+  .ls-hub .ls-middle a { justify-content: center; border-radius: 50%; }
+  .ls-hub .ls-middle a > :first-child { width: 56px; height: 56px !important; margin-bottom: 0.25rem !important; }
+}
+.ls-dots { display: block; width: 100%; height: auto; overflow: visible; }
+.ls-dots path { fill: none; stroke: var(--ls-edge); stroke-width: 1.6; } .ls-dots circle { fill: var(--ls-star); }
+.ls-dots text { font: 650 26px var(--ls-head); fill: var(--ls-ink); } .ls-dots text.d { font: 400 23px var(--sl-font); fill: var(--ls-dim); }
+.ls-dots a:hover text:not(.d) { text-decoration: underline; }
 .ls-list { display: none; list-style: none; margin: 0; padding: 0; }
 .ls-list li { position: relative; padding: 0 0 0.85rem 2.1rem; line-height: 1.4; }
 .ls-list svg { position: absolute; left: 0; top: 0.15rem; width: 1.05rem; height: 1.05rem; }
@@ -317,10 +344,10 @@ site-search dialog { border-radius: 0.75rem; border: 1px solid var(--ls-line); b
 /* the start page has the menu on a phone only */
 @media (min-width: 50em) { :root:has(.ls-open) .sidebar-pane { display: none; } :root:has(.ls-open) .main-frame { padding-inline-start: 0; } }
 :root:has(.ls-open) .main-pane { width: 100%; } :root:has(.ls-open) mobile-starlight-toc { display: none; }
-@media (max-width: 49.99em) { .ls-map { display: flex; flex-direction: column; } .ls-key { order: -1; margin: 0 0 1.25rem; } .ls-title { flex-direction: column; align-items: flex-start; gap: 0.6rem; } }
+@media (max-width: 49.99em) { .ls-title { flex-direction: column; align-items: flex-start; gap: 0.6rem; } }
 @media (max-width: 60em) { .ls-open .ls-in { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 2.75rem 3rem; } }
 @media (max-width: 49.99em) {
-  .ls-map > svg { display: none; } .ls-list { display: block; } .ls-open .ls-in { padding-block: 2.25rem 2rem; }
+  .ls-dots { display: none; } .ls-list { display: block; } .ls-open .ls-in { padding-block: 2.25rem 2rem; }
   .ls-open p { font-size: 1.125rem; margin-bottom: 1.5rem; } .ls-tasks .ls-in { padding-top: 2.25rem; gap: 2rem; }
 }
 
@@ -328,9 +355,9 @@ site-search dialog { border-radius: 0.75rem; border: 1px solid var(--ls-line); b
 @media (forced-colors: active) {
   .sidebar-content a[aria-current="page"], .ls-sites a[aria-current] { outline: 2px solid; outline-offset: -2px; }
   .ls-acts a { border: 1px solid LinkText; }
-  .ls-map text { fill: LinkText; } .ls-map text.d { fill: CanvasText; }
-  .ls-map path { stroke: CanvasText; } .ls-map circle, .ls-map .h { fill: Canvas; stroke: CanvasText; } .ls-map .s { fill: CanvasText; }
-  .ls-key svg *, .ls-list svg *, .ls-state svg * { stroke: CanvasText; } 
+  .ls-dots text { fill: LinkText; } .ls-dots text.d { fill: CanvasText; } .ls-hub .ls-name { color: LinkText; } .ls-hub li.ls-middle { background: Canvas; border-color: CanvasText; }
+  .ls-dots path, .ls-lines line { stroke: CanvasText; } .ls-dots circle { fill: CanvasText; }
+  .ls-list svg *, .ls-hub svg polygon { stroke: CanvasText; }
 }
 /* Paper: no navigation, and a wide table fits the sheet instead of running off it. */
 @media print {
