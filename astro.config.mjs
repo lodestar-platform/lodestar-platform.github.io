@@ -83,8 +83,6 @@ export default defineConfig({
         look({
           name: 'Lodestar',
           home: '/',
-          // a reader's "done" marks from before the storage key was renamed
-          oldDoneKey: 'lodestar-done:',
           sites: [
             { label: 'Platform', href: '/', current: true },
             { label: 'Fullstack template', href: '/fullstack_template/', current: false },
