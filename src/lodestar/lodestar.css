@@ -198,7 +198,7 @@ mobile-starlight-toc nav { background: var(--sl-color-bg); border-color: var(--l
 .sl-steps > li::after { background: var(--ls-line); }
 [role="tab"][aria-selected="true"] { border-color: var(--ls-rule) !important; color: var(--ls-ink) !important; font-weight: 600; }
 
-/* ---- diagrams ---- */
+/* ---- diagrams: the template's Mermaid drawings (diagram-fonts.css is for them too); the platform site draws with Flow and Track ---- */
 .sl-markdown-content :is(figure.diagram, .diagram, figure.diagram-steps) { overflow-x: auto; background: var(--ls-panel); border: 1px solid var(--ls-line); border-radius: 0.6rem; padding: 1.25rem; margin-block: 1.75rem; }
 
 .diagram :is(.diagram-light, .diagram-dark) > svg { display: block; max-width: 100% !important; height: auto; margin-inline: auto; }

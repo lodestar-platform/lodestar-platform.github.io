@@ -8,5 +8,5 @@ test('search works while the template index answers 404, and each result names i
   await page.locator('#starlight__search input').fill('drift');
   const results = page.locator('#starlight__search .pagefind-ui__result');
   await expect(results.filter({ hasText: 'Handle drift' }).first()).toBeVisible();
-  await expect(results.first()).toContainText('Platform');
+  await expect(results.first()).toContainText('Site: Platform');
 });

@@ -61,3 +61,14 @@ test('every page has its own description and link preview card', async () => {
     expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)], card).toEqual(['PNG', 1200, 630]);
   }
 });
+
+// Anchors and labels point at ids, so an id may stand only once in a page.
+const twice = (page) => {
+  const ids = [...page.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').matchAll(/<[^>]*?\sid="([^"]+)"/g)].map((m) => m[1]);
+  return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+};
+
+test('no built page holds an id twice', () => {
+  expect(twice('<p id="a"></p><span class="x" id="a"></span><p id="b"></p>')).toEqual(['a']);
+  expect(html.map(([file, page]) => [file, twice(page)]).filter(([, ids]) => ids.length)).toEqual([]);
+});

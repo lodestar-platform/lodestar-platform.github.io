@@ -2,6 +2,7 @@
 // Chromium the checks install. Nothing is committed: dist/og/ holds the cards, and each page's head names its own.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { STAR } from './star.mjs';
 
@@ -31,10 +32,12 @@ export default function cards(options) {
             const title = meta('og:title');
             if (!title) continue;
             const image = `og/${file.replace(/\/?index\.html$|\.html$/, '') || 'index'}.png`;
-            await mkdir(dirname(new URL(image, dir).pathname), { recursive: true });
+            // a checkout path may hold spaces: a URL's pathname would keep them as %20
+            const path = fileURLToPath(new URL(image, dir));
+            await mkdir(dirname(path), { recursive: true });
             await tab.setContent(card(brand, fonts, title, meta('description') ?? ''));
             await tab.evaluate(() => document.fonts.ready);
-            await tab.screenshot({ path: new URL(image, dir).pathname });
+            await tab.screenshot({ path });
             const url = new URL(image, site).href;
             const tags = [
               ['property="og:image"', url],

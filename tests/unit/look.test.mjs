@@ -3,13 +3,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const DIR = new URL('../../src/lodestar/', import.meta.url);
 
 test('src/lodestar/ matches src/lodestar.sha256', async () => {
-  const entries = await readdir(DIR, { recursive: true, withFileTypes: true });
-  const files = entries.filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`.replace(/\/+/g, '/').slice(DIR.pathname.length)).sort();
+  const entries = await readdir(fileURLToPath(DIR), { recursive: true, withFileTypes: true });
+  const files = entries.filter((e) => e.isFile()).map((e) => relative(fileURLToPath(DIR), join(e.parentPath, e.name))).sort();
   const lines = await Promise.all(files.map(async (f) => `${createHash('sha256').update(await readFile(new URL(f, DIR))).digest('hex')}  ${f}\n`));
   assert.equal(await readFile(new URL('../lodestar.sha256', DIR), 'utf8'), lines.join(''));
 });
