@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-import { pages } from './pages.mjs';
+import { all, pages } from './pages.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -16,7 +16,7 @@ test('the sitemap lists pages', () => {
   expect(pages.length).toBeGreaterThan(0);
 });
 
-for (const path of pages) {
+for (const path of all) {
   for (const colorScheme of ['light', 'dark']) {
     test(`${path} (${colorScheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
