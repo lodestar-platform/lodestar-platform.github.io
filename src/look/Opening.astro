@@ -15,7 +15,7 @@ const dot = '<svg viewBox="-22 -22 44 44" aria-hidden="true"><circle r="11" fill
 // The parts sit around the middle, clockwise from the top: x in percent of the width, y in pixels.
 const Y = 280, around = (hub ? brand.parts : []).map((part, i, all) => {
   const turn = (i / all.length) * 2 * Math.PI - Math.PI / 2;
-  return { part, x: (50 + 35.5 * Math.cos(turn)).toFixed(1), y: Math.round(Y + 172 * Math.sin(turn)), over: Math.sin(turn) < -0.9 };
+  return { part, x: (50 + 35.5 * Math.cos(turn)).toFixed(1), y: Math.round(Y + 176 * Math.sin(turn)), over: Math.sin(turn) < -0.9 };
 });
 ---
 
@@ -34,7 +34,7 @@ const Y = 280, around = (hub ? brand.parts : []).map((part, i, all) => {
             <li class="ls-middle" style={`top:${Y}px`}><a href={hub.href}><Fragment set:html={star} /><span class="ls-name">{`${hub.name} `}</span><span>{hub.words}</span></a></li>
             {around.map(({ part, x, y, over }) => (
               <li class:list={[{ over }]} style={`left:${x}%;top:${y}px`}>
-                <a href={part.home}><Logo src={part.logo} size={104} /><span class="ls-name">{`${part.name} `}</span><span>{part.does}{later(part.state) && <Fragment> <b>{later(part.state)}</b></Fragment>}</span></a>
+                <a href={part.home}><Logo src={part.logo} size={120} /><span class="ls-name">{`${part.name} `}</span><span>{part.does}{later(part.state) && <Fragment> <b>{later(part.state)}</b></Fragment>}</span></a>
               </li>
             ))}
           </ul>

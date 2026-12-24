@@ -37,7 +37,7 @@ test('the parts have their names, a sentence, a home, a state and a logo', () =>
 
 test('each home on Repositories has its section', async () => {
   const page = await text('src/content/docs/run/repositories.mdx');
-  for (const p of parts) assert.match(page, new RegExp(`^### ${p.name}\\n\\n<PartSection id="${p.id}"`, 'm'), p.id);
+  for (const p of parts) assert.match(page, new RegExp(`^<PartHead id="${p.id}">\\n\\n### ${p.name}\\n\\n</PartHead>\\n\\n<PartSection id="${p.id}"`, 'm'), p.id);
 });
 
 test('the logos are byte-equal to the brand', async () => {

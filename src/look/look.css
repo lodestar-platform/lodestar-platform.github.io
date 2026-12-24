@@ -299,13 +299,15 @@ site-search dialog { border-radius: 0.75rem; border: 1px solid var(--ls-line); b
   .ls-lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
   .ls-lines line { stroke: var(--ls-edge); stroke-width: 1.6; }
   /* a node is placed by the middle of its logo: the words stand on the far side of the lines */
-  .ls-hub li { position: absolute; width: 10rem; transform: translate(-50%, -52px); text-align: center; }
-  .ls-hub li.over { transform: translate(-50%, calc(52px - 100%)); }
+  .ls-hub li { position: absolute; width: 10rem; transform: translate(-50%, -60px); text-align: center; }
+  .ls-hub li.over { transform: translate(-50%, calc(60px - 100%)); }
   .ls-hub a { display: flex; flex-direction: column; align-items: center; padding: 0; }
   .ls-hub li.over a { flex-direction: column-reverse; }
   .ls-hub li.over .ls-name { order: 1; }
   /* the tile is room enough between a logo and its words */
-  .ls-hub a > :first-child { width: 104px; height: 104px !important; margin: 0 !important; flex: none; }
+  .ls-hub a > :first-child { width: 120px; height: 120px !important; margin: 0 !important; flex: none; }
+  /* the empty edge of the tile is cut away, so that a line reaches the drawing */
+  .ls-hub .ls-logo { clip-path: inset(12%); }
   /* the reader's own project: the lines end at its ring */
   .ls-hub li.ls-middle { left: 50%; width: 144px; height: 144px; transform: translate(-50%, -50%); display: grid; border-radius: 50%; background: #0b1530; border: 1.6px solid var(--ls-edge); }
   .ls-hub .ls-middle a { justify-content: center; border-radius: 50%; }
@@ -355,7 +357,9 @@ site-search dialog { border-radius: 0.75rem; border: 1px solid var(--ls-line); b
 .ls-code { font-size: 0.875rem; font-weight: 400; line-height: 1.75rem; color: var(--ls-dim); }
 .ls-repo > a.ls-code { display: inline-block; min-width: 1.5rem; }
 @media (min-width: 50em) { .ls-repo { min-width: 13rem; } }
-.sl-markdown-content .ls-is { display: flex; align-items: center; gap: 0.75rem; }
+.ls-part-head { display: flex; align-items: center; gap: 0.75rem; margin-top: 2.25rem !important; }
+.sl-markdown-content .ls-part-head :is(h3, .sl-heading-wrapper) { margin: 0 !important; }
+.sl-markdown-content .ls-is { margin-top: 0.75rem !important; }
 .ls-steps ul { list-style: none; margin: 0; padding: 0; } .ls-steps li { padding: 0.25rem 0; margin: 0 !important; font-size: 1rem; line-height: 1.45; }
 :root:has(.ls-open) .ls-foot { max-width: 75rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
 :root:has(.ls-open) footer > .meta, :root:has(.ls-open) footer > .pagination-links { display: none; }

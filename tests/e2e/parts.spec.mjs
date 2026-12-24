@@ -47,7 +47,7 @@ test('the map: every part by logo and name, a link with a name, and the words sa
     await expect(logo).toHaveAttribute('src', p.logo);
     await expect(logo).toHaveAttribute('alt', '');
     expect(await loaded(logo), p.id).toBe(true);
-    expect((await logo.boundingBox()).width).toBe(104);
+    expect((await logo.boundingBox()).width).toBe(120);
   }
 });
 
@@ -123,6 +123,8 @@ test('Repositories: a section for each part, and labels only on what is not buil
     const section = page.locator(`.ls-part-of[data-part="${p.id}"]`);
     await expect(section).toContainText(p.words);
     await expect(section.locator('.ls-pill')).toHaveText(p.state === 'built' ? [] : [WORD[p.state]]);
+    const head = page.locator('.ls-part-head').filter({ has: page.getByRole('heading', { name: p.name, exact: true }) });
+    await expect(head.locator('img')).toHaveAttribute('src', p.logo);
     const row = page.locator('tr').filter({ has: page.locator(`a[href="${p.home}"] img[src="${p.logo}"]`) });
     await expect(row.locator('.ls-pill')).toHaveText(p.state === 'built' ? [] : [WORD[p.state]]);
     const repo = section.locator('a[href^="https://github.com/"]');

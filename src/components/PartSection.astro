@@ -3,7 +3,6 @@
 // repository. More lines go inside the element.
 import { getCollection } from 'astro:content';
 import { parts } from '../data/parts.mjs';
-import Logo from '../look/Logo.astro';
 import State from '../look/State.astro';
 const part = parts.find((p) => p.id === Astro.props.id);
 if (!part) throw new Error(`PartSection: no part "${Astro.props.id}"`);
@@ -12,7 +11,7 @@ const pages = (await getCollection('docs', (page) => page.data.part === part.id)
 ---
 
 <div class="ls-part-of" data-part={part.id}>
-  <p class="ls-is not-content"><Logo src={part.logo} size={40} /><span>{part.words} {part.state !== 'built' && <State is={part.state} />}</span></p>
+  <p class="ls-is not-content"><span>{part.words} {part.state !== 'built' && <State is={part.state} />}</span></p>
   <ul>
     {!part.home.startsWith('/run/') && <li>Its own site: <a href={part.home}>{part.name} documentation</a></li>}
     {pages.length > 0 && <li>Pages: {pages.map((page, i) => <Fragment>{i > 0 && ', '}<a href={`/${page.id}/`}>{page.data.title}</a></Fragment>)}</li>}

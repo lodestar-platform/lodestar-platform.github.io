@@ -1,0 +1,10 @@
+---
+// The heading of a part's section on Repositories, with its logo beside the name. The heading itself is Markdown, so
+// that it stands in "On this page".
+import { parts } from '../data/parts.mjs';
+import Logo from '../look/Logo.astro';
+const part = parts.find((p) => p.id === Astro.props.id);
+if (!part) throw new Error(`PartHead: no part "${Astro.props.id}"`);
+---
+
+<div class="ls-part-head"><Logo src={part.logo} size={40} /><slot /></div>

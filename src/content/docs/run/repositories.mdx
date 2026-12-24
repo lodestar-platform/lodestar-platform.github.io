@@ -5,6 +5,7 @@ description: The repositories of the Lodestar platform, what each holds, and how
 
 import Flow from '../../../look/Flow.astro';
 import State from '../../../look/State.astro';
+import PartHead from '../../../components/PartHead.astro';
 import PartSection from '../../../components/PartSection.astro';
 import Repo from '../../../components/Repo.astro';
 
@@ -14,38 +15,58 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 | Repository | Visibility | Holds |
 |---|---|---|
-| <Repo part="infra" /> | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. |
 | <Repo part="fullstack-template" /> | public | The template a project starts from, which is also a running service. |
-| <Repo name="lodestar-platform.github.io" /> | public | This site. |
-| <Repo name=".github" /> | public | The organization's profile and the brand icons. |
 | <Repo part="pipelines" /> | public | The shared workflows and actions, the level of strictness per project, the rules the cluster enforces, the tenant generator, the Renovate preset and the template updates. |
 | <Repo part="charts" /> | public | The shared Helm charts, released as signed packages. |
 | <Repo part="deploy">a private repository</Repo> | private | What runs where: add-ons, tenants and each environment's rendered manifests. |
+| <Repo part="infra" /> | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. |
+| <Repo name="lodestar-platform.github.io" /> | public | This site. |
+| <Repo name=".github" /> | public | The organization's profile and the brand icons. |
 | Project repositories | public unless a project must be private | One per project, started from the template. Its CI gets thin once the shared workflows are released. |
 
 ## The parts
 
+<PartHead id="fullstack-template">
+
 ### Fullstack template
+
+</PartHead>
 
 <PartSection id="fullstack-template" />
 
+<PartHead id="pipelines">
+
 ### Pipelines
+
+</PartHead>
 
 <PartSection id="pipelines">
   <li><a href="/build/checks-and-gates/">Checks and gates</a> lists the checks that will move here.</li>
 </PartSection>
 
+<PartHead id="charts">
+
 ### Charts
+
+</PartHead>
 
 <PartSection id="charts" repository="none yet">
   <li>The <a href="/start-here/roadmap/#p2b-shared-charts">roadmap</a> says what moves here.</li>
 </PartSection>
 
+<PartHead id="deploy">
+
 ### Deploy
+
+</PartHead>
 
 <PartSection id="deploy" repository="private, not made yet" />
 
+<PartHead id="infra">
+
 ### Infra
+
+</PartHead>
 
 <PartSection id="infra" />
 
