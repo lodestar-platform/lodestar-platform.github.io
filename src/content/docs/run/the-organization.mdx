@@ -3,7 +3,7 @@ title: The organization
 description: What the lodestar-platform GitHub organization holds, the rules its repositories follow, and the marker that protects settings kept as code.
 ---
 
-import State from '../../../look/State.astro';
+import PartPill from '../../../components/PartPill.astro';
 
 All platform repositories live in the [`lodestar-platform`](https://github.com/lodestar-platform) GitHub organization. [Repositories](/run/repositories/) lists them and what each holds.
 
@@ -17,7 +17,7 @@ The organization's settings are code in `infra`. [GitHub settings as code](/run/
 
 ## Rulesets on `main`
 
-`infra`, `fullstack_template`, `pipelines` <State is="now" /> and this site's repository each have a ruleset on `main`:
+`infra`, `fullstack_template`, `pipelines` <PartPill id="pipelines" /> and this site's repository each have a ruleset on `main`:
 
 - every change arrives by pull request;
 - two checks must pass: `CI OK`, and the pull-request title check, which enforces Conventional Commits;

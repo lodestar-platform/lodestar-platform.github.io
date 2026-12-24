@@ -5,9 +5,8 @@ tableOfContents: false
 ---
 
 import Opening from '../../look/Opening.astro';
-import Progress from '../../look/Progress.astro';
+import Parts from '../../look/Parts.astro';
 import Tasks from '../../look/Tasks.astro';
-import { progress } from '../../data/progress.mjs';
 
 <Opening
   title="Build, check and ship every project the same way"
@@ -22,4 +21,4 @@ import { progress } from '../../data/progress.mjs';
   { title: 'Runbooks', links: [['Apply infrastructure', '/run/apply-infrastructure/', 'from a pull request to a live change'], ['Change a GitHub setting', '/run/change-a-github-setting/', 'rules and secrets, kept as code'], ['Handle drift', '/run/handle-drift/', 'when the live state differs from the code'], ['When an apply fails', 'https://github.com/lodestar-platform/infra/blob/main/docs/operations/debug.md', 'the infrastructure debug page'], ['When the template breaks', 'https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/troubleshooting.md', 'its troubleshooting guide']] },
   { title: 'Reference', links: [['Repositories', '/run/repositories/', 'what each one holds'], ['Identities and keys', '/run/identities-and-keys/', 'who may do what, with no stored key'], ['Decisions', '/run/decisions/', 'what was chosen, and why']] },
 ]} />
-<Progress items={progress} title="What works today, and what comes next" more="/start-here/roadmap/" />
+<Parts title="The parts" more={{ label: 'See the roadmap', href: '/start-here/roadmap/' }} />
