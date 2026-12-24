@@ -2,29 +2,18 @@
 title: Lodestar Platform
 description: Lodestar gives a project its repository, its checks, signed releases and a way to run.
 tableOfContents: false
-status: built
 ---
 
 import Opening from '../../look/Opening.astro';
-import Progress from '../../look/Progress.astro';
+import Parts from '../../look/Parts.astro';
 import Tasks from '../../look/Tasks.astro';
-import { progress } from '../../data/progress.mjs';
 
 <Opening
   title="Build, check and ship every project the same way"
   lead="For developers and small teams who run their own services. Start from the template and get the checks, the signed releases and a way to run it. The template is open source and works on its own."
   actions={[{ label: 'Start from the template', href: '/fullstack_template/getting-started/' }, { label: 'What is Lodestar', href: '/start-here/what-is-lodestar/' }]}
   label="What your project gets, and from where"
-  box="0 20 880 460"
-  nodes={[
-    ['your project', 'your code', 'built', 420, 255, 'middle', 0, -72, '/build/what-you-get/', 'big'],
-    ['fullstack template', 'it starts here', 'built', 165, 105, 'middle', 0, -54, '/fullstack_template/'],
-    ['infra', 'gives it cloud logins', 'built', 165, 385, 'middle', 0, 50, '/run/identities-and-keys/'],
-    ['pipelines', 'checks every change', 'now', 650, 105, 'middle', 0, -54, '/build/checks-and-gates/'],
-    ['deploy', 'says where it runs', 'planned', 755, 250, 'middle', 0, 44, '/build/how-a-change-ships/'],
-    ['charts', 'packages it', 'planned', 560, 390, 'middle', 0, 44, '/run/repositories/'],
-  ]}
-  edges={[[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]}
+  hub={{ name: 'Your project', words: 'your code', href: '/build/what-you-get/' }}
 />
 <Tasks groups={[
   { title: 'Start here', links: [['How it fits together', '/start-here/how-it-fits-together/', 'the whole system in one drawing'], ['Roadmap', '/start-here/roadmap/', 'what works, and what comes next'], ['Principles', '/start-here/principles/', 'the rules every part follows'], ['Contribute', '/start-here/contribute/', 'change the platform itself']] },
@@ -32,4 +21,4 @@ import { progress } from '../../data/progress.mjs';
   { title: 'Runbooks', links: [['Apply infrastructure', '/run/apply-infrastructure/', 'from a pull request to a live change'], ['Change a GitHub setting', '/run/change-a-github-setting/', 'rules and secrets, kept as code'], ['Handle drift', '/run/handle-drift/', 'when the live state differs from the code'], ['When an apply fails', 'https://github.com/lodestar-platform/infra/blob/main/docs/operations/debug.md', 'the infrastructure debug page'], ['When the template breaks', 'https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/troubleshooting.md', 'its troubleshooting guide']] },
   { title: 'Reference', links: [['Repositories', '/run/repositories/', 'what each one holds'], ['Identities and keys', '/run/identities-and-keys/', 'who may do what, with no stored key'], ['Decisions', '/run/decisions/', 'what was chosen, and why']] },
 ]} />
-<Progress items={progress} title="What works today, and what comes next" more="/start-here/roadmap/" />
+<Parts title="The parts" more={{ label: 'See the roadmap', href: '/start-here/roadmap/' }} />

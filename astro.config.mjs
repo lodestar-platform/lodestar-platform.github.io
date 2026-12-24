@@ -2,6 +2,7 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
+import { badge, parts } from './src/data/parts.mjs';
 import look from './src/look/index.mjs';
 
 // The one menu of the site. A group with no page yet is left out until one exists.
@@ -24,7 +25,7 @@ export const sidebar = [
       { label: 'Ship a change', slug: 'build/ship-a-change' },
       { label: 'Checks and gates', slug: 'build/checks-and-gates' },
       { label: 'Keyless signing', slug: 'build/keyless-signing' },
-      { label: 'Delivery by GitOps', slug: 'build/how-a-change-ships', badge: { text: 'Planned', variant: 'default' } },
+      { label: 'Delivery by GitOps', slug: 'build/how-a-change-ships', badge: badge('deploy') },
     ],
   },
   {
@@ -84,6 +85,7 @@ export default defineConfig({
         look({
           name: 'Lodestar',
           home: '/',
+          parts,
           sites: [
             { label: 'Platform', href: '/', current: true },
             { label: 'Fullstack template', href: '/fullstack_template/', current: false },

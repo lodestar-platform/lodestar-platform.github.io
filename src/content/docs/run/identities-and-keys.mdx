@@ -1,7 +1,7 @@
 ---
 title: Identities and keys
 description: Which identities the platform uses, what each can and cannot do, and where the few keys live.
-status: mixed
+part: infra
 ---
 
 import State from '../../../look/State.astro';
@@ -31,8 +31,8 @@ A rename test proves this. Each repository that carries an identity is renamed, 
 
 A GitHub App is a narrow identity with only the rights it is given. Each one below does one job.
 
-- **A read-only settings reader.** CI uses it to plan the GitHub settings and check them for drift. It can't change any setting. <State is="built" />
-- **A release App.** It lets release-please open release pull requests and create tags. <State is="built" />
+- **A read-only settings reader.** CI uses it to plan the GitHub settings and check them for drift. It can't change any setting.
+- **A release App.** It lets release-please open release pull requests and create tags.
 - **A promoter.** It can push to the deployment repository and read the deployment status, but it can't sign commits. Its key is in the cloud's secret store, and only the shared promotion workflows, at a final release tag, can read it. A project's own workflow can never obtain it. <State is="planned" />
 - **An Argo CD reader.** It lets Argo CD read the deployment repository and report commit statuses. It can't write code. <State is="planned" />
 - **A tenant writer.** It lets the tenant generator push proposed tenant changes. They change nothing until the platform owner signs and merges them. <State is="planned" />

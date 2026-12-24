@@ -1,10 +1,9 @@
 ---
 title: Contribute
 description: How to change the platform's own repositories, check the change locally and get it merged.
-status: built
 ---
 
-import State from '../../../look/State.astro';
+import PartPill from '../../../components/PartPill.astro';
 
 This page is about the platform's own repositories. For a project of yours, see [Ship a change](/build/ship-a-change/).
 
@@ -21,7 +20,7 @@ Use the name of the repository you want. Run its checks in the clone:
 | [infra](https://github.com/lodestar-platform/infra) | `make tools`, then `make check` (needs `uv`) |
 | [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | `make tools`, `make python-install-dev`, then `make check` and `make unit-test`; [its contributing guide](https://github.com/lodestar-platform/fullstack_template/blob/main/CONTRIBUTING.md) has the rest |
 | [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | `make tools scripts-tools docs-install docs-build`, then `make check` and `make test` |
-| [pipelines](https://github.com/lodestar-platform/pipelines) <State is="now" /> | `make tools`, then `make check` |
+| [pipelines](https://github.com/lodestar-platform/pipelines) <PartPill id="pipelines" /> | `make tools`, then `make check` |
 | [.github](https://github.com/lodestar-platform/.github) | `uv run --script brand/tools/make_logos.py --check` and `uv run --script brand/tools/check_logos.py` |
 
 ## Pull requests

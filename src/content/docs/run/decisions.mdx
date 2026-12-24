@@ -9,43 +9,43 @@ Each line is one platform decision. Where the template has an architecture decis
 
 ## GitHub and the organization
 
-| Decision | Status | Record |
-|---|---|---|
-| All platform repositories live in one GitHub organization, `lodestar-platform`. | <State is="built" /> | |
-| GitHub is the only forge and CI: GitHub Actions on hosted runners. | <State is="built" /> | [ADR 0001](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0001-github-only.md) |
-| The template, `infra` and this site are licensed Apache-2.0. | <State is="built" /> | [ADR 0002](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0002-apache-2-licence.md) |
-| Commits use GitHub noreply e-mail addresses, never personal ones. | <State is="built" /> | |
-| The `main` rulesets require a pull request and the two required checks, merge by squash, and allow no bypass. | <State is="built" /> | [ADR 0022](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0022-repository-settings-as-a-script.md) |
-| Actions are pinned to a full commit SHA and limited to an allow-list, for the whole organization. | <State is="built" /> | |
-| One code security baseline, with secret scanning and push protection, is enforced on every public repository. | <State is="built" /> | |
-| The organization's GitHub settings are code in `infra`. CI only plans and checks for drift; the platform owner applies them locally. | <State is="built" /> | |
-| The template keeps its settings script for people who use it on their own; the `SETTINGS_AS_CODE` marker stops it on the organization's repositories. | <State is="built" /> | [ADR 0022](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0022-repository-settings-as-a-script.md) |
-| No identifier is written in a public repository: values are read when code runs, and docs use placeholders. | <State is="built" /> | [ADR 0038](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0038-generic-names-only.md) |
-| The template's release images and chart are public packages, and a weekly check keeps them pullable anonymously. | <State is="built" /> | |
+| Decision | Record |
+|---|---|
+| All platform repositories live in one GitHub organization, `lodestar-platform`. |  |
+| GitHub is the only forge and CI: GitHub Actions on hosted runners. | [ADR 0001](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0001-github-only.md) |
+| The template, `infra` and this site are licensed Apache-2.0. | [ADR 0002](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0002-apache-2-licence.md) |
+| Commits use GitHub noreply e-mail addresses, never personal ones. |  |
+| The `main` rulesets require a pull request and the two required checks, merge by squash, and allow no bypass. | [ADR 0022](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0022-repository-settings-as-a-script.md) |
+| Actions are pinned to a full commit SHA and limited to an allow-list, for the whole organization. |  |
+| One code security baseline, with secret scanning and push protection, is enforced on every public repository. |  |
+| The organization's GitHub settings are code in `infra`. CI only plans and checks for drift; the platform owner applies them locally. |  |
+| The template keeps its settings script for people who use it on their own; the `SETTINGS_AS_CODE` marker stops it on the organization's repositories. | [ADR 0022](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0022-repository-settings-as-a-script.md) |
+| No identifier is written in a public repository: values are read when code runs, and docs use placeholders. | [ADR 0038](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0038-generic-names-only.md) |
+| The template's release images and chart are public packages, and a weekly check keeps them pullable anonymously. |  |
 
 ## Infrastructure and identities
 
-| Decision | Status | Record |
-|---|---|---|
-| Platform infrastructure is code in `infra`, with OpenTofu, outside the template. | <State is="built" /> | [ADR 0003](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0003-platform-iac-outside-the-template.md) |
-| `infra` is planned on every pull request, checked for drift every week, and applied only with the platform owner's approval. | <State is="built" /> | |
-| CI logs in to the cloud without stored keys, bound to immutable IDs so a rename breaks nothing. | <State is="built" /> | [ADR 0021](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0021-keyless-deploys-per-environment.md) |
-| OpenBao is the store for app and add-on secrets; on GKE a cloud KMS key will open it. Keys that only CI reads stay in the cloud's secret store. | Key: <State is="built" /><br/>Store: <State is="planned" /> | |
+| Decision | Record |
+|---|---|
+| Platform infrastructure is code in `infra`, with OpenTofu, outside the template. | [ADR 0003](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0003-platform-iac-outside-the-template.md) |
+| `infra` is planned on every pull request, checked for drift every week, and applied only with the platform owner's approval. |  |
+| CI logs in to the cloud without stored keys, bound to immutable IDs so a rename breaks nothing. | [ADR 0021](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0021-keyless-deploys-per-environment.md) |
+| OpenBao is the store for app and add-on secrets; on GKE a cloud KMS key will open it. Keys that only CI reads stay in the cloud's secret store. Store: <State is="planned" /> |  |
 
 ## Delivery
 
-| Decision | Status | Record |
-|---|---|---|
-| Images are signed keyless with cosign, and the cluster checks signatures and provenance with Kyverno at admission. | Signing: <State is="built" /><br/>Admission: <State is="planned" /> | [ADR 0018](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0018-cosign-keyless-and-kyverno-admission.md) |
-| Every environment deploys by image digest; images are built once and promoted. | Digests: <State is="built" /><br/>Promotion: <State is="planned" /> | [ADR 0020](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0020-deploy-by-digest.md) |
-| Renovate proposes every version update as a pull request. | Updates: <State is="built" /><br/>Shared preset: <State is="now" /> | [ADR 0025](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0025-renovate-for-updates.md) |
-| Shared CI logic lives in `pipelines`, used by version, with gate profiles above a common floor. | <State is="now" /> | |
-| Delivery moves to GitOps: Argo CD in each cluster pulls signed, rendered manifests from a private deployment repository. | <State is="planned" /> | |
-| The deployment repository has one branch per project and trust level, each signed by its own key. | <State is="planned" /> | |
-| New projects are generated from the template with Copier. The template's ADR records why it waits until then. | <State is="planned" /> | [ADR 0039](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0039-copier-deferred.md) |
+| Decision | Record |
+|---|---|
+| Images are signed keyless with cosign, and the cluster checks signatures and provenance with Kyverno at admission. Admission: <State is="planned" /> | [ADR 0018](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0018-cosign-keyless-and-kyverno-admission.md) |
+| Every environment deploys by image digest; images are built once and promoted. Promotion: <State is="planned" /> | [ADR 0020](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0020-deploy-by-digest.md) |
+| Renovate proposes every version update as a pull request. Shared preset: <State is="now" /> | [ADR 0025](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0025-renovate-for-updates.md) |
+| Shared CI logic lives in `pipelines`, used by version, with gate profiles above a common floor. <State is="now" /> |  |
+| Delivery moves to GitOps: Argo CD in each cluster pulls signed, rendered manifests from a private deployment repository. <State is="planned" /> |  |
+| The deployment repository has one branch per project and trust level, each signed by its own key. <State is="planned" /> |  |
+| New projects are generated from the template with Copier. The template's ADR records why it waits until then. <State is="planned" /> | [ADR 0039](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0039-copier-deferred.md) |
 
 ## Documentation
 
-| Decision | Status | Record |
-|---|---|---|
-| The platform's documentation is one public Starlight site, published to GitHub Pages; each repository keeps its own detailed docs. | <State is="built" /> | |
+| Decision | Record |
+|---|---|
+| The platform's documentation is one public Starlight site, published to GitHub Pages; each repository keeps its own detailed docs. |  |

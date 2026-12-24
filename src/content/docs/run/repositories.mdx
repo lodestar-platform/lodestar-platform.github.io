@@ -1,27 +1,74 @@
 ---
 title: Repositories
 description: The repositories of the Lodestar platform, what each holds, and how they depend on each other.
-status: mixed
 ---
 
 import Flow from '../../../look/Flow.astro';
 import State from '../../../look/State.astro';
-
+import PartHead from '../../../components/PartHead.astro';
+import PartSection from '../../../components/PartSection.astro';
+import Repo from '../../../components/Repo.astro';
 
 The platform is split into repositories by job. Each shared thing has exactly one home.
 
 ## The platform repositories
 
-| Repository | Visibility | Holds | Status |
-|---|---|---|---|
-| [infra](https://github.com/lodestar-platform/infra) | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. | <State is="built" /> |
-| [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The template a project starts from, which is also a running service. | <State is="built" /> |
-| [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This site. | <State is="built" /> |
-| [.github](https://github.com/lodestar-platform/.github) | public | The organization's profile and the brand icons. | <State is="built" /> |
-| [pipelines](https://github.com/lodestar-platform/pipelines) | public | The shared workflows and actions, the level of strictness per project, the rules the cluster enforces, the tenant generator, the Renovate preset and the template updates. | <State is="now" /> |
-| charts | public | The shared Helm charts, released as signed packages. | <State is="planned" /> |
-| A private deployment repository | private | What runs where: add-ons, tenants and each environment's rendered manifests. | <State is="planned" /> |
-| Project repositories | public unless a project must be private | One per project, started from the template. Its CI gets thin once the shared workflows are released. | <State is="built" /> |
+| Repository | Visibility | Holds |
+|---|---|---|
+| <Repo part="fullstack-template" /> | public | The template a project starts from, which is also a running service. |
+| <Repo part="pipelines" /> | public | The shared workflows and actions, the level of strictness per project, the rules the cluster enforces, the tenant generator, the Renovate preset and the template updates. |
+| <Repo part="charts" /> | public | The shared Helm charts, released as signed packages. |
+| <Repo part="deploy">a private repository</Repo> | private | What runs where: add-ons, tenants and each environment's rendered manifests. |
+| <Repo part="infra" /> | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. |
+| <Repo name="lodestar-platform.github.io" /> | public | This site. |
+| <Repo name=".github" /> | public | The organization's profile and the brand icons. |
+| Project repositories | public unless a project must be private | One per project, started from the template. Its CI gets thin once the shared workflows are released. |
+
+## The parts
+
+<PartHead id="fullstack-template">
+
+### Fullstack template
+
+</PartHead>
+
+<PartSection id="fullstack-template" />
+
+<PartHead id="pipelines">
+
+### Pipelines
+
+</PartHead>
+
+<PartSection id="pipelines">
+  <li><a href="/build/checks-and-gates/">Checks and gates</a> lists the checks that will move here.</li>
+</PartSection>
+
+<PartHead id="charts">
+
+### Charts
+
+</PartHead>
+
+<PartSection id="charts" repository="none yet">
+  <li>The <a href="/start-here/roadmap/#p2b-shared-charts">roadmap</a> says what moves here.</li>
+</PartSection>
+
+<PartHead id="deploy">
+
+### Deploy
+
+</PartHead>
+
+<PartSection id="deploy" repository="private, not made yet" />
+
+<PartHead id="infra">
+
+### Infra
+
+</PartHead>
+
+<PartSection id="infra" />
 
 ## How changes land
 
@@ -37,18 +84,18 @@ It holds the real environment values, such as domains. No public repository may 
 
 ## What depends on what
 
-The marks show which repositories exist today. The links between them come with the planned parts.
+The links between these repositories come with the planned parts.
 
 <Flow label="Which repository depends on which" rows={[
-  { boxes: [{ t: 'Project repositories', d: 'one per project', state: 'built', main: true }] },
+  { boxes: [{ t: 'Project repositories', d: 'one per project', main: true }] },
   { arrow: 'use, by version' },
   { boxes: [
-    { t: 'charts', d: 'package the app', state: 'planned' },
-    { t: 'pipelines', d: 'check, build and promote it', state: 'now' },
-    { t: 'infra', d: 'cloud and identities, later the registry of projects', state: 'built' },
+    { part: 'charts', d: 'package the app' },
+    { part: 'pipelines', d: 'check, build and promote it' },
+    { part: 'infra', d: 'cloud and identities, later the registry of projects' },
   ] },
   { arrow: 'write what runs where into' },
-  { boxes: [{ t: 'The deployment repository', d: 'private, signed commits only', state: 'planned' }] },
+  { boxes: [{ part: 'deploy', d: 'the private deployment repository, signed commits only' }] },
   { arrow: 'is pulled by' },
   { boxes: [{ t: 'Argo CD', d: 'in each cluster', state: 'planned' }] },
 ]} />
@@ -61,24 +108,24 @@ The marks show which repositories exist today. The links between them come with 
 
 ## Each component's role
 
-| Component | Role | Lives in | Status |
-|---|---|---|---|
-| App code | The product. The only part that really differs between projects. | Project repository | <State is="built" /> |
-| Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository | <State is="built" /> |
-| `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository | <State is="built" /> |
-| Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. | Project repository | <State is="planned" /> |
-| Project chart | What the project deploys: the library chart plus project-specific templates. | Project repository | <State is="planned" /> |
-| Library chart | Renders every standard object, with the safety annotations. | charts | <State is="planned" /> |
-| Component charts | The cluster-side parts of a project: tenant and secret store. | charts | <State is="planned" /> |
-| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. | Project repository | <State is="planned" /> |
-| Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. | `pipelines` | <State is="now" /> |
-| Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile in the registry | <State is="now" /> |
-| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. | Generated in `pipelines`, synced from the deployment repository | <State is="now" /> |
-| Registry | The platform's facts about each project. | infra | <State is="planned" /> |
-| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra | <State is="built" /> |
-| Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. | The deployment repository, generated | <State is="planned" /> |
-| Argo CD | Pulls each environment's signed state, applies it, heals drift, reports health. | Each cluster | <State is="planned" /> |
-| Renovate | Proposes every version bump as a pull request. | Hosted app, with a shared preset | <State is="built" /> |
-| Generator (Copier) | Creates and updates projects. | The template | <State is="planned" /> |
-| release-please | Turns Conventional Commits into release pull requests, tags and changelogs. | Each repository | <State is="built" /> |
-| Docs site | The platform's front door and reference. | lodestar-platform.github.io | <State is="built" /> |
+| Component | Role | Lives in |
+|---|---|---|
+| App code | The product. The only part that really differs between projects. | Project repository |
+| Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository |
+| `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository |
+| Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. <State is="planned" /> | Project repository |
+| Project chart | What the project deploys: the library chart plus project-specific templates. <State is="planned" /> | Project repository |
+| Library chart | Renders every standard object, with the safety annotations. <State is="planned" /> | charts |
+| Component charts | The cluster-side parts of a project: tenant and secret store. <State is="planned" /> | charts |
+| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. <State is="planned" /> | Project repository |
+| Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. <State is="now" /> | `pipelines` |
+| Gate profiles and planner | Which gates run and how strictly, per project and context. <State is="now" /> | `pipelines`, with each project's profile in the registry |
+| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. <State is="now" /> | Generated in `pipelines`, synced from the deployment repository |
+| Registry | The platform's facts about each project. <State is="planned" /> | infra |
+| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra |
+| Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. <State is="planned" /> | The deployment repository, generated |
+| Argo CD | Pulls each environment's signed state, applies it, heals drift, reports health. <State is="planned" /> | Each cluster |
+| Renovate | Proposes every version bump as a pull request. | Hosted app, with a shared preset |
+| Generator (Copier) | Creates and updates projects. <State is="planned" /> | The template |
+| release-please | Turns Conventional Commits into release pull requests, tags and changelogs. | Each repository |
+| Docs site | The platform's front door and reference. | lodestar-platform.github.io |
