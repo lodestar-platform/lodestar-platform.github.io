@@ -29,7 +29,7 @@ Each line is one platform decision. Where the template has an architecture decis
 | Platform infrastructure is code in `infra`, with OpenTofu, outside the template. | Built | [ADR 0003](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0003-platform-iac-outside-the-template.md) |
 | `infra` is planned on every pull request, checked for drift every week, and applied only with the platform owner's approval. | Built | |
 | CI logs in to the cloud without stored keys, bound to immutable IDs so a rename breaks nothing. | Built | [ADR 0021](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0021-keyless-deploys-per-environment.md) |
-| OpenBao is the store for app and add-on secrets; on GKE a cloud KMS key opens it. Keys that only CI reads stay in the cloud's secret store. | Key built; store Planned (P3) | |
+| OpenBao is the store for app and add-on secrets; on GKE a cloud KMS key will open it. Keys that only CI reads stay in the cloud's secret store. | Key built; store Planned (P3) | |
 
 ## Delivery
 

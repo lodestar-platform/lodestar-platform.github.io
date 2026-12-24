@@ -6,7 +6,7 @@ status: mixed
 
 import Diagram from '../../../components/Diagram.astro';
 
-The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. Keys that only CI reads are kept in the cloud's secret store. App and add-on secrets move to [OpenBao](#app-and-add-on-secrets).
+The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. Keys that only CI reads are kept in the cloud's secret store. App and add-on secrets will move to [OpenBao](#app-and-add-on-secrets).
 
 ## Cloud logins from CI
 
@@ -40,7 +40,7 @@ Renovate runs as the hosted Renovate app.
 
 ## App and add-on secrets
 
-OpenBao is the chosen store for app and add-on secrets. Today they are still in the cloud's secret store. On GKE, a cloud KMS key opens OpenBao at start. The [key](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/openbao-unseal-key.md) exists; the store is Planned (P3). Signing keys and GitHub App keys that only CI reads stay in the cloud's secret store.
+OpenBao is the chosen store for app and add-on secrets. Today they are still in the cloud's secret store. On GKE, a cloud KMS key will open OpenBao at start. The [key](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/openbao-unseal-key.md) exists; the store is Planned (P3). Signing keys and GitHub App keys that only CI reads stay in the cloud's secret store.
 
 ## Signing keys for the deployment repository
 
