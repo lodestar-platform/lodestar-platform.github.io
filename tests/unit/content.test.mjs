@@ -15,19 +15,26 @@ const pages = await Promise.all(
 
 const status = (page) => page.frontmatter.match(/^status:\s*(\S+)\s*$/m)?.[1];
 
-test('every page has a status', () => {
+// An overview page holds things in every state, so it carries no status of its own.
+const OVERVIEWS = ['run/decisions.mdx', 'start-here/principles.mdx', 'start-here/roadmap.mdx'];
+
+test('a page has the status built, planned or mixed, and an overview page has none', () => {
   assert.ok(pages.length > 0);
   for (const page of pages) {
-    assert.ok(['built', 'planned', 'mixed'].includes(status(page)), `${page.file}: status is ${status(page)}`);
+    if (OVERVIEWS.includes(page.file)) assert.equal(status(page), undefined, page.file);
+    else assert.ok(['built', 'planned', 'mixed'].includes(status(page)), `${page.file}: status is ${status(page)}`);
   }
 });
 
-test('a page naming pipelines, charts, Argo CD or Kyverno is planned or mixed, or carries a Planned badge', () => {
+// A mark: the words themselves, a <State>, or a state of a drawing, map or list.
+const MARK = /\b(Planned|Being built)\b|\bis="(now|planned)"|'(now|planned)'/;
+
+test('a page naming pipelines, charts, Argo CD or Kyverno is planned or mixed, or marks a part Being built or Planned', () => {
   for (const page of pages) {
     if (!/\b(pipelines|charts|Argo CD|Kyverno)\b/i.test(page.body)) continue;
     assert.ok(
-      ['planned', 'mixed'].includes(status(page)) || /Planned \(P\d+b?\)/.test(page.body),
-      `${page.file} names a planned part but is neither planned nor mixed and has no Planned badge`,
+      ['planned', 'mixed'].includes(status(page)) || MARK.test(page.body),
+      `${page.file} names a planned part but is neither planned nor mixed and marks nothing`,
     );
   }
 });
@@ -36,12 +43,10 @@ test('no page uses a mermaid block', () => {
   for (const page of pages) assert.doesNotMatch(page.body, /^```mermaid/m, page.file);
 });
 
-test('every Diagram and DiagramSteps is followed by a Diagram: paragraph', () => {
-  for (const page of pages) {
-    for (const m of page.body.matchAll(/<Diagram(?:Steps)?\b[^>]*\/>/g)) {
-      assert.match(page.body.slice(m.index + m[0].length).trimStart(), /^Diagram:/, `${page.file}: a diagram has no Diagram: paragraph`);
-    }
-  }
+test('every Flow and Track has a label', () => {
+  const drawings = pages.flatMap((page) => [...page.body.matchAll(/<(?:Flow|Track)\b[\s\S]*?\/>/g)].map((m) => [page.file, m[0]]));
+  assert.ok(drawings.length > 0, 'no page uses <Flow or <Track');
+  for (const [file, tag] of drawings) assert.match(tag, /^<\w+\s+label=("[^"]*\S[^"]*"|\{)/, `${file}: a drawing has no label`);
 });
 
 test('no page links into planning or mentions wiki/plans', () => {
@@ -53,20 +58,21 @@ test('no page links into planning or mentions wiki/plans', () => {
 
 test('the build and run paths have their pages', () => {
   const expected = {
-    'build/what-you-get.md': 'mixed',
-    'build/ship-a-change.md': 'mixed',
-    'build/start-a-project.md': 'planned',
-    'build/checks-and-gates.md': 'mixed',
+    'build/what-you-get.mdx': 'mixed',
+    'build/ship-a-change.mdx': 'built',
+    'build/start-a-project.mdx': 'mixed',
+    'build/checks-and-gates.mdx': 'mixed',
     'build/keyless-signing.mdx': 'built',
-    'run/apply-infrastructure.md': 'built',
-    'run/handle-drift.md': 'built',
+    'run/apply-infrastructure.mdx': 'built',
+    'run/handle-drift.mdx': 'built',
   };
   for (const [file, want] of Object.entries(expected)) {
     const page = pages.find((p) => p.file === file);
     assert.ok(page, `${file} is missing`);
     assert.equal(status(page), want, `${file}: status`);
   }
-  assert.match(pages.find((p) => p.file === 'build/start-a-project.md').body, /Planned \(P5\)/);
+  // What a new project cannot do yet is marked so.
+  assert.match(pages.find((p) => p.file === 'build/start-a-project.mdx').body, /^## How it will work later\n\n<State is="planned" \/>$/m);
 });
 
 // Components a page uses (`<Name` with a capital letter, outside code) that it does not import.

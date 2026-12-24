@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { access, readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-import config, { redirects, topics } from '../../astro.config.mjs';
+import config, { redirects, sidebar } from '../../astro.config.mjs';
 import { defaultPort } from '../../playwright.config.mjs';
 
 test('site is https://lodestar-platform.github.io and base is /', () => {
@@ -10,11 +10,17 @@ test('site is https://lodestar-platform.github.io and base is /', () => {
   assert.equal(config.base, '/');
 });
 
-test('the topics are exactly the three paths', () => {
+test('the menu has exactly its four groups', () => {
   assert.deepEqual(
-    topics.map((item) => item.label),
-    ['Start here', 'Build on Lodestar', 'Run Lodestar'],
+    sidebar.map((group) => group.label),
+    ['Start here', 'Build on Lodestar', 'Runbooks', 'Reference'],
   );
+});
+
+test('every page but the start page and the 404 page is in the menu exactly once', async () => {
+  const files = await readdir(new URL('../../src/content/docs/', import.meta.url), { recursive: true });
+  const slugs = files.filter((f) => /\.mdx?$/.test(f)).map((f) => f.replace(/\.mdx?$/, '')).filter((s) => s !== 'index' && s !== '404');
+  assert.deepEqual(sidebar.flatMap((group) => group.items.map((item) => item.slug)).sort(), slugs.sort());
 });
 
 test('every redirect target exists', async () => {

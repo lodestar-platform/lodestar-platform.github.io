@@ -1,0 +1,62 @@
+// Every page on a small and a middle screen and with large letters: no sideways scroll, a box that scrolls is a tab
+// stop, and nothing moves while the page loads.
+import { expect, test } from '@playwright/test';
+
+import { pages } from './pages.mjs';
+
+const LARGE = 'html { font-size: 200% !important; }';
+const sizes = [
+  { name: '320px', width: 320 },
+  { name: '390px', width: 390 },
+  { name: '820px', width: 820 },
+  { name: '1280px, letters twice as large', width: 1280, style: LARGE },
+  { name: '390px, letters twice as large', width: 390, style: LARGE },
+];
+
+for (const { name, width, style } of sizes) {
+  test(`no page scrolls sideways and every box that scrolls takes the keyboard, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of pages) {
+      await page.goto(path);
+      if (style) await page.addStyleTag({ content: style });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+      // the script that sets the tab stop runs after a resize is seen, so poll
+      await expect
+        .poll(() => page.evaluate(() => [...document.querySelectorAll('.ls-table, .expressive-code pre')].filter((box) => box.scrollWidth > box.clientWidth + 1 !== (box.getAttribute('tabindex') === '0')).map((box) => box.getAttribute('aria-label'))), { message: path })
+        .toEqual([]);
+    }
+  });
+}
+
+test('a table that scrolls has a name and moves by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  let moved = 0;
+  for (const path of pages) {
+    await page.goto(path);
+    const boxes = page.locator('.ls-table[tabindex="0"], .expressive-code pre[tabindex="0"]');
+    if ((await boxes.count()) === 0) continue;
+    const box = boxes.first();
+    await expect(box).toHaveAttribute('aria-label', /\S/);
+    await box.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => box.evaluate((b) => b.scrollLeft), { message: path }).toBeGreaterThan(0);
+    moved++;
+  }
+  expect(moved, 'no page has a box that scrolls: the test proves nothing').toBeGreaterThan(0);
+});
+
+for (const width of [390, 1280]) {
+  test(`the layout does not shift while a page loads, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => {
+      window.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.shift += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    for (const path of pages) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(await page.evaluate(() => document.fonts.ready.then(() => window.shift)), path).toBeLessThan(0.05);
+    }
+  });
+}
