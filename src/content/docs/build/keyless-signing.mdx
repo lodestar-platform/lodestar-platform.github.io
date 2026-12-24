@@ -4,8 +4,8 @@ description: How the template's CI signs each image with no stored key, and how 
 status: built
 ---
 
-import State from '../../../lodestar/State.astro';
-import Track from '../../../lodestar/Track.astro';
+import State from '../../../look/State.astro';
+import Track from '../../../look/Track.astro';
 
 
 The template's CI signs every image it releases with cosign, and no signing key is stored anywhere. Sigstore's keyless signing ties each signature to the workflow that made it instead. [Identities and keys](/run/identities-and-keys/) describes the platform's identities.

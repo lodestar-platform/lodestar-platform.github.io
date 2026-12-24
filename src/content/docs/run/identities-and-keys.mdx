@@ -4,8 +4,8 @@ description: Which identities the platform uses, what each can and cannot do, an
 status: mixed
 ---
 
-import State from '../../../lodestar/State.astro';
-import Flow from '../../../lodestar/Flow.astro';
+import State from '../../../look/State.astro';
+import Flow from '../../../look/Flow.astro';
 
 
 The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. Keys that only CI reads are kept in the cloud's secret store. App and add-on secrets will move to [OpenBao](#app-and-add-on-secrets).

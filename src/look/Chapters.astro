@@ -11,7 +11,7 @@ const { count } = Astro.props;
   const box = document.querySelector('.ls-progress');
   if (box) {
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-chapter]')];
-    const key = `lodestar-done:${location.pathname}`;
+    const key = `look-done:${location.pathname}`;
     let done = new Set<string>();
     try { done = new Set(JSON.parse(localStorage.getItem(key) ?? '[]')); } catch { /* no storage: this visit only */ }
     const more = box.querySelector('[data-more]')!, hint = more.textContent!;
@@ -24,7 +24,7 @@ const { count } = Astro.props;
       else more.textContent = 'All done.';
       for (const b of buttons) {
         const is = done.has(b.dataset.chapter!), no = /\d+/.exec(b.textContent!)![0];
-        b.setAttribute('aria-pressed', String(is)); b.textContent = is ? `Chapter ${no} is done` : `Mark chapter ${no} as done`; b.hidden = false;
+        b.toggleAttribute('data-done', is); b.textContent = is ? `Chapter ${no} is done` : `Mark chapter ${no} as done`; b.hidden = false;
         document.querySelectorAll(`starlight-toc a[href="#${CSS.escape(b.dataset.chapter!)}"], mobile-starlight-toc a[href="#${CSS.escape(b.dataset.chapter!)}"]`).forEach((a) => a.classList.toggle('ls-is-done', is));
       }
     };
