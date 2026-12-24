@@ -1,0 +1,36 @@
+---
+title: Contribute
+description: How to change the platform's own repositories, check the change locally and get it merged.
+status: built
+---
+
+import State from '../../../look/State.astro';
+
+This page is about the platform's own repositories. For a project of yours, see [Ship a change](/build/ship-a-change/).
+
+## Clone and check
+
+```bash
+git clone https://github.com/lodestar-platform/infra.git
+```
+
+Use the name of the repository you want. Run its checks in the clone:
+
+| Repository | Local check |
+|---|---|
+| [infra](https://github.com/lodestar-platform/infra) | `make tools`, then `make check` (needs `uv`) |
+| [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | `make tools`, `make python-install-dev`, then `make check` and `make unit-test`; [its contributing guide](https://github.com/lodestar-platform/fullstack_template/blob/main/CONTRIBUTING.md) has the rest |
+| [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | `make tools scripts-tools docs-install docs-build`, then `make check` and `make test` |
+| [pipelines](https://github.com/lodestar-platform/pipelines) <State is="now" /> | `make tools`, then `make check` |
+| [.github](https://github.com/lodestar-platform/.github) | `uv run --script brand/tools/make_logos.py --check` and `uv run --script brand/tools/check_logos.py` |
+
+## Pull requests
+
+- Work on a branch, or on a fork if you cannot push.
+- Give the pull request a Conventional Commit title, such as `fix(docs): correct a link`. It is squash-merged, so the title becomes the commit on `main`.
+- Where the repository keeps a `CHANGELOG.md`, a `feat` or `fix` adds a line under `[Unreleased]`.
+- `CI OK` and the title check must be green. `.github` has no required checks yet: run its local checks.
+
+## Who merges and who applies
+
+The platform owner merges. Changes to the cloud and to the GitHub settings are applied only by the owner or with the owner's approval: see [Apply infrastructure](/run/apply-infrastructure/) and [Change a GitHub setting](/run/change-a-github-setting/).

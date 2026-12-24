@@ -13,6 +13,7 @@ export const sidebar = [
       { label: 'How it fits together', slug: 'start-here/how-it-fits-together' },
       { label: 'Roadmap', slug: 'start-here/roadmap' },
       { label: 'Principles', slug: 'start-here/principles' },
+      { label: 'Contribute', slug: 'start-here/contribute' },
     ],
   },
   {
