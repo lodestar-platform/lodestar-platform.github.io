@@ -17,11 +17,9 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.1",
-    "@excalidraw/utils": "0.1.8",
     "astro": "7.4.12",
     "playwright": "1.65.1",
-    "starlight-links-validator": "0.27.0",
-    "starlight-sidebar-topics": "0.9.0"
+    "starlight-links-validator": "0.27.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

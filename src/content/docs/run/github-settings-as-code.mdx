@@ -4,9 +4,10 @@ description: Which GitHub settings are code in infra, what a separate check veri
 status: built
 ---
 
-import Diagram from '../../../components/Diagram.astro';
+import Flow from '../../../lodestar/Flow.astro';
 
-The organization's GitHub settings are code in the [`github/` root](https://github.com/lodestar-platform/infra/tree/main/github) of `infra`, written for OpenTofu. They were imported from the live settings without changes. [Change a GitHub setting](/run/change-a-github-setting/) is the runbook for changing one.
+
+The organization's GitHub settings are code in the [github folder](https://github.com/lodestar-platform/infra/tree/main/github) of `infra`, written for OpenTofu. They were imported from the live settings without changes. [Change a GitHub setting](/run/change-a-github-setting/) is the runbook for changing one.
 
 ## What the code manages
 
@@ -38,12 +39,13 @@ The read-only App can't see everything. A ruleset's bypass list, for example, is
 
 ## Plans, drift and guards
 
-<Diagram name="github-settings-as-code" alt="Flow from a pull request that changes github/, through a plan and check, the owner applying locally, and a weekly drift run that opens or closes a drift issue." />
-
-Diagram: a pull request that changes the `github/` root gets a plan and a settings check from CI. After review and merge, the platform owner applies the change from their own machine with a short-lived token. Every week a drift run plans the root again. If the live settings differ from the code, it opens an issue. If they match, it closes any open drift issue.
+<Flow label="How a setting changes, and how drift is found" columns={[
+  { title: 'When you change a setting', rows: [{ boxes: [{ t: 'A pull request', d: 'changes github/' }] }, { arrow: 'CI plans and checks' }, { boxes: [{ t: 'Review and merge' }] }, { arrow: 'then, by hand' }, { boxes: [{ t: 'The owner applies', d: 'from their own machine, with a short-lived token' }] }] },
+  { title: 'Every week', rows: [{ boxes: [{ t: 'CI plans again', d: 'code against live settings' }] }, { arrow: 'compares' }, { boxes: [{ t: 'Different', d: 'an issue opens' }, { t: 'The same', d: 'the issue closes' }] }] },
+]} />
 
 - **Plans on pull requests.** A pull request that touches `github/` gets a plan. The summary shows counts and the address of each change, never a value.
 - **Weekly drift.** Every week, CI plans the root against the live settings and runs the check. A difference opens or updates one issue, "Drift detected in github". A `FAIL` from the check fails the run. A clean run closes the issue.
 - **Destroy guards.** Deleting a repository, a ruleset, an environment, an Actions permission, the marker or a Pages site trips a GitHub destroy guard, with its own switch. The owner's apply runs the same guards with every switch off, so the normal apply can't delete any of these.
 
-The exact commands are in [`infra`'s `github/` README](https://github.com/lodestar-platform/infra/tree/main/github) and its [operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-settings-and-export.md).
+The exact commands are in [the readme of the github folder](https://github.com/lodestar-platform/infra/tree/main/github) and its [operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-settings-and-export.md).

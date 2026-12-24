@@ -1,0 +1,57 @@
+---
+title: Apply infrastructure
+description: How a change to infra's cloud roots goes from a pull request to an applied and verified plan, with the platform owner's approval.
+status: built
+---
+
+Use this to change something in the cloud: the clusters, the network, the identities. For a GitHub setting, use [Change a GitHub setting](/run/change-a-github-setting/).
+
+| | |
+|---|---|
+| **You need** | write access to `infra`, and the platform owner for the approval |
+| **Changes** | the real cloud, once the owner approves the plan |
+| **You end with** | a second plan that reports no changes, and a comment from the run on the merged pull request |
+| **To undo** | revert the pull request: the revert goes through the same steps |
+
+## Steps
+
+1. **Open a pull request in `infra`.** CI adds a plan summary to it: counts and the address of each change, never a value.
+2. **Read the plan, then merge.** It must show the change you meant and nothing else.
+3. **CI plans again on `main`** and checks the plan against guards. They stop a delete, a lowered deletion protection, a privileged role grant and a change to CI's own identities. When a guard stops the run, nothing waits for approval.
+4. **The owner compares and approves.** The run waits in the root's GitHub environment. For the production root it then waits five more minutes. [What to check before you approve](https://github.com/lodestar-platform/infra/blob/main/docs/operations/deploy/ci-apply-flow.md#2-approving-a-run-and-reading-the-summary).
+5. **CI applies exactly that plan,** then plans once more. The second plan must report no changes.
+
+## See a plan without applying
+
+Use this before a risky merge, or to see what a root would do now. It only reads. `apps` is the root of the apps cluster, `prod` the production root.
+
+The repository variable `APPLY_MODE` decides what CI may do: `plan` allows only plans, `apply` allows both. Without it the run does nothing.
+
+```bash
+gh workflow run apply.yml -R lodestar-platform/infra -f root=apps -f mode=plan
+gh run list -R lodestar-platform/infra --workflow apply.yml --limit 1
+```
+
+**Check:** the job `Plan envs/apps` succeeds, and its summary starts with `Mode: plan`. With nothing pending it reads:
+
+```text
+Plan: 0 to add, 0 to change, 0 to destroy, 0 to replace.
+No changes.
+```
+
+## If the apply fails
+
+The run opens an issue, `Apply failed in envs/<root>`, and the next successful apply of that root closes it. Fix it with a new pull request through the same steps. [What each failure means](https://github.com/lodestar-platform/infra/blob/main/docs/operations/debug.md#6-failures).
+
+## When a guard stops the run
+
+A merge always runs with every guard switched on. If the change is meant, the owner starts the run by hand with only the switch that the guard's hits need. That run then waits for approval like a merge. The [dry runs and switches](https://github.com/lodestar-platform/infra/blob/main/docs/operations/deploy/ci-apply-flow.md#3-dry-runs-and-the-allow-inputs) section has the commands.
+
+## What stays by hand
+
+- **The bootstrap roots,** which hold the state backend and every CI identity, are always applied by hand. So are imports and other one-off steps.
+- **Break-glass.** When CI can't apply, the owner first switches CI to plan only, then applies by hand with their own login and opens an issue that says why. A dry run must then report no changes before CI applies again. [`infra`'s README](https://github.com/lodestar-platform/infra/blob/main/README.md#break-glass) has the steps.
+
+:::caution
+Break-glass skips CI's guards and approval.
+:::

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, readdir, readFile } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import test from 'node:test';
 
 import { logo } from '../../astro.config.mjs';
@@ -11,14 +11,10 @@ test('the Starlight config sets a logo, and its file exists', async () => {
   await access(new URL(logo.src, ROOT));
 });
 
-test('every /brand/*.svg a page references exists in public/brand/', async () => {
-  const docs = new URL('src/content/docs/', ROOT);
-  const files = (await readdir(docs, { recursive: true })).filter((f) => /\.mdx?$/.test(f));
-  const refs = new Set();
-  for (const file of files) {
-    const text = await readFile(new URL(file, docs), 'utf8');
-    for (const [, name] of text.matchAll(/\/brand\/([\w.-]+\.svg)/g)) refs.add(name);
+// Other sites and READMEs load these by address (AGENTS.md, rule 4), whether a page here shows them or not.
+test('every published brand file is still in public/brand/', async () => {
+  for (const name of ['deploy', 'fullstack-template', 'infra', 'lodestar-platform', 'pipelines']) {
+    await access(new URL(`public/brand/${name}.svg`, ROOT));
   }
-  assert.ok(refs.size > 0, 'no page references a brand icon');
-  for (const name of refs) await access(new URL(`public/brand/${name}`, ROOT));
+  await access(new URL('public/brand/lodestar-platform-social.png', ROOT));
 });

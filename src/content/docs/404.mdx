@@ -1,0 +1,14 @@
+---
+title: Page not found
+description: This page does not exist.
+tableOfContents: false
+status: built
+editUrl: false
+pagefind: false
+---
+
+import Opening from '../../lodestar/Opening.astro';
+import Tasks from '../../lodestar/Tasks.astro';
+
+<Opening title="This page does not exist" lead="The address may be mistyped, or the page has moved. Search for it above, or go on from here." actions={[{ label: 'Go to the start page', href: '/' }]} />
+<Tasks groups={[{"title": "Start here", "links": [["What is Lodestar", "/start-here/what-is-lodestar/"], ["Roadmap", "/start-here/roadmap/"]]}, {"title": "Build on Lodestar", "links": [["Start a project", "/build/start-a-project/"], ["Checks and gates", "/build/checks-and-gates/"]]}, {"title": "Runbooks", "links": [["Apply infrastructure", "/run/apply-infrastructure/"], ["Handle drift", "/run/handle-drift/"]]}, {"title": "Reference", "links": [["Repositories", "/run/repositories/"], ["Decisions", "/run/decisions/"]]}]} />

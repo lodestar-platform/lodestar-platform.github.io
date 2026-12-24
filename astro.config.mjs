@@ -2,36 +2,46 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
-import starlightSidebarTopics from 'starlight-sidebar-topics';
+import lodestar from './src/lodestar/index.mjs';
 
-// The three paths of the site, one sidebar each. A group with no page yet is left out until its phase adds one.
-export const topics = [
+// The one menu of the site. A group with no page yet is left out until one exists.
+export const sidebar = [
   {
     label: 'Start here',
-    link: '/start-here/what-is-lodestar/',
     items: [
-      'start-here/what-is-lodestar',
-      'start-here/how-it-fits-together',
-      'start-here/principles',
-      'start-here/roadmap',
+      { label: 'What is Lodestar', slug: 'start-here/what-is-lodestar' },
+      { label: 'How it fits together', slug: 'start-here/how-it-fits-together' },
+      { label: 'Roadmap', slug: 'start-here/roadmap' },
+      { label: 'Principles', slug: 'start-here/principles' },
     ],
   },
   {
     label: 'Build on Lodestar',
-    link: '/build/what-you-get/',
     items: [
-      { label: 'Overview', items: ['build/what-you-get', 'build/how-a-change-ships'] },
-      { label: 'Guides', items: ['build/ship-a-change', 'build/start-a-project'] },
-      { label: 'Reference', items: ['build/checks-and-gates', 'build/keyless-signing'] },
+      { label: 'What you get', slug: 'build/what-you-get' },
+      { label: 'Start a project', slug: 'build/start-a-project' },
+      { label: 'Ship a change', slug: 'build/ship-a-change' },
+      { label: 'Checks and gates', slug: 'build/checks-and-gates' },
+      { label: 'Keyless signing', slug: 'build/keyless-signing' },
+      { label: 'Delivery by GitOps', slug: 'build/how-a-change-ships', badge: { text: 'Planned', variant: 'default' } },
     ],
   },
   {
-    label: 'Run Lodestar',
-    link: '/run/the-organization/',
+    label: 'Runbooks',
     items: [
-      { label: 'Overview', items: ['run/the-organization', 'run/repositories', 'run/identities-and-keys'] },
-      { label: 'Guides', items: ['run/change-a-github-setting', 'run/apply-infrastructure', 'run/handle-drift'] },
-      { label: 'Reference', items: ['run/github-settings-as-code', 'run/decisions'] },
+      { label: 'Apply infrastructure', slug: 'run/apply-infrastructure' },
+      { label: 'Change a GitHub setting', slug: 'run/change-a-github-setting' },
+      { label: 'Handle drift', slug: 'run/handle-drift' },
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [
+      { label: 'The organization', slug: 'run/the-organization' },
+      { label: 'Repositories', slug: 'run/repositories' },
+      { label: 'Identities and keys', slug: 'run/identities-and-keys' },
+      { label: 'GitHub settings as code', slug: 'run/github-settings-as-code' },
+      { label: 'Decisions', slug: 'run/decisions' },
     ],
   },
 ];
@@ -50,28 +60,42 @@ export const redirects = {
 // The header mark, copied from the brand icons. Decorative: the site title beside it says the name.
 export const logo = { src: './src/assets/brand/lodestar-platform.svg', alt: '' };
 
-// Link previews use the brand's social card.
-const socialImage = 'https://lodestar-platform.github.io/brand/lodestar-platform-social.png';
-export const head = [
-  { tag: 'meta', attrs: { property: 'og:image', content: socialImage } },
-  { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Lodestar Platform' } },
-  { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage } },
-];
-
 export default defineConfig({
   site: 'https://lodestar-platform.github.io',
   base: '/',
   redirects,
   integrations: [
     starlight({
+      editLink: { baseUrl: 'https://github.com/lodestar-platform/lodestar-platform.github.io/edit/main/' },
       title: 'Lodestar Platform',
       description: 'Documentation for the Lodestar platform: architecture, runbooks and decisions.',
       disable404Route: true,
       logo,
-      head,
+      sidebar,
+      // The template's search index is not merged: Pagefind 1.6 stops the whole search when the other index answers 404
+      // (tests/e2e/search.spec.mjs).
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/lodestar-platform' }],
       customCss: ['./src/styles/custom.css'],
       // Internal links and their #anchors; a broken one fails the build.
-      plugins: [starlightLinksValidator(), starlightSidebarTopics(topics, { exclude: ['/'] })],
+      plugins: [
+        starlightLinksValidator(),
+        // The shared look (src/lodestar/), with the link preview card of each page.
+        lodestar({
+          name: 'Lodestar',
+          home: '/',
+          sites: [
+            { label: 'Platform', href: '/', current: true },
+            { label: 'Fullstack template', href: '/fullstack_template/', current: false },
+          ],
+          links: [
+            { label: 'Platform', href: '/' },
+            { label: 'Fullstack template', href: '/fullstack_template/' },
+            { label: 'GitHub', href: 'https://github.com/lodestar-platform' },
+            { label: 'Report a problem', href: 'https://github.com/lodestar-platform/lodestar-platform.github.io/issues' },
+            { label: 'Licence: Apache-2.0', href: 'https://github.com/lodestar-platform/lodestar-platform.github.io/blob/main/LICENSE' },
+          ],
+        }),
+      ],
     }),
   ],
 });

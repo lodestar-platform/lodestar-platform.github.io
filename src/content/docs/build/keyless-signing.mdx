@@ -4,15 +4,20 @@ description: How the template's CI signs each image with no stored key, and how 
 status: built
 ---
 
-import DiagramSteps from '../../../components/DiagramSteps.astro';
+import State from '../../../lodestar/State.astro';
+import Track from '../../../lodestar/Track.astro';
+
 
 The template's CI signs every image it releases with cosign, and no signing key is stored anywhere. Sigstore's keyless signing ties each signature to the workflow that made it instead. [Identities and keys](/run/identities-and-keys/) describes the platform's identities.
 
 ## How an image is signed
 
-<DiagramSteps name="keyless-signing" alt="Four steps of keyless signing: a CI job on main or a release tag asks GitHub for an OIDC token, the token proves who it is and gets a short-lived certificate, cosign signs the image digest, and the signing is recorded in a public transparency log." />
-
-Diagram: a CI job on `main` or a release tag asks GitHub for an OIDC token. The token proves which workflow and repository are running, and Sigstore issues a short-lived certificate for it. cosign signs the image digest with a key that exists only for that signing. The signing is recorded in Sigstore's public transparency log.
+<Track label="How an image is signed, in four steps" steps={[
+  { t: 'The job asks for a token', d: 'A CI job on main or on a release tag asks GitHub for a short-lived identity token.', by: 'GitHub Actions' },
+  { t: 'The token becomes a certificate', d: 'The token proves which workflow and which repository are running. Sigstore gives a certificate for it that lives for minutes.', by: 'Sigstore' },
+  { t: 'The image digest is signed', d: 'The key exists only for this one signing and is never stored.', by: 'cosign' },
+  { t: 'The signing is recorded', d: 'A public log keeps the entry, so anyone can check it later.', by: "Sigstore's transparency log" },
+]} />
 
 - **Only `main` and release tags sign.** A pull request never pushes or signs an image.
 - **Only images that passed the gates are signed.** Signing waits until every image passed the vulnerability scan and the structure checks.
@@ -38,4 +43,4 @@ Check the provenance and the SBOM attestations as well, and limit them to the sa
 
 ## Where the cluster checks it
 
-The template ships example Kyverno admission policies that refuse an image without this signature and provenance. The template's [admission control doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/admission-control.md) describes them. The platform's own check at admission is Planned (P3).
+The template ships example Kyverno admission policies that refuse an image without this signature and provenance. The template's [admission control doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/admission-control.md) describes them. The platform's own check in the cluster follows. <State is="planned" />

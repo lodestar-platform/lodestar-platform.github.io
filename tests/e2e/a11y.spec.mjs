@@ -1,14 +1,16 @@
 // Accessibility gate for the built site: axe scans every page in dist/sitemap-0.xml, in the light and the dark
 // theme, and fails on any violation.
-import { readFileSync } from 'node:fs';
-
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { pages } from './pages.mjs';
+
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-const sitemap = readFileSync(new URL('../../dist/sitemap-0.xml', import.meta.url), 'utf8');
-const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+const clean = async (page) => {
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+};
 
 test('the sitemap lists pages', () => {
   expect(pages.length).toBeGreaterThan(0);
@@ -25,8 +27,27 @@ for (const path of pages) {
           (pre) => pre.scrollWidth <= pre.clientWidth || pre.hasAttribute('tabindex'),
         ),
       );
-      const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+      await clean(page);
     });
   }
+}
+
+for (const colorScheme of ['light', 'dark']) {
+  test(`search with results (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/run/repositories/');
+    await page.locator('button[data-open-modal]').click();
+    await page.locator('#starlight__search input').fill('drift');
+    await expect(page.locator('#starlight__search .pagefind-ui__result').first()).toBeVisible();
+    await clean(page);
+  });
+
+  test(`phone menu open (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/run/repositories/');
+    await page.locator('button.sl-menu-button').click();
+    await expect(page.getByRole('navigation', { name: 'Sites in the menu' })).toBeVisible();
+    await clean(page);
+  });
 }
