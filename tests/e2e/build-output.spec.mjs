@@ -42,8 +42,8 @@ test('the old anchors of the roadmap still lead there', () => {
 
 const meta = (page, name) => page.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
 
-test('every page has its own description and link preview card', async () => {
-  const seen = { card: new Set(), description: new Set() };
+test('every page has its own title, description and link preview card', async () => {
+  const seen = { card: new Set(), description: new Set(), title: new Set() };
   for (const path of [...pages, '/404']) {
     const file = path === '/404' ? '404.html' : `${path.slice(1)}index.html`;
     const [, page] = html.find(([f]) => f === file);
@@ -53,6 +53,10 @@ test('every page has its own description and link preview card', async () => {
     expect(meta(page, 'twitter:image'), file).toBe(card);
     expect(meta(page, 'og:image:alt'), file).toBe(meta(page, 'og:title'));
     expect(description, file).toBeTruthy();
+    const title = page.match(/<title>([^<]+)<\/title>/)?.[1];
+    expect(title, file).toBeTruthy();
+    expect(seen.title.has(title), `${file}: the title ${title} is another page's`).toBe(false);
+    seen.title.add(title);
     expect(seen.card.has(card), `${file}: card ${card} is another page's`).toBe(false);
     expect(seen.description.has(description), `${file}: the description is another page's`).toBe(false);
     seen.card.add(card);
