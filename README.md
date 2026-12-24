@@ -1,6 +1,6 @@
 # Organization site
 
-The organization's public site, published with GitHub Pages from a workflow. The pages describe the platform, how a project is built on it and how it is run, and mark what is still planned.
+The organization's public site, published with GitHub Pages from a workflow. The pages describe the platform, how a project is built on it and how it is run, and mark only what is not there yet. Each part of the platform has its logo; [`AGENTS.md`](AGENTS.md#the-parts-and-their-logos) says how to add a part, mark it finished and refresh its logo.
 
 ## Checks
 
