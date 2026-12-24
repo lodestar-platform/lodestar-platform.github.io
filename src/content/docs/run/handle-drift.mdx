@@ -1,0 +1,57 @@
+---
+title: Handle drift
+description: What the weekly drift run checks in infra, what its issue means, and how to resolve it.
+status: built
+---
+
+import Flow from '../../../lodestar/Flow.astro';
+
+Use this when an issue called "Drift detected in …" is open in `infra`. Drift is a difference between the code and the real resources, from a change made by hand or a provider's default.
+
+| | |
+|---|---|
+| **You need** | read access to `infra` to find the cause, write access to resolve it, and the platform owner to approve an apply |
+| **Changes** | nothing until you choose: either the code or the live resources |
+| **You end with** | a clean drift run, which closes the issue by itself |
+
+## Resolve a drift issue
+
+<Flow label="Decide what happens to a change found by the drift check" rows={[
+  { boxes: [{ t: 'A drift issue is open', d: 'each line is a resource that differs from the code' }] },
+  { arrow: 'find out who changed it, and why' },
+  { boxes: [{ t: 'The change should go', d: 'the owner applies the code again' }, { t: 'The change should stay', d: 'write it into the code' }] },
+  { arrow: 'the next drift run is clean' },
+  { boxes: [{ t: 'The issue closes by itself' }] },
+]} />
+
+For an issue called "Drift detected in github", follow [Change a GitHub setting](/run/change-a-github-setting/#when-drift-finds-a-change-made-by-hand) instead of these steps.
+
+1. **Read the issue.** Find out who changed each resource, and why.
+2. **If the change should go,** the owner starts the apply and approves its plan. `apps` is the root named in the issue. The variable `APPLY_MODE` must be `apply`, or nothing is applied:
+
+   ```bash
+   gh workflow run apply.yml -R lodestar-platform/infra -f root=apps -f mode=apply
+   ```
+
+   :::caution
+   This changes live resources back to what the code says. Read the plan before you approve it, as in [Apply infrastructure](/run/apply-infrastructure/).
+   :::
+
+3. **If the change should stay,** write it into the code in a pull request. Its plan should then show no change for it.
+4. **Check.** Start the drift run now, or wait for Monday:
+
+   ```bash
+   gh workflow run drift.yml -R lodestar-platform/infra --ref main
+   ```
+
+## What the drift run does
+
+- **When.** Every Monday, and on demand. It plans `main` and never applies anything.
+- **What.** Each root in its own job: the apps cluster's root, the production root and the GitHub settings root. Every job only reads, and the GitHub job also runs the settings check.
+- **What it reports.** For each root with a difference, it opens or updates one issue, such as "Drift detected in envs/apps". The issue holds the summary only: the address of each resource and its action, never a value.
+- **When it is clean.** A run with no changes closes that root's open issue.
+- **When it fails.** A plan error fails the job. In the GitHub job, a `FAIL` line from the settings check fails it too.
+
+## Drift in an app's environments
+
+The template has its own optional weekly check that compares each of dev, qa and production with what its latest deployment applied. Its issues are never closed by themselves. The template's [live drift doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#live-drift) describes it.

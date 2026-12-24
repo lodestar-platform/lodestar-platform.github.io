@@ -4,7 +4,9 @@ description: Which identities the platform uses, what each can and cannot do, an
 status: mixed
 ---
 
-import Diagram from '../../../components/Diagram.astro';
+import State from '../../../lodestar/State.astro';
+import Flow from '../../../lodestar/Flow.astro';
+
 
 The platform avoids stored secrets. CI logs in to the cloud with short-lived tokens. Keys that only CI reads are kept in the cloud's secret store. App and add-on secrets will move to [OpenBao](#app-and-add-on-secrets).
 
@@ -20,7 +22,7 @@ The conditions also check which workflow file is running, and that it is the cal
 
 A rename test proves this. Each repository that carries an identity is renamed, its checks run, and it is renamed back. It passed when the repositories moved into the organization.
 
-### The infra identities (built)
+### The infra identities
 
 - **A read-only planner.** CI uses it to show a plan on every pull request and to check for drift every week. It can read the cloud, but it can't change anything.
 - **A separate apply identity.** It can change the cloud. It is used only with the platform owner's approval: either the owner runs the apply from their own machine with a short-lived login, or CI runs it in a protected environment where the owner approves each run.
@@ -29,26 +31,34 @@ A rename test proves this. Each repository that carries an identity is renamed, 
 
 A GitHub App is a narrow identity with only the rights it is given. Each one below does one job.
 
-- **A read-only settings reader.** CI uses it to plan the GitHub settings and check them for drift. It can't change any setting. Built.
-- **A release App.** It lets release-please open release pull requests and create tags. Built.
-- **A promoter.** It can push to the deployment repository and read the deployment status, but it can't sign commits. Its key is in the cloud's secret store, and only the shared promotion workflows, at a final release tag, can read it. A project's own workflow can never obtain it. Planned (P4).
-- **An Argo CD reader.** It lets Argo CD read the deployment repository and report commit statuses. It can't write code. Planned (P3).
-- **A tenant writer.** It lets the tenant generator push proposed tenant changes. They change nothing until the platform owner signs and merges them. Planned (P3).
-- **A template updater.** It opens pull requests that bring the template's updates into generated projects. It never merges. Planned (P5).
+- **A read-only settings reader.** CI uses it to plan the GitHub settings and check them for drift. It can't change any setting. <State is="built" />
+- **A release App.** It lets release-please open release pull requests and create tags. <State is="built" />
+- **A promoter.** It can push to the deployment repository and read the deployment status, but it can't sign commits. Its key is in the cloud's secret store, and only the shared promotion workflows, at a final release tag, can read it. A project's own workflow can never obtain it. <State is="planned" />
+- **An Argo CD reader.** It lets Argo CD read the deployment repository and report commit statuses. It can't write code. <State is="planned" />
+- **A tenant writer.** It lets the tenant generator push proposed tenant changes. They change nothing until the platform owner signs and merges them. <State is="planned" />
+- **A template updater.** It opens pull requests that bring the template's updates into generated projects. It never merges. <State is="planned" />
 
 Renovate runs as the hosted Renovate app.
 
 ## App and add-on secrets
 
-OpenBao is the chosen store for app and add-on secrets. Today they are still in the cloud's secret store. On GKE, a cloud KMS key will open OpenBao at start. The [key](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/openbao-unseal-key.md) exists; the store is Planned (P3). Signing keys and GitHub App keys that only CI reads stay in the cloud's secret store.
+OpenBao is the chosen store for app and add-on secrets. Today they are still in the cloud's secret store. On GKE, a cloud KMS key will open OpenBao at start. The [key](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/openbao-unseal-key.md) exists, the store follows. <State is="planned" />
+
+Signing keys and GitHub App keys that only CI reads stay in the cloud's secret store.
 
 ## Signing keys for the deployment repository
 
-Argo CD only accepts commits signed with a key it trusts. Each project has its own keys, one per trust level. Planned (P3).
+Argo CD only accepts commits signed with a key it trusts. Each project has its own keys, one per trust level. <State is="planned" />
 
-<Diagram name="identities-and-keys" alt="Three signing keys and the branches of the deployment repository each may sign: the owner signs the platform branch, the project bot signs dev and qa, the project production key signs production, and the owner may sign project branches as a break-glass path." />
+Each key may change only its own branch:
 
-Diagram: Planned (P3). Three kinds of signing key, each allowed to change only its own branch of the deployment repository. The platform owner's key signs the platform branch, which holds the cluster add-ons and the tenants. A project's bot key signs that project's dev and qa branch. A project's production key signs that project's production branch, and only after the owner reviews the release. The owner's key may also sign on the project branches, as a break-glass path.
+<Flow label="Three signing keys and the branch each may change" columns={[
+  { title: 'The platform', rows: [{ boxes: [{ t: "The owner's key", d: 'with an offline backup' }] }, { arrow: 'signs' }, { boxes: [{ t: 'The platform branch', d: 'add-ons and tenants' }] }] },
+  { title: 'A project, dev and qa', rows: [{ boxes: [{ t: 'The bot key', d: 'used by the promotion' }] }, { arrow: 'signs' }, { boxes: [{ t: 'The dev and qa branch', d: 'of that project only' }] }] },
+  { title: 'A project, production', rows: [{ boxes: [{ t: 'The production key', d: "after the owner's review" }] }, { arrow: 'signs' }, { boxes: [{ t: 'The production branch', d: 'of that project only' }] }] },
+]} />
+
+In an emergency the owner's key may also sign on a project's branches.
 
 | Key | Who can use it | Signs |
 |---|---|---|

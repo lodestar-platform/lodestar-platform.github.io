@@ -4,7 +4,9 @@ description: The repositories of the Lodestar platform, what each holds, and how
 status: mixed
 ---
 
-import Diagram from '../../../components/Diagram.astro';
+import Flow from '../../../lodestar/Flow.astro';
+import State from '../../../lodestar/State.astro';
+
 
 The platform is split into repositories by job. Each shared thing has exactly one home.
 
@@ -12,58 +14,70 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 | Repository | Visibility | Holds | Status |
 |---|---|---|---|
-| <img src="/brand/infra.svg" alt="" width="24" height="24" /> [infra](https://github.com/lodestar-platform/infra) | public | Infrastructure as code with OpenTofu: the cloud foundations, keyless identities, secret containers, and the GitHub settings (organization, repositories, rulesets, environments, Actions policy). Later also the project registry. | Built. The registry is Planned (P3). |
-| <img src="/brand/pipelines.svg" alt="" width="24" height="24" /> [pipelines](https://github.com/lodestar-platform/pipelines) | public | Reusable workflows and actions, gate profiles and the gate planner, the admission policy built from the profiles, the tenant generator, the Renovate preset, and the template-update workflow. | Planned (P2) |
-| <img src="/brand/deploy.svg" alt="" width="24" height="24" /> A private deployment repository | private | What runs where: cluster add-ons and policies, tenants with their private values, and each environment's rendered manifests. | Planned (P3) |
-| charts | public | A library chart that renders every standard object, and the component charts for tenants and secret stores, released as signed OCI artifacts. | Planned (P2b) |
-| <img src="/brand/fullstack-template.svg" alt="" width="24" height="24" /> [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The reference service and the project template. | Built. Generating projects from it is Planned (P5). |
-| <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24" /> [.github](https://github.com/lodestar-platform/.github) | public | The organization profile and the brand icons. | Built |
-| <img src="/brand/lodestar-platform.svg" alt="" width="24" height="24" /> [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This documentation site. | Built |
-| Project repositories | public unless a project must be private | One per project, generated from the template, with thin CI. | Planned (P5) |
+| [infra](https://github.com/lodestar-platform/infra) | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. | <State is="built" /> |
+| [fullstack_template](https://github.com/lodestar-platform/fullstack_template) | public | The template a project starts from, which is also a running service. | <State is="built" /> |
+| [lodestar-platform.github.io](https://github.com/lodestar-platform/lodestar-platform.github.io) | public | This site. | <State is="built" /> |
+| [.github](https://github.com/lodestar-platform/.github) | public | The organization's profile and the brand icons. | <State is="built" /> |
+| [pipelines](https://github.com/lodestar-platform/pipelines) | public | The shared workflows and actions, the level of strictness per project, the rules the cluster enforces, the tenant generator, the Renovate preset and the template updates. | <State is="now" /> |
+| charts | public | The shared Helm charts, released as signed packages. | <State is="planned" /> |
+| A private deployment repository | private | What runs where: add-ons, tenants and each environment's rendered manifests. | <State is="planned" /> |
+| Project repositories | public unless a project must be private | One per project, started from the template. Its CI gets thin once the shared workflows are released. | <State is="built" /> |
 
 ## How changes land
 
 - **`infra`, `fullstack_template` and this site's repository:** a ruleset on `main` requires a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
-- **Releases:** `pipelines` and charts will cut versioned releases with release-please. Planned (P2).
+- **Releases:** `pipelines` and charts will cut versioned releases with release-please. <State is="planned" />
 - **infra:** CI plans every pull request. Changes are applied only with the platform owner's approval.
-- **The deployment repository:** signed commits only. Project branches are written only by the promotion job. Planned (P4).
+- **The deployment repository:** signed commits only. Project branches are written only by the promotion job. <State is="planned" />
 
 ## Why the deployment repository is private
 
-It holds the real environment values, such as domains. No public repository may hold them. Argo CD reads it with a read-only credential. Planned (P3).
+It holds the real environment values, such as domains. No public repository may hold them. Argo CD reads it with a read-only credential. <State is="planned" />
 
 ## What depends on what
 
-<Diagram name="repositories" alt="Which repositories depend on which: project repositories call the pipelines and depend on the charts, the pipelines release the charts and commit to the private deployment repository, the infra registry feeds that repository, and Argo CD pulls from it." />
+The marks show which repositories exist today. The links between them come with the planned parts.
 
-Diagram: project repositories call `pipelines` by release tag and depend on the shared library chart by version. `pipelines` releases the charts. A generator turns each project's entry in the `infra` registry into tenant files in the private deployment repository. The promotion job in `pipelines` commits rendered manifests there, and Argo CD pulls them. All of these links are planned, in phases P2 to P4.
+<Flow label="Which repository depends on which" rows={[
+  { boxes: [{ t: 'Project repositories', d: 'one per project', state: 'built', main: true }] },
+  { arrow: 'use, by version' },
+  { boxes: [
+    { t: 'charts', d: 'package the app', state: 'planned' },
+    { t: 'pipelines', d: 'check, build and promote it', state: 'now' },
+    { t: 'infra', d: 'cloud and identities, later the registry of projects', state: 'built' },
+  ] },
+  { arrow: 'write what runs where into' },
+  { boxes: [{ t: 'The deployment repository', d: 'private, signed commits only', state: 'planned' }] },
+  { arrow: 'is pulled by' },
+  { boxes: [{ t: 'Argo CD', d: 'in each cluster', state: 'planned' }] },
+]} />
 
 - Projects call `pipelines` by release tag and depend on the library chart by version. Renovate proposes each bump.
 - `pipelines` and charts each pin a released version of the other.
 - The deployment repository holds rendered manifests, and add-on charts by version and digest.
 - The promotion job reads the project's registry entry and its private values. These are the only places where one repository reads another's latest commit instead of a release.
-- This site will pull reference pages from released component versions at build time: workflow inputs, values schemas and gate profiles. Planned (P2).
+- This site will pull reference pages from released component versions at build time: workflow inputs, values schemas and gate profiles. <State is="planned" />
 
 ## Each component's role
 
 | Component | Role | Lives in | Status |
 |---|---|---|---|
-| App code | The product. The only part that really differs between projects. | Project repository | Built in the template |
-| Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository | Built in the template |
-| `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository | Built in the template; components and deploy mode are Planned (P2) |
-| Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. | Project repository | Planned (P2) |
-| Project chart | What the project deploys: the library chart plus project-specific templates. | Project repository | Planned (P2b) |
-| Library chart | Renders every standard object, with the safety annotations. | charts | Planned (P2b) |
-| Component charts | The cluster-side parts of a project: tenant and secret store. | charts | Planned (P2b) |
-| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. | Project repository | Planned (P2) |
-| Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. | `pipelines` | Planned (P2) |
-| Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile in the registry | Planned (P2) |
-| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. | Generated in `pipelines`, synced from the deployment repository | Planned (P3) |
-| Registry | The platform's facts about each project. | infra | Planned (P3) |
-| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra | Built |
-| Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. | The deployment repository, generated | Planned (P3) |
-| Argo CD | Pulls each environment's signed state, applies it, heals drift, reports health. | Each cluster | Planned (P3) |
-| Renovate | Proposes every version bump as a pull request. | Hosted app, with a shared preset | Built; the shared preset is Planned (P2) |
-| Generator (Copier) | Creates and updates projects. | The template | Planned (P5) |
-| release-please | Turns Conventional Commits into release pull requests, tags and changelogs. | Each repository | Built in the template |
-| Docs site | The platform's front door and reference. | lodestar-platform.github.io | Built |
+| App code | The product. The only part that really differs between projects. | Project repository | <State is="built" /> |
+| Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository | <State is="built" /> |
+| `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository | <State is="built" /> |
+| Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. | Project repository | <State is="planned" /> |
+| Project chart | What the project deploys: the library chart plus project-specific templates. | Project repository | <State is="planned" /> |
+| Library chart | Renders every standard object, with the safety annotations. | charts | <State is="planned" /> |
+| Component charts | The cluster-side parts of a project: tenant and secret store. | charts | <State is="planned" /> |
+| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. | Project repository | <State is="planned" /> |
+| Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. | `pipelines` | <State is="now" /> |
+| Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile in the registry | <State is="now" /> |
+| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. | Generated in `pipelines`, synced from the deployment repository | <State is="now" /> |
+| Registry | The platform's facts about each project. | infra | <State is="planned" /> |
+| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra | <State is="built" /> |
+| Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. | The deployment repository, generated | <State is="planned" /> |
+| Argo CD | Pulls each environment's signed state, applies it, heals drift, reports health. | Each cluster | <State is="planned" /> |
+| Renovate | Proposes every version bump as a pull request. | Hosted app, with a shared preset | <State is="built" /> |
+| Generator (Copier) | Creates and updates projects. | The template | <State is="planned" /> |
+| release-please | Turns Conventional Commits into release pull requests, tags and changelogs. | Each repository | <State is="built" /> |
+| Docs site | The platform's front door and reference. | lodestar-platform.github.io | <State is="built" /> |

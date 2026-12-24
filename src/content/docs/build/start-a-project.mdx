@@ -1,0 +1,53 @@
+---
+title: Start a project
+description: "Start a project from the template today, and how the platform will generate and onboard projects later."
+status: mixed
+---
+
+import State from '../../../lodestar/State.astro';
+
+Today a project starts as a copy of the template. You name it with one script and run it on your own computer in a local cluster.
+
+## Start today
+
+You need Git, Docker, `make` and bash 4 or newer, on Linux or macOS.
+
+1. **Make your repository.** Open the [template on GitHub](https://github.com/lodestar-platform/fullstack_template) and choose "Use this template". Then clone your copy and open a terminal in it.
+2. **Name it.** Fill in `infra/adapt/adopt.conf`, look at what would change, then run it:
+
+   ```bash
+   infra/adapt/adopt.sh --dry-run
+   infra/adapt/adopt.sh
+   ```
+
+3. **Install the tools and run it** in a local cluster:
+
+   ```bash
+   make tools
+   make kind-up
+   make kind-deploy
+   ```
+
+   **Check:** every Pod is `Running` or `Completed`:
+
+   ```bash
+   kubectl --kubeconfig .local/kind/kubeconfig get pods -A
+   ```
+
+4. **Ship a change.** From here, [Ship a change](/build/ship-a-change/) applies.
+
+[Getting started](https://lodestar-platform.github.io/fullstack_template/getting-started/) has each step in full, and the [adaptation guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adaptation.md) every setting.
+
+## Keep it up to date
+
+The [upgrade guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/template-upgrades.md) explains how a copy takes in later releases of the template. A 4.x copy follows the [guide to 5.0](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/upgrade-to-v5.md).
+
+## How it will work later
+
+<State is="planned" />
+
+1. **Generate the repository** from the template with Copier. [ADR 0039](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0039-copier-deferred.md) records why that waits.
+2. **Add one small entry** to the registry in `infra`, instead of copying workflows and settings.
+3. **The platform owner reviews the tenants** that a generator makes from the entry: namespace, quota, network policy, access rules and the Argo CD application of each environment. Nothing changes until the owner signs and merges them.
+4. **A script creates the project's signing keys.** [Identities and keys](/run/identities-and-keys/) describes them.
+5. **Updates arrive as pull requests.** A scheduled workflow proposes the template's changes and never merges them.

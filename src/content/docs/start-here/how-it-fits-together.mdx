@@ -4,12 +4,35 @@ description: The Lodestar platform in context, with the people who use it and th
 status: mixed
 ---
 
-import Diagram from '../../../components/Diagram.astro';
+import Flow from '../../../lodestar/Flow.astro';
 
-Lodestar sits between the people who use it and the two systems it runs on: GitHub and the cloud. Parts of it are planned, and the diagram marks them with their phase, such as Planned (P3). Each box links to the page that explains it.
 
-<Diagram name="how-it-fits-together" alt="Context diagram of the Lodestar platform, with the people who use it, GitHub and the cloud." />
+Lodestar sits between the people who use it and the two systems it runs on: GitHub and the cloud. An underlined box leads to the page that explains it.
 
-Diagram: an app developer opens pull requests, and the platform owner reviews, approves and applies changes. Lodestar keeps its code and settings on GitHub, in the repositories, and a private deployment repository is Planned (P3). GitHub Actions runs the plans, the drift checks and CI, and GitHub Pages publishes this documentation site. In the cloud, CI logs in through the identities without stored keys, and the few keys are in the secret store. The template's CI signs its images and pushes them to the container registry, and deploys them to the clusters, which run dev and qa; a production cluster is Planned (P6). Argo CD delivering apps to the clusters is Planned (P4).
+<Flow label="The platform, from the people who use it to the clusters" rows={[
+  { boxes: [{ t: 'A developer', d: 'opens pull requests' }, { t: 'The platform owner', d: 'reviews, approves and applies' }] },
+  { arrow: 'work in' },
+  { group: 'GitHub', boxes: [
+    { t: 'Repositories', d: 'code and settings', state: 'built', href: '/run/repositories/' },
+    { t: 'GitHub Actions', d: 'checks, builds, signs, looks for drift', state: 'built', href: '/build/checks-and-gates/' },
+    { t: 'GitHub Pages', d: 'this site', state: 'built' },
+  ] },
+  { arrow: 'logs in without a stored key, pushes signed images' },
+  { group: 'The cloud', boxes: [
+    { t: 'Identities', d: 'who may do what', state: 'built', href: '/run/identities-and-keys/' },
+    { t: 'Secret store', d: 'the few keys there are', state: 'built', href: '/run/identities-and-keys/' },
+    { t: 'Container registry', d: 'signed images', state: 'built', href: '/build/keyless-signing/' },
+  ] },
+  { arrow: 'deploys, by image digest' },
+  { group: 'The clusters', boxes: [
+    { t: 'dev and qa', d: "deployed by the template's CI", state: 'built' },
+    { t: 'Argo CD', d: 'will deliver the apps', state: 'planned', href: '/build/how-a-change-ships/' },
+    { t: 'Production', d: 'its own cluster', state: 'planned', href: '/start-here/roadmap/' },
+  ] },
+]} />
 
-[What is Lodestar](/start-here/what-is-lodestar/) describes the parts, and [Repositories](/run/repositories/) lists the repositories.
+## Read on
+
+- [Repositories](/run/repositories/): what each one holds.
+- [Identities and keys](/run/identities-and-keys/): how a login works without a stored key.
+- [Roadmap](/start-here/roadmap/): what is built, and what comes next.

@@ -1,21 +1,35 @@
 ---
 title: Lodestar Platform
-description: Documentation for the Lodestar platform.
-template: splash
+description: Lodestar gives a project its repository, its checks, signed releases and a way to run.
+tableOfContents: false
 status: built
-hero:
-  tagline: Documentation for the Lodestar platform, for the people who build on it and the people who run it.
-  image:
-    file: ../../assets/brand/lodestar-platform.svg
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Opening from '../../lodestar/Opening.astro';
+import Progress from '../../lodestar/Progress.astro';
+import Tasks from '../../lodestar/Tasks.astro';
+import { progress } from '../../data/progress.mjs';
 
-Lodestar is a shared platform for building, checking and delivering software projects the same way. Parts of it are built and parts are planned; every page says which.
-
-<CardGrid>
-  <LinkCard title="Build on Lodestar" description="For developers building an application on the platform: what a project gets, how a change ships, and the checks it must pass." href="/build/what-you-get/" />
-  <LinkCard title="Run Lodestar" description="For the platform's admins and maintainers: the organization, the repositories, the identities and keys, how to change a GitHub setting, apply infrastructure and handle drift, and the decisions so far." href="/run/the-organization/" />
-</CardGrid>
-
-New here? Start with [What is Lodestar](/start-here/what-is-lodestar/) and [How it fits together](/start-here/how-it-fits-together/).
+<Opening
+  title="Build, check and ship every project the same way"
+  lead="For developers and small teams who run their own services. Start from the template and get the checks, the signed releases and a way to run it. The template is open source and works on its own."
+  actions={[{ label: 'Start from the template', href: '/fullstack_template/getting-started/' }, { label: 'What is Lodestar', href: '/start-here/what-is-lodestar/' }]}
+  label="What your project gets, and from where"
+  box="0 20 880 460"
+  nodes={[
+    ['your project', 'your code', 'built', 420, 255, 'middle', 0, -72, '/build/what-you-get/', 'big'],
+    ['fullstack template', 'it starts here', 'built', 165, 105, 'middle', 0, -54, '/fullstack_template/'],
+    ['infra', 'gives it cloud logins', 'built', 165, 385, 'middle', 0, 50, '/run/identities-and-keys/'],
+    ['pipelines', 'checks every change', 'now', 650, 105, 'middle', 0, -54, '/build/checks-and-gates/'],
+    ['deploy', 'says where it runs', 'planned', 755, 250, 'middle', 0, 44, '/build/how-a-change-ships/'],
+    ['charts', 'packages it', 'planned', 560, 390, 'middle', 0, 44, '/run/repositories/'],
+  ]}
+  edges={[[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]}
+/>
+<Tasks groups={[
+  { title: 'Start here', links: [['How it fits together', '/start-here/how-it-fits-together/', 'the whole system in one drawing'], ['Roadmap', '/start-here/roadmap/', 'what works, and what comes next'], ['Principles', '/start-here/principles/', 'the rules every part follows']] },
+  { title: 'Build on Lodestar', links: [['Start a project', '/build/start-a-project/', 'copy the template and run it'], ['Ship a change', '/build/ship-a-change/', 'from a pull request to a release'], ['Checks and gates', '/build/checks-and-gates/', 'what runs, and what blocks a merge']] },
+  { title: 'Runbooks', links: [['Apply infrastructure', '/run/apply-infrastructure/', 'from a pull request to a live change'], ['Change a GitHub setting', '/run/change-a-github-setting/', 'rules and secrets, kept as code'], ['Handle drift', '/run/handle-drift/', 'when the live state differs from the code']] },
+  { title: 'Reference', links: [['Repositories', '/run/repositories/', 'what each one holds'], ['Identities and keys', '/run/identities-and-keys/', 'who may do what, with no stored key'], ['Decisions', '/run/decisions/', 'what was chosen, and why']] },
+]} />
+<Progress items={progress} title="What works today, and what comes next" more="/start-here/roadmap/" />

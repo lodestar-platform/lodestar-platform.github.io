@@ -1,0 +1,55 @@
+---
+title: Change a GitHub setting
+description: How a change to the organization's GitHub settings goes from a pull request to a clean drift run, and what to do when drift finds a change made by hand.
+status: built
+---
+
+Use this to change a repository, a ruleset, an environment or the Actions policy of the organization. [GitHub settings as code](/run/github-settings-as-code/) lists what the code covers.
+
+| | |
+|---|---|
+| **You need** | write access to `infra`, and the platform owner for the apply |
+| **Changes** | the live GitHub settings, once the owner applies |
+| **You end with** | a drift run with no changes and every check `OK`, apart from those that `SKIP` by design |
+| **To undo** | revert the pull request, and the owner applies again |
+
+## Steps
+
+1. **Change the code in a pull request,** in the [github folder of infra](https://github.com/lodestar-platform/infra/tree/main/github). Some settings, such as the security baseline, aren't in the code: [the settings guide](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-settings-and-export.md) lists them.
+2. **Read the plan in the pull request.** It must show exactly the change you meant.
+
+   :::caution
+   A delete trips the destroy guard. Stop there and find out why.
+   :::
+
+3. **Review and merge.** CI applies nothing here.
+4. **The owner applies,** on their own machine, with a token that lasts one day. [How to make the token](https://github.com/lodestar-platform/infra/blob/main/github/README.md#applying-owner). In a checkout of `infra`:
+
+   ```bash
+   read -rs GITHUB_TOKEN
+   export GITHUB_TOKEN
+   make github-apply
+   unset GITHUB_TOKEN
+   ```
+
+   It prints one line per change and asks `Type apply to apply this plan:`. Compare it with the plan in the pull request first. Anything but `apply` leaves without a change.
+5. **Look for drift.** The weekly run should report no changes. To check now:
+
+   ```bash
+   gh workflow run drift.yml -R lodestar-platform/infra --ref main
+   ```
+
+## When drift finds a change made by hand
+
+The drift run opens an issue, "Drift detected in github", when the live settings differ from the code. Someone changed a setting in GitHub's web interface or through the API. Decide whether the change should stay.
+
+- **It should go.** The owner runs the apply. It sets the live settings back to the code.
+- **It should stay.** Write it into the code by following the steps above. The plan in the pull request should then show no change for it.
+
+Either way, the next clean drift run closes the issue.
+
+:::note
+Don't close the issue by hand: an open issue means the difference is still there.
+:::
+
+If the drift run fails on a `FAIL` line from the settings check, the setting is one the code doesn't manage, and the line names it. Set it back to what the check expects; [the operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-settings-and-export.md) lists what each check verifies.

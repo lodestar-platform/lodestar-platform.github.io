@@ -4,6 +4,8 @@ description: The checks a change must pass in the template's CI, which of them b
 status: mixed
 ---
 
+import State from '../../../lodestar/State.astro';
+
 This is the list of checks a change meets in the template's CI today. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
 
 ## The two required checks
@@ -41,14 +43,17 @@ These report findings as warnings and never block: further dependency and packag
 
 ## A guard at deploy
 
+:::caution
 Before a deploy upgrades a running release, it compares what runs with what it would apply. It stops when the release would lose its database volume. The template's [operations runbook](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/operations-runbook.md) covers removing one on purpose.
+:::
 
 ## Replay a job locally
 
 `make ci-replay JOB=backend/lint` runs one CI job on your computer, in Docker. Not every job can be replayed. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) has the details.
 
-## Gates the platform adds later
+## What the platform adds later
 
-- Gate profiles and a planner that picks the gates for each project, above a floor that every project meets. The floor, a short list of gates, is decided but not built yet. Planned (P2).
-- An attestation for each gate, and an admission policy built from the profiles. Planned (P2).
-- The cluster's own check of each image's signer and evidence at admission. Planned (P3).
+- **Shared checks** <State is="now" />: the same checks, to be called from `pipelines` by version instead of copied into each project. Nothing is released yet.
+- **Profiles with a floor** <State is="now" />: a project picks how strict it is, and a short list of checks holds for everyone.
+- **Proof for each check** <State is="now" />: every check leaves a signed record of its result.
+- **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records.

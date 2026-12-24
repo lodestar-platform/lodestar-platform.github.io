@@ -1,18 +1,26 @@
 ---
-title: How a change ships
+title: Delivery by GitOps
 description: How a change will travel from a pull request to a running cluster, through a signed deployment repository.
 status: planned
 ---
 
-import DiagramSteps from '../../../components/DiagramSteps.astro';
+import Track from '../../../lodestar/Track.astro';
 
-This page describes delivery by GitOps, which is planned. The cluster side is Planned (P3), app delivery is Planned (P4), and production is Planned (P6). Until then, the template's own CI builds, signs and deploys its images.
+
+This is how a change will reach a cluster once the shared platform delivers the apps. Until then, the template's own pipeline builds, signs and deploys its images: see [Ship a change](/build/ship-a-change/).
 
 ## The path of one change
 
-<DiagramSteps name="how-a-change-ships" alt="Eight steps of a change, from a pull request in an app repository to a running production cluster, through a signed deployment repository." />
-
-Diagram: a pull request in an app repository must pass its gates before it merges. The merge builds the images once, signs them and attests them. A promotion commits the rendered manifests, signed, to the project's dev and qa branch of the deployment repository. Argo CD pulls that branch, checks the commit's signature, and deploys to dev, then to qa; that delivery is Planned (P4), as is the promotion, while the branches are Planned (P3). For production, a release tag and the platform owner's review promote the same image digests to the project's production branch, which Argo CD deploys the same way; production is Planned (P6).
+<Track label="The path of one change, in eight steps" steps={[
+  { t: 'A pull request', d: "A change in the app's repository must pass its checks before it merges.", by: 'The developer' },
+  { t: 'Build once', d: 'The merge builds the images, signs them and records how they were made. Nothing is built again later.', by: 'The pipeline' },
+  { t: 'Promote', d: "The rendered manifests are committed, signed, to the project's dev and qa branch of the deployment repository.", by: 'The pipeline' },
+  { t: 'Deploy to dev', d: "Argo CD pulls the branch, checks the commit's signature and applies it.", by: 'Argo CD' },
+  { t: 'Deploy to qa', d: 'The same images follow by themselves.', by: 'Argo CD' },
+  { t: 'Release', d: 'A release tag asks for production, and the platform owner reviews it.', by: 'The platform owner' },
+  { t: 'Promote to production', d: "The same image digests go to the project's production branch, signed with another key.", by: 'The pipeline' },
+  { t: 'Deploy to production', d: 'Argo CD deploys it the same way. A deploy that fails reverts by itself.', by: 'Argo CD' },
+]} />
 
 ## The deployment repository
 

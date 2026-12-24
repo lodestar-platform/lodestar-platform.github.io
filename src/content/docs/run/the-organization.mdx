@@ -48,10 +48,16 @@ The weekly settings check verifies that the baseline is still attached and still
 
 ## Commit e-mails
 
-Commits use GitHub's noreply address, never a personal e-mail. GitHub refuses a push whose commits would expose a private address. [`infra`'s operations doc](https://github.com/lodestar-platform/infra/blob/main/docs/operations/operate.md#132-the-github-noreply-address) shows how to set the address.
+Commits use GitHub's noreply address, never a personal e-mail. GitHub refuses a push whose commits would expose a private address. [The operations guide of infra](https://github.com/lodestar-platform/infra/blob/main/docs/operations/operate.md#132-the-github-noreply-address) shows how to set the address.
 
-## The `SETTINGS_AS_CODE` marker
+## The marker for settings kept as code
 
 The [template](https://github.com/lodestar-platform/fullstack_template) ships a settings script, so that people who use the template on their own can set up their repository in one step. [The template's ADR 0022](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0022-repository-settings-as-a-script.md) explains it.
 
-In this organization, the settings are managed by `infra` instead, and running the script there would overwrite them. So `infra` sets the Actions variable `SETTINGS_AS_CODE=true` on every repository in the organization. The script refuses to apply where the marker is set, and it also refuses if it can't read the marker. Its dry run still works.
+In this organization, the settings are managed by `infra` instead, and running the script there would overwrite them.
+
+So `infra` sets the Actions variable `SETTINGS_AS_CODE=true` on every repository in the organization. The script refuses to apply where the marker is set, and it also refuses if it can't read the marker. Its dry run still works.
+
+:::caution
+Don't remove this marker: the template's script would then overwrite the organization's settings.
+:::
