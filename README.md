@@ -13,7 +13,9 @@ The organization's public site, published with GitHub Pages from a workflow. The
 - Identifier scan: `docs-install docs-build ids-check`
 - Tests: `python-test`
 
-The tests live in `tests/unit/` (node), `tests/e2e/` (Playwright) and `tests/python/` (pytest). The old target names (`secrets`, `actions`, `idscan`, `docs-test`, `docs-a11y`, `test-py`, `diagrams`) still work, with a warning, until 2027-01-15. Names follow [`NAMING.md`](NAMING.md).
+The build draws a link preview card for each page into `dist/og/` (`src/lodestar/cards.mjs`). `docs-links-dist` skips the two links into the template's site, which this build does not hold; the weekly online check covers them.
+
+The tests live in `tests/unit/` (node), `tests/e2e/` (Playwright) and `tests/python/` (pytest). The old target names (`secrets`, `actions`, `idscan`, `docs-test`, `docs-a11y`, `test-py`) still work, with a warning, until 2027-01-15. Names follow [`NAMING.md`](NAMING.md).
 
 The Pages workflow publishes the site on a push to main and checks its links online every week. It opens an issue when they break and closes it when they pass.
 
