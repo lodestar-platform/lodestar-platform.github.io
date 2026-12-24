@@ -26,6 +26,8 @@ The organization's settings are code in `infra`. [GitHub settings as code](/run/
 
 The template also has a ruleset on its release tags: only the release App may create or move a `v*` tag.
 
+The template's `prod` environment needs a reviewer's approval and accepts only `v*` tags. It is code in [`infra`](https://github.com/lodestar-platform/infra/blob/main/github/repositories.tf).
+
 ## Actions: an allow-list, pinned by SHA
 
 - Workflows may use only the actions on an allow-list, which is the same for every repository.

@@ -50,7 +50,7 @@ Diagram: project repositories call `pipelines` by release tag and depend on the 
 |---|---|---|---|
 | App code | The product. The only part that really differs between projects. | Project repository | Built in the template |
 | Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository | Built in the template |
-| `project.yaml` | The project's identity, components and deploy mode, in one file. | Project repository | Planned (P2) |
+| `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository | Built in the template; components and deploy mode are Planned (P2) |
 | Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. | Project repository | Planned (P2) |
 | Project chart | What the project deploys: the library chart plus project-specific templates. | Project repository | Planned (P2b) |
 | Library chart | Renders every standard object, with the safety annotations. | charts | Planned (P2b) |

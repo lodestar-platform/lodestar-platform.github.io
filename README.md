@@ -1,6 +1,6 @@
 # Organization site
 
-The organization's public site, published with GitHub Pages from a workflow. The content is still to come.
+The organization's public site, published with GitHub Pages from a workflow. The pages describe the platform, how a project is built on it and how it is run, and mark what is still planned.
 
 ## Checks
 
