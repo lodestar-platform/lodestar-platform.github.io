@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/lodestar-platform/.github/main/brand/icons/lodestar-platform-256.png" alt="" width="112" align="right">
+
 # Organization site
 
 The organization's public site, published with GitHub Pages from a workflow. The pages describe the platform, how a project is built on it and how it is run, and mark only what is not there yet. Each part of the platform has its logo; [`AGENTS.md`](AGENTS.md#the-parts-and-their-logos) says how to add a part, mark it finished and refresh its logo.
