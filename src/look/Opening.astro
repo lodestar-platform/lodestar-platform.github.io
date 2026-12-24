@@ -9,8 +9,8 @@ import Logo from './Logo.astro';
 import { POINTS } from './star.mjs';
 const { title, lead, actions = [], nodes = [], edges = [], box = '0 0 800 460', label, hub } = Astro.props;
 const later = (state) => ({ now: '(being built)', planned: '(planned)' })[state];
-const star = `<svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="${POINTS}" fill="var(--ls-star)"/></svg>`;
-const dot = '<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="11" fill="var(--ls-star)"/></svg>';
+const star = `<svg viewBox="-22 -22 44 44" aria-hidden="true"><polygon points="${POINTS}" fill="var(--ls-star)"/></svg>`;
+const dot = '<svg viewBox="-22 -22 44 44" aria-hidden="true"><circle r="11" fill="var(--ls-star)"/></svg>';
 
 // The parts sit around the middle, clockwise from the top: x in percent of the width, y in pixels.
 const Y = 280, around = (hub ? brand.parts : []).map((part, i, all) => {

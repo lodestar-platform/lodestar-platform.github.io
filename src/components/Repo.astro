@@ -1,0 +1,21 @@
+---
+// A row's first cell on Repositories: the logo and name, one link to the part's home, the repository under it, and the
+// part's label. Without part: a repository of the platform itself, under the platform's mark.
+import { parts } from '../data/parts.mjs';
+import Logo from '../look/Logo.astro';
+import State from '../look/State.astro';
+import platform from '../../public/brand/lodestar-platform.svg?raw';
+const { part: id, name } = Astro.props;
+const part = parts.find((p) => p.id === id);
+if (id && !part) throw new Error(`Repo: no part "${id}"`);
+const repo = part ? part.repo : `https://github.com/lodestar-platform/${name}`;
+const home = part ? part.home : repo;
+// the platform's mark travels inside the page, so this page stays within its budget of requests
+const mark = `data:image/svg+xml,${encodeURIComponent(platform)}`;
+---
+
+<span class="ls-repo">
+  <a href={home}><Logo src={part?.logo ?? mark} size={40} />{part?.name ?? name}</a>
+  {part && (repo ? <a class="ls-code" href={repo}>{repo.split('/').pop()}</a> : <span class="ls-code">{Astro.slots.has('default') ? <slot /> : 'no repository yet'}</span>)}
+  {part && part.state !== 'built' && <State is={part.state} />}
+</span>

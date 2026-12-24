@@ -1,0 +1,9 @@
+---
+// A part's own label inside a sentence or a cell: nothing once the part is built.
+import { parts } from '../data/parts.mjs';
+import State from '../look/State.astro';
+const part = parts.find((p) => p.id === Astro.props.id);
+if (!part) throw new Error(`PartPill: no part "${Astro.props.id}"`);
+---
+
+{part.state !== 'built' && <State is={part.state} />}
