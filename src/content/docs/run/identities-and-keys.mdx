@@ -68,11 +68,15 @@ In an emergency the owner's key may also sign on a project's branches.
 
 ### What a key can reach
 
+This is how it will work. <State is="planned" />
+
 - A project's keys reach only that project's branches. A commit signed with them on another project's branch, or on the platform branch, is refused. The sync stops and raises an alert.
 - GitHub's own web-edit key is trusted nowhere. Edits made in the GitHub web interface are refused by design.
 - No private key is ever stored in a GitHub secret or in OpenTofu state.
 
 ### Creating and rotating keys
+
+This is how it will work. <State is="planned" />
 
 - A script in `pipelines` creates both project keys when a project is onboarded. It stores the private halves in the cloud's secret store, and the public halves go to the cluster's trust settings.
 - Keys rotate yearly, and at once on any suspicion. A rotation is one script run plus one signed change.
