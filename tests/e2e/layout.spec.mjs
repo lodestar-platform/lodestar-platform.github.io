@@ -67,3 +67,24 @@ for (const width of [1280]) {
     }
   });
 }
+
+// A long message in a first column once left the other columns a few letters wide.
+test('no column of a table is squeezed, and a tablet shows every column', async ({ page }) => {
+  test.setTimeout(180_000);
+  let stacked = 0;
+  for (const width of [1280, 820]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of pages) {
+      await page.goto(path, { waitUntil: 'load' });
+      const found = await page.evaluate(() => [...document.querySelectorAll('.ls-table')].filter((t) => t.checkVisibility()).flatMap((t) => {
+        const rows = [...t.querySelectorAll('tbody tr')], block = rows.length > 0 && getComputedStyle(rows[0]).display === 'block';
+        if (block) return [t.scrollWidth > t.clientWidth + 1 ? 'cut' : 'stacked'];
+        const squeezed = rows.flatMap((r) => [...r.cells]).filter((c) => c.textContent.trim().length > 40 && c.getBoundingClientRect().width < 90);
+        return squeezed.slice(0, 2).map((c) => `${Math.round(c.getBoundingClientRect().width)} px for "${c.textContent.trim().slice(0, 40)}"`);
+      }));
+      stacked += found.filter((f) => f === 'stacked').length;
+      expect(found.filter((f) => f !== 'stacked'), `${path} ${width}`).toEqual([]);
+    }
+  }
+  expect(stacked, 'no table is stacked on a tablet: the test proves nothing').toBeGreaterThan(0);
+});

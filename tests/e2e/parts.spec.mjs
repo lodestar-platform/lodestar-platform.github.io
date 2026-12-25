@@ -168,3 +168,10 @@ test('a logo that does not load hides itself', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('img.ls-logo').first()).toBeHidden();
 });
+
+test('no browser title says a name twice', () => {
+  for (const [file, page] of html) {
+    const [name, ...rest] = page.match(/<title>([^<]*)/)[1].split(' | ');
+    expect(rest, file).not.toContain(name);
+  }
+});

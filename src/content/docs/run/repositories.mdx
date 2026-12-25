@@ -60,7 +60,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 </PartHead>
 
-<PartSection id="deploy" repository="private, not made yet" />
+<PartSection id="deploy" repository="private; nothing is deployed from it yet" />
 
 <PartHead id="infra">
 
@@ -120,7 +120,7 @@ The links between these repositories come with the planned parts.
 | Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. <State is="planned" /> | Project repository |
 | Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. <State is="now" /> | `pipelines` |
 | Gate profiles and planner | Which gates run and how strictly, per project and context. <State is="now" /> | `pipelines`, with each project's profile in the registry |
-| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. <State is="now" /> | Generated in `pipelines`, synced from the deployment repository |
+| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. The policies: <State is="now" /> The check in the cluster: <State is="planned" /> | Generated in `pipelines`, synced from the deployment repository |
 | Registry | The platform's facts about each project. <State is="planned" /> | infra |
 | OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra |
 | Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. <State is="planned" /> | The deployment repository, generated |
