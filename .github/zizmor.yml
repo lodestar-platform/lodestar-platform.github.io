@@ -1,0 +1,9 @@
+# Every action is pinned to a full commit. The one shared workflow of our own `pipelines` repository is named by its
+# release tag instead: those tags cannot be moved or deleted. zizmor's ref-pin would take a branch as well, so
+# tests/python/test_workflows.py asks for a final tag.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        lodestar-platform/pipelines/.github/workflows/reusable-baseline.yml: ref-pin
+        "*": hash-pin
