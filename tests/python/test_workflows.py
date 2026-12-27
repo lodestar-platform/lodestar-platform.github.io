@@ -21,7 +21,7 @@ def test_ci_ok_needs_every_docs_job():
     assert {"Docs site (build and axe)", "Doc links (lychee)", "Tests (pytest)", "Identifier scan", "CI OK"} <= names
     others = set(jobs) - {"ci-ok"}
     assert set(jobs["ci-ok"]["needs"]) == others
-    assert len(others) == 7
+    assert len(others) == 6
 
 
 def test_pages_workflow_runs_only_on_push_to_main_and_weekly():
