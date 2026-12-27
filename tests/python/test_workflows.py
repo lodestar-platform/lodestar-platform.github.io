@@ -5,6 +5,8 @@ from pathlib import Path
 import yaml
 
 WF = Path(__file__).resolve().parent.parent.parent / ".github" / "workflows"
+# The one workflow that is named by a final tag: its tags cannot be moved or deleted.
+SHARED = "lodestar-platform/pipelines/.github/workflows/reusable-baseline.yml"
 
 
 def load(name):
@@ -19,7 +21,7 @@ def test_ci_ok_needs_every_docs_job():
     assert {"Docs site (build and axe)", "Doc links (lychee)", "Tests (pytest)", "Identifier scan", "CI OK"} <= names
     others = set(jobs) - {"ci-ok"}
     assert set(jobs["ci-ok"]["needs"]) == others
-    assert len(others) == 6
+    assert len(others) == 7
 
 
 def test_pages_workflow_runs_only_on_push_to_main_and_weekly():
@@ -44,7 +46,9 @@ def test_actions_are_pinned_by_sha():
     for f in WF.glob("*.yml"):
         for line in f.read_text().splitlines():
             m = re.search(r"uses:\s*(\S+)", line)
-            if m and not m.group(1).startswith("./"):
+            if m and m.group(1).startswith(SHARED + "@"):
+                assert re.fullmatch(r"v\d+\.\d+\.\d+", m.group(1).partition("@")[2]), f"{f.name}: {line.strip()}"
+            elif m and not m.group(1).startswith("./"):
                 assert re.search(r"@[0-9a-f]{40}$", m.group(1)), f"{f.name}: {line.strip()}"
                 assert re.search(r"# v\d", line), f"{f.name}: no version comment: {line.strip()}"
 
