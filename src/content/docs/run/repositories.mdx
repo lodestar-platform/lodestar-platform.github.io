@@ -22,7 +22,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 | <Repo part="infra" /> | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. |
 | <Repo name="lodestar-platform.github.io" /> | public | This site. |
 | <Repo name=".github" /> | public | The organization's profile and the brand icons. |
-| Project repositories | public unless a project must be private | One per project, started from the template. Its CI gets thin once the shared workflows are released. |
+| Project repositories | public unless a project must be private | One per project, started from the template. Its CI calls the shared workflows by version. |
 
 ## The parts
 
@@ -41,7 +41,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 </PartHead>
 
 <PartSection id="pipelines">
-  <li><a href="/build/checks-and-gates/">Checks and gates</a> lists the checks that will move here.</li>
+  <li><a href="/build/checks-and-gates/">Checks and gates</a> lists the shared checks.</li>
 </PartSection>
 
 <PartHead id="charts">
@@ -74,7 +74,9 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 - **`infra`, `fullstack_template`, `pipelines` and this site's repository:** a ruleset on `main` requires a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
 - **`.github`:** a pull request and a squash merge, with no required checks yet.
-- **Releases:** `pipelines` and charts will cut versioned releases with release-please. <State is="planned" />
+- **The baseline:** `.github`, `infra`, the deployment repository, `pipelines` and this site's repository run the same [basic checks](/build/checks-and-gates/#the-baseline) from `pipelines`.
+- **Releases:** `pipelines` cuts versioned releases with release-please. A release tag there can never be moved or deleted.
+- **Chart releases:** the charts repository will cut versioned releases too. <State is="planned" />
 - **infra:** CI plans every pull request. Changes are applied only with the platform owner's approval.
 - **The deployment repository:** signed commits only. Project branches are written only by the promotion job. <State is="planned" />
 
@@ -84,7 +86,7 @@ It holds the real environment values, such as domains. No public repository may 
 
 ## What depends on what
 
-The links between these repositories come with the planned parts.
+Projects use `pipelines` today. The other links come with the planned parts.
 
 <Flow label="Which repository depends on which" rows={[
   { boxes: [{ t: 'Project repositories', d: 'one per project', main: true }] },
@@ -100,8 +102,9 @@ The links between these repositories come with the planned parts.
   { boxes: [{ t: 'Argo CD', d: 'in each cluster', state: 'planned' }] },
 ]} />
 
-- Projects call `pipelines` by release tag and depend on the library chart by version. Renovate proposes each bump.
-- `pipelines` and charts each pin a released version of the other.
+- Projects call `pipelines` by release tag. Renovate proposes each bump.
+- Projects will depend on the library chart by version. <State is="planned" />
+- `pipelines` and charts will each pin a released version of the other. <State is="planned" />
 - The deployment repository holds rendered manifests, and add-on charts by version and digest.
 - The promotion job reads the project's registry entry and its private values. These are the only places where one repository reads another's latest commit instead of a release.
 - This site will pull reference pages from released component versions at build time: workflow inputs, values schemas and gate profiles. <State is="planned" />
@@ -113,14 +116,14 @@ The links between these repositories come with the planned parts.
 | App code | The product. The only part that really differs between projects. | Project repository |
 | Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository |
 | `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository |
-| Task interface (`make ci-*`) | Lets the shared workflows drive any project's tooling. <State is="planned" /> | Project repository |
+| Task interface (`make` targets) | Lets the shared workflows drive any project's tooling. | Project repository |
 | Project chart | What the project deploys: the library chart plus project-specific templates. <State is="planned" /> | Project repository |
 | Library chart | Renders every standard object, with the safety annotations. <State is="planned" /> | charts |
 | Component charts | The cluster-side parts of a project: tenant and secret store. <State is="planned" /> | charts |
-| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. <State is="planned" /> | Project repository |
-| Reusable workflows and actions | All CI/CD logic: gates, build, sign, attest, render, promote, revert. <State is="now" /> | `pipelines` |
-| Gate profiles and planner | Which gates run and how strictly, per project and context. <State is="now" /> | `pipelines`, with each project's profile in the registry |
-| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. The policies: <State is="now" /> The check in the cluster: <State is="planned" /> | Generated in `pipelines`, synced from the deployment repository |
+| Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. | Project repository |
+| Reusable workflows and actions | The shared CI/CD logic: gates, build, sign, attest. Render, promote and revert: <State is="planned" /> | `pipelines` |
+| Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile stated by the project |
+| Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. The check in the cluster is not switched on anywhere yet: <State is="planned" /> | Generated in `pipelines`, synced from the deployment repository |
 | Registry | The platform's facts about each project. <State is="planned" /> | infra |
 | OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra |
 | Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. <State is="planned" /> | The deployment repository, generated |

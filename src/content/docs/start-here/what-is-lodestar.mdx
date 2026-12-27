@@ -15,11 +15,11 @@ You can use the [Fullstack template](https://github.com/lodestar-platform/fullst
 - **A template for a web service,** with its tests, its Helm chart, and a pipeline that scans, signs and deploys the images. [Get started](https://lodestar-platform.github.io/fullstack_template/getting-started/).
 - **Infrastructure as code.** Every pull request shows its plan, a check looks for drift every week, and nothing is applied without the platform owner's approval.
 - **GitHub settings as code,** for the whole organization, under the same rules.
+- **Shared checks,** written in one place. The Fullstack template calls them by version, so a fix reaches it as a reviewed version bump.
+- **Strictness per project:** a project states a profile, which decides which gates must pass, above a common floor.
 
 ## What comes next
 
-- **Shared checks** <State is="now" />: what a change must pass will be written in one place, and projects will call it by version, so a fix reaches each of them as a reviewed version bump. Nothing is released yet.
-- **Strictness per project** <State is="now" />: important projects run at the strictest level, smaller ones lighter, and none below a common floor.
 - **Delivery by GitOps** <State is="planned" />: the cluster pulls what runs where from one repository, and enforces the same rules itself.
 - **A generator** <State is="planned" />: a new project is a small entry in a registry, not a copy of workflows and settings.
 

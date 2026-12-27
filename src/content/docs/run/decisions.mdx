@@ -39,7 +39,7 @@ Each line is one platform decision. Where the template has an architecture decis
 | Images are signed keyless with cosign, and the cluster checks signatures and provenance with Kyverno at admission. Admission: <State is="planned" /> | [ADR 0018](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0018-cosign-keyless-and-kyverno-admission.md) |
 | Every environment deploys by image digest; images are built once and promoted. Promotion: <State is="planned" /> | [ADR 0020](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0020-deploy-by-digest.md) |
 | Renovate proposes every version update as a pull request. Shared preset: <State is="now" /> | [ADR 0025](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0025-renovate-for-updates.md) |
-| Shared CI logic lives in `pipelines`, used by version, with gate profiles above a common floor. <State is="now" /> |  |
+| Shared CI logic lives in `pipelines`, used by version, with gate profiles above a common floor. |  |
 | Delivery moves to GitOps: Argo CD in each cluster pulls signed, rendered manifests from a private deployment repository. <State is="planned" /> |  |
 | The deployment repository has one branch per project and trust level, each signed by its own key. <State is="planned" /> |  |
 | New projects are generated from the template with Copier. The template's ADR records why it waits until then. <State is="planned" /> | [ADR 0039](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adr/0039-copier-deferred.md) |

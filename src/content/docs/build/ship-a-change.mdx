@@ -1,13 +1,13 @@
 ---
 title: Ship a change
-description: The steps from a branch to a release, as the template's CI runs them today.
+description: The steps from a branch to a release, as the template runs them today.
 part: fullstack-template
 ---
 
 import Flow from '../../../look/Flow.astro';
 import State from '../../../look/State.astro';
 
-This is how a change ships today, through the template's own CI. Later, [delivery by GitOps](/build/how-a-change-ships/) replaces the deploy steps. The exact commands are in the template's docs, linked from each step.
+This is how a change ships today. The template calls the shared workflows in `pipelines`, by version, for the checks, the image release and the chart release. Later, [delivery by GitOps](/build/how-a-change-ships/) replaces the deploy steps. The exact commands are in the template's docs, linked from each step.
 
 <Flow label="From a pull request to a release" rows={[
   { boxes: [{ t: 'Pull request', d: 'the checks must pass' }] },
@@ -39,5 +39,4 @@ On Lodestar a project runs in dev and qa for now, until the platform's [producti
 
 ## Later
 
-- The same steps run from shared workflows in `pipelines`, called by version. <State is="now" />
 - The deploy steps become a signed promotion to a private repository, which each cluster pulls. <State is="planned" />

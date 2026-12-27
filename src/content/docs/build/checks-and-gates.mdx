@@ -1,12 +1,12 @@
 ---
 title: Checks and gates
-description: The checks a change must pass in the template's CI, which of them block, and the gates the platform adds later.
+description: The checks a change must pass in the template's CI, which of them block, and the checks that every project shares.
 part: fullstack-template
 ---
 
 import State from '../../../look/State.astro';
 
-This is the list of checks a change meets in the template's CI today. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
+This is the list of checks a change meets in the template's CI today. The template gets them from the shared workflows in [pipelines](https://github.com/lodestar-platform/pipelines), by a released version. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
 
 ## The two required checks
 
@@ -51,9 +51,26 @@ Before a deploy upgrades a running release, it compares what runs with what it w
 
 `make ci-replay JOB=backend/lint` runs one CI job on your computer, in Docker. Not every job can be replayed. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) has the details.
 
-## What the platform adds later
+## Shared checks and profiles
 
-- **Shared checks** <State is="now" />: the same checks, to be called from `pipelines` by version instead of copied into each project. Nothing is released yet.
-- **Profiles with a floor** <State is="now" />: a project picks how strict it is, and a short list of checks holds for everyone.
-- **Proof for each check** <State is="now" />: every check leaves a signed record of its result.
-- **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records.
+- **Shared checks:** projects call them from `pipelines` by a released version, instead of copying them.
+- **Profiles with a floor:** a project states a profile, which decides which gates must pass. No profile relaxes the floor gates. [The gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md) lists them.
+- **Signatures and evidence:** the shared workflows sign each released image and record evidence for it.
+
+## The baseline
+
+A repository that is not a service gets three basic checks: secrets, workflows and new dependencies. The dependency check does not run in a private repository. A job calls them:
+
+```yaml
+jobs:
+  baseline:
+    permissions:
+      contents: read
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-baseline.yml@vX.Y.Z
+```
+
+Name a released version in place of `vX.Y.Z`. [The baseline](https://github.com/lodestar-platform/pipelines/blob/main/docs/README.md#the-baseline) has the whole workflow.
+
+## What comes later
+
+- **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records. Its policies can be [stricter per environment](https://github.com/lodestar-platform/pipelines/blob/main/docs/admission.md#environments). The check is not switched on anywhere yet.
