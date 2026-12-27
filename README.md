@@ -8,15 +8,15 @@ The organization's public site, published with GitHub Pages from a workflow. The
 
 `make help` lists every target. `make tools` installs the pinned, checksum-verified tools into `.tools/` (`make scripts-tools` adds the shell tools). `make check` runs gitleaks, actionlint and zizmor (`secrets-check`, `actions-check`) the Python tests (`python-test`), and the shell checks (`scripts-check`); `make test` runs the unit, Python and end-to-end suites. Each CI job runs these targets (after `make tools`):
 
-- Repository: `secrets-check`, `scripts-check` (after `make scripts-tools`, which installs shellcheck, shfmt and bats)
-- Workflows: `actions-check`
+- Scripts: `scripts-check` (after `make scripts-tools`, which installs shellcheck, shfmt and bats)
 - Docs site: `docs-install unit-test docs-build docs-links-dist e2e-test`
 - Doc links: `docs-links` (offline lychee)
 - Identifier scan: `docs-install docs-build ids-check`
 - Tests: `python-test`
 
-On GitHub the job `Baseline` adds the checks that every repository of the organization shares: secrets, workflows and new
-dependencies. They come from [`pipelines`](https://github.com/lodestar-platform/pipelines) at a released version.
+Secrets, workflows and new dependencies are checked on GitHub by the job `Baseline`, which every repository of the organization
+shares. It comes from [`pipelines`](https://github.com/lodestar-platform/pipelines) at a released version. `secrets-check`
+and `actions-check` find the same faults before a push.
 
 The build draws a link preview card for each page into `dist/og/` (`src/look/cards.mjs`). `docs-links-dist` skips the two links into the template's site, which this build does not hold; the weekly online check covers them.
 
