@@ -20,7 +20,7 @@ What works, and what comes next, in order. Each part ends with a check that must
 
 Every project gets the same checks from one place, and a fix reaches all of them.
 
-No shared workflow is released yet.
+Shared workflows are released, and the Fullstack template calls them by version. Other repositories run a [baseline](/build/checks-and-gates/#the-baseline) of basic checks.
 
 The shared CI logic moves out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, fixed command names that work in any project, levels of strictness and the planner that picks the checks, a shared `CI OK` aggregator, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset.
 
@@ -55,7 +55,7 @@ Kyverno's admission controller runs three replicas, its minimum for high availab
 
 </details>
 
-A trial of OpenBao passed. Until it is in place, the secrets stay in the cloud's secret store.
+OpenBao already holds the secrets of the dev environment. The other environments follow.
 
 **Done when:** every add-on is synced and healthy. The cluster refuses an unsigned image, a commit signed with the wrong key, and an edit made in the GitHub web interface. The recovery drills are recorded, including a backup restore. A node drain under load keeps admissions working.
 

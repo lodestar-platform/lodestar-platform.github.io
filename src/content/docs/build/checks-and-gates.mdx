@@ -1,17 +1,18 @@
 ---
 title: Checks and gates
-description: The checks a change must pass in the template's CI, which of them block, and the gates the platform adds later.
+description: The checks a change must pass in the template's CI, which of them block, and the checks that every project shares.
 part: fullstack-template
 ---
 
 import State from '../../../look/State.astro';
 
-This is the list of checks a change meets in the template's CI today. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
+This is the list of checks a change meets in the template's CI today. The template gets them from the shared workflows in [pipelines](https://github.com/lodestar-platform/pipelines), by a released version. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
 
-## The two required checks
+## The required check
 
-- **`CI OK`** fails unless every blocking job passed. A job that its path filter skips on a pull request doesn't fail it.
-- **`PR title (Conventional Commits)`** checks the pull request's title.
+**`CI OK`** is the one check that must be green. It fails unless every blocking job passed, the check of the pull request's title included. A job that its path filter skips on a pull request doesn't fail it.
+
+What blocks follows from the project's profile. The template uses `production`, the strictest one. The lists below are for that profile.
 
 ## Blocking on every pull request
 
@@ -21,7 +22,7 @@ This is the list of checks a change meets in the template's CI today. The templa
 | Frontend | Lint, formatting and types; the build; unit and integration tests; an accessibility scan |
 | Chart | Chart lint, render with every values file, and schema validation of every render; the chart installed and upgraded in a real cluster |
 | Images | Each image built locally and its structure checked; Dockerfile lint |
-| Security | Code scanning, dependency review and secret scanning |
+| Security | Code scanning (new findings of high severity or worse), dependency review, secret scanning and the scan of the infrastructure code |
 | Repository | Shell lint, the docs' links, the admission policy tests, workflow hardening and pinned tool checksums |
 | API | No breaking API change without the `breaking-change` label |
 | Docs site | The site's build and accessibility scan |
@@ -32,14 +33,16 @@ The release checks run only where images are built and pushed, so never on a pul
 
 - Each pushed image's digest is checked against its build.
 - The structure checks run again on the pushed image.
-- A vulnerability scan blocks on any vulnerability of high severity or worse that has a fix.
+- A vulnerability scan blocks on any vulnerability of medium severity or worse that has a fix.
+- Each image gets a list of its contents (an SBOM), and a package whose licence the rules don't allow blocks.
+- A dynamic scan checks the running backend from outside. It must finish, and a finding above its level blocks.
 - The signature is verified right after signing. [Keyless signing](/build/keyless-signing/) describes it.
 
-The live test suite, which runs the whole stack, also blocks on `main` and tags. On a pull request it is advisory.
+The live test suite, which runs the whole stack, also blocks on `main` and tags. On a pull request it is advisory. On `main`, the repository's OpenSSF Scorecard must reach its threshold too.
 
 ## Advisory
 
-These report findings as warnings and never block: further dependency and package scans, infrastructure-as-code scans, a licence check, a dynamic scan of the backend after a release, and a performance audit of the frontend.
+These report findings as warnings and never block: further dependency and package scans, a second scan of the Kubernetes manifests, and a performance audit of the frontend.
 
 ## A guard at deploy
 
@@ -51,9 +54,26 @@ Before a deploy upgrades a running release, it compares what runs with what it w
 
 `make ci-replay JOB=backend/lint` runs one CI job on your computer, in Docker. Not every job can be replayed. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) has the details.
 
-## What the platform adds later
+## Shared checks and profiles
 
-- **Shared checks** <State is="now" />: the same checks, to be called from `pipelines` by version instead of copied into each project. Nothing is released yet.
-- **Profiles with a floor** <State is="now" />: a project picks how strict it is, and a short list of checks holds for everyone.
-- **Proof for each check** <State is="now" />: every check leaves a signed record of its result.
-- **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records.
+- **Shared checks:** projects call them from `pipelines` by a released version, instead of copying them.
+- **Profiles with a floor:** a project states a profile, which decides which gates must pass. No profile relaxes the floor gates. [The gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md) lists them.
+- **Signatures and evidence:** the shared workflows sign each released image and record evidence for it.
+
+## The baseline
+
+A repository that is not a service gets three basic checks: secrets, workflows and new dependencies. The dependency check does not run in a private repository. A job calls them:
+
+```yaml
+jobs:
+  baseline:
+    permissions:
+      contents: read
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-baseline.yml@vX.Y.Z
+```
+
+Name a released version in place of `vX.Y.Z`. [The baseline](https://github.com/lodestar-platform/pipelines/blob/main/docs/README.md#the-baseline) has the whole workflow.
+
+## What comes later
+
+- **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records. Its policies can be [stricter per environment](https://github.com/lodestar-platform/pipelines/blob/main/docs/admission.md#environments). The check is not switched on anywhere yet.
