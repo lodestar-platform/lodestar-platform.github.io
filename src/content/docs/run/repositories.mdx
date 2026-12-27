@@ -72,7 +72,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 ## How changes land
 
-- **`infra`, `fullstack_template`, `pipelines` and this site's repository:** a ruleset on `main` requires a pull request, two required checks (`CI OK` and the pull-request title check, which enforces Conventional Commits), and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
+- **`infra`, `fullstack_template`, `pipelines` and this site's repository:** a ruleset on `main` requires a pull request, the check `CI OK`, a title in the form of Conventional Commits, and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
 - **`.github`:** a pull request and a squash merge, with no required checks yet.
 - **The baseline:** `.github`, `infra`, the deployment repository, `pipelines` and this site's repository run the same [basic checks](/build/checks-and-gates/#the-baseline) from `pipelines`.
 - **Releases:** `pipelines` cuts versioned releases with release-please. A release tag there can never be moved or deleted.

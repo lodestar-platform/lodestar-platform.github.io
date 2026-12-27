@@ -55,7 +55,7 @@ Kyverno's admission controller runs three replicas, its minimum for high availab
 
 </details>
 
-A trial of OpenBao passed. Until it is in place, the secrets stay in the cloud's secret store.
+OpenBao already holds the secrets of the dev environment. The other environments follow.
 
 **Done when:** every add-on is synced and healthy. The cluster refuses an unsigned image, a commit signed with the wrong key, and an edit made in the GitHub web interface. The recovery drills are recorded, including a backup restore. A node drain under load keeps admissions working.
 

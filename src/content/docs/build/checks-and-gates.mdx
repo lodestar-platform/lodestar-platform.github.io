@@ -8,10 +8,11 @@ import State from '../../../look/State.astro';
 
 This is the list of checks a change meets in the template's CI today. The template gets them from the shared workflows in [pipelines](https://github.com/lodestar-platform/pipelines), by a released version. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
 
-## The two required checks
+## The required check
 
-- **`CI OK`** fails unless every blocking job passed. A job that its path filter skips on a pull request doesn't fail it.
-- **`PR title (Conventional Commits)`** checks the pull request's title.
+**`CI OK`** is the one check that must be green. It fails unless every blocking job passed, the check of the pull request's title included. A job that its path filter skips on a pull request doesn't fail it.
+
+What blocks follows from the project's profile. The template uses `production`, the strictest one. The lists below are for that profile.
 
 ## Blocking on every pull request
 
@@ -21,7 +22,7 @@ This is the list of checks a change meets in the template's CI today. The templa
 | Frontend | Lint, formatting and types; the build; unit and integration tests; an accessibility scan |
 | Chart | Chart lint, render with every values file, and schema validation of every render; the chart installed and upgraded in a real cluster |
 | Images | Each image built locally and its structure checked; Dockerfile lint |
-| Security | Code scanning, dependency review and secret scanning |
+| Security | Code scanning (new findings of high severity or worse), dependency review, secret scanning and the scan of the infrastructure code |
 | Repository | Shell lint, the docs' links, the admission policy tests, workflow hardening and pinned tool checksums |
 | API | No breaking API change without the `breaking-change` label |
 | Docs site | The site's build and accessibility scan |
@@ -32,14 +33,16 @@ The release checks run only where images are built and pushed, so never on a pul
 
 - Each pushed image's digest is checked against its build.
 - The structure checks run again on the pushed image.
-- A vulnerability scan blocks on any vulnerability of high severity or worse that has a fix.
+- A vulnerability scan blocks on any vulnerability of medium severity or worse that has a fix.
+- Each image gets a list of its contents (an SBOM), and a package whose licence the rules don't allow blocks.
+- A dynamic scan checks the running backend from outside. It must finish, and a finding above its level blocks.
 - The signature is verified right after signing. [Keyless signing](/build/keyless-signing/) describes it.
 
-The live test suite, which runs the whole stack, also blocks on `main` and tags. On a pull request it is advisory.
+The live test suite, which runs the whole stack, also blocks on `main` and tags. On a pull request it is advisory. On `main`, the repository's OpenSSF Scorecard must reach its threshold too.
 
 ## Advisory
 
-These report findings as warnings and never block: further dependency and package scans, infrastructure-as-code scans, a licence check, a dynamic scan of the backend after a release, and a performance audit of the frontend.
+These report findings as warnings and never block: further dependency and package scans, a second scan of the Kubernetes manifests, and a performance audit of the frontend.
 
 ## A guard at deploy
 
