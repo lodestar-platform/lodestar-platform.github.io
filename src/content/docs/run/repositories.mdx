@@ -16,7 +16,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 | Repository | Visibility | Holds |
 |---|---|---|
 | <Repo part="fullstack-template" /> | public | The template a project starts from, which is also a running service. |
-| <Repo part="pipelines" /> | public | The shared workflows and actions, the level of strictness per project, the rules the cluster enforces, the tenant generator, the Renovate preset and the template updates. |
+| <Repo part="pipelines" /> | public | The shared workflows and actions, the level of strictness per project, the rules for the cluster's check and the Renovate preset. Later also the tenant generator and the template updates. |
 | <Repo part="charts" /> | public | The shared Helm charts, released as signed packages. |
 | <Repo part="deploy">a private repository</Repo> | private | What runs where: add-ons, tenants and each environment's rendered manifests. |
 | <Repo part="infra" /> | public | Infrastructure as code: the cloud foundations, the keyless identities and the GitHub settings. Later also the project registry. |
@@ -50,7 +50,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 </PartHead>
 
-<PartSection id="charts" repository="none yet">
+<PartSection id="charts">
   <li>The <a href="/start-here/roadmap/#p2b-shared-charts">roadmap</a> says what moves here.</li>
 </PartSection>
 
@@ -72,11 +72,11 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 ## How changes land
 
-- **`infra`, `fullstack_template`, `pipelines` and this site's repository:** a ruleset on `main` requires a pull request, the check `CI OK`, a title in the form of Conventional Commits, and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
+- **`infra`, `fullstack_template`, `pipelines`, `charts` and this site's repository:** a ruleset on `main` requires a pull request, the check `CI OK`, a title in the form of Conventional Commits, and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
 - **`.github`:** a pull request and a squash merge, with `CI OK` and the title check required.
 - **The baseline:** `.github`, `infra`, the deployment repository, `pipelines` and this site's repository run the same [basic checks](/build/checks-and-gates/#the-baseline) from `pipelines`.
 - **Releases:** `pipelines` cuts versioned releases with release-please. A release tag there can never be moved or deleted.
-- **Chart releases:** the charts repository will cut versioned releases too. <State is="planned" />
+- **Chart releases:** `charts` cuts one release per chart with release-please, published as a signed package. So far these are release candidates.
 - **infra:** CI plans every pull request. Changes are applied only with the platform owner's approval.
 - **The deployment repository:** signed commits only. Project branches are written only by the promotion job. <State is="planned" />
 
@@ -86,7 +86,7 @@ It holds the real environment values, such as domains. No public repository may 
 
 ## What depends on what
 
-Projects use `pipelines` today. The other links come with the planned parts.
+Projects and `charts` use `pipelines` today. The other links come later.
 
 <Flow label="Which repository depends on which" rows={[
   { boxes: [{ t: 'Project repositories', d: 'one per project', main: true }] },
@@ -103,8 +103,9 @@ Projects use `pipelines` today. The other links come with the planned parts.
 ]} />
 
 - Projects call `pipelines` by release tag. Renovate proposes each bump.
-- Projects will depend on the library chart by version. <State is="planned" />
-- `pipelines` and charts will each pin a released version of the other. <State is="planned" />
+- Projects will depend on the library chart by version. <State is="now" />
+- `charts` calls the chart gate and the chart release of `pipelines`, by version.
+- `pipelines` will pin a released version of a chart. <State is="planned" />
 - The deployment repository holds rendered manifests, and add-on charts by version and digest.
 - The promotion job reads the project's registry entry and its private values. These are the only places where one repository reads another's latest commit instead of a release.
 - This site will pull reference pages from released component versions at build time: workflow inputs, values schemas and gate profiles. <State is="planned" />
@@ -117,9 +118,9 @@ Projects use `pipelines` today. The other links come with the planned parts.
 | Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository |
 | `project.yaml` | The project's identity, components and deploy mode, in one file. Today it holds the project's name. | Project repository |
 | Task interface (`make` targets) | Lets the shared workflows drive any project's tooling. | Project repository |
-| Project chart | What the project deploys: the library chart plus project-specific templates. <State is="planned" /> | Project repository |
-| Library chart | Renders every standard object, with the safety annotations. <State is="planned" /> | charts |
-| Component charts | The cluster-side parts of a project: tenant and secret store. <State is="planned" /> | charts |
+| Project chart | What the project deploys: the library chart plus project-specific templates. <State is="now" /> | Project repository |
+| Library chart | Renders every standard object, with the safety annotations. <State is="now" /> | charts |
+| Component charts | The cluster-side parts of a project: tenant and secret store. <State is="now" /> | charts |
 | Caller workflows | Triggers, permissions and inputs, which GitHub requires in the caller. | Project repository |
 | Reusable workflows and actions | The shared CI/CD logic: gates, build, sign, attest. Render, promote and revert: <State is="planned" /> | `pipelines` |
 | Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile stated by the project |
