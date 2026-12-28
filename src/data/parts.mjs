@@ -8,8 +8,8 @@ const part = (id, name, state, does, words, { home = `/run/repositories/#${id}`,
 // The order is the map's, clockwise from the top.
 export const parts = [
   part('fullstack-template', 'Fullstack template', 'built', 'it starts here', 'A service to start from: backend, frontend, chart and checks.', { home: '/fullstack_template/', repo: github('fullstack_template') }),
-  part('pipelines', 'Pipelines', 'now', 'checks every change', 'The checks and releases every project shares.', { repo: github('pipelines') }),
-  part('charts', 'Charts', 'planned', 'packages it', 'Packages a service for the cluster.'),
+  part('pipelines', 'Pipelines', 'built', 'checks every change', 'The checks and releases every project shares.', { repo: github('pipelines') }),
+  part('charts', 'Charts', 'now', 'packages it', 'Packages a service for the cluster.', { repo: github('charts') }),
   part('deploy', 'Deploy', 'planned', 'says where it runs', 'Says what runs where, and brings it there.'),
   part('infra', 'Infra', 'built', 'gives it cloud logins', 'Cloud logins and GitHub settings, kept as code.', { repo: github('infra') }),
 ];

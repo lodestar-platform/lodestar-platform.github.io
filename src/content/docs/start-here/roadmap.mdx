@@ -12,29 +12,17 @@ What works, and what comes next, in order. Each part ends with a check that must
 <Progress items={progress} />
 
 {/* the empty spans keep addresses that were published */}
-<span id="p2-shared-workflows-and-gates"></span>
-
-## Checks that every project shares
-
-<State is="now" />
-
-Every project gets the same checks from one place, and a fix reaches all of them.
-
-Shared workflows are released, and the Fullstack template calls them by version. Other repositories run a [baseline](/build/checks-and-gates/#the-baseline) of basic checks.
-
-The shared CI logic moves out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, fixed command names that work in any project, levels of strictness and the planner that picks the checks, a shared `CI OK` aggregator, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset.
-
-**Done when:** the template's CI only calls the shared workflows and gives the same results as before. It runs the strictest profile, and the policy tests pass.
-
 <span id="p2b-shared-charts"></span>
 
 ## Shared Helm charts
 
-<State is="planned" />
+<State is="now" />
 
 A project no longer carries its own copy of the deployment files.
 
 A shared library chart and the component charts move out of the template into a new charts repository, released as signed OCI artifacts.
+
+The [charts](https://github.com/lodestar-platform/charts) repository holds a library chart and two component charts, published as signed release candidates. No project uses them yet; the template's move to them is in work.
 
 **Done when:** the extracted charts render exactly what the template rendered before. CI compares both on every change.
 
@@ -123,3 +111,13 @@ This site is live, with its build, checks and publishing in place. Each later pa
 
 The template gained a second, static frontend built with Astro. A project's names and hosts moved out of the code. The environment `production` is now `prod`. The template's [upgrade guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/upgrade-to-v5.md) takes a 4.x project to 5.0.
 
+
+<span id="p2-shared-workflows-and-gates"></span>
+
+### Checks that every project shares
+
+Every project can now get the same checks from one place, and a fix reaches all of them.
+
+The shared CI logic moved out of the template into [pipelines](https://github.com/lodestar-platform/pipelines). That covers reusable workflows, fixed command names that work in any project, levels of strictness and the planner that picks the checks, a shared `CI OK` aggregator, attestations per gate, an admission policy built from the profiles, and a shared Renovate preset. The Fullstack template calls the shared workflows by version, and the other repositories use the preset and run the shared CI or its [baseline](/build/checks-and-gates/#the-baseline). The check in the cluster is not switched on yet.
+
+**Done when:** the template's CI only calls the shared workflows and gives the same results as before. It runs the strictest profile, and the policy tests pass.
