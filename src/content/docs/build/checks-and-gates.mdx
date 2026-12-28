@@ -74,6 +74,8 @@ jobs:
 
 Name a released version in place of `vX.Y.Z`. [The baseline](https://github.com/lodestar-platform/pipelines/blob/main/docs/README.md#the-baseline) has the whole workflow.
 
+Beside it, every public repository has GitHub's own code scan, CodeQL. In the template its new findings of high severity block a merge. In the others it reports only.
+
 ## What comes later
 
 - **A check in the cluster** <State is="planned" />: the cluster refuses an image without the right signer and records. Its policies can be [stricter per environment](https://github.com/lodestar-platform/pipelines/blob/main/docs/admission.md#environments). The check is not switched on anywhere yet.
