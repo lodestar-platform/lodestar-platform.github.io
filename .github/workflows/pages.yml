@@ -1,4 +1,5 @@
 name: Pages
+run-name: "${{ github.event_name == 'pull_request' && format('PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title) || github.event_name == 'schedule' && format('scheduled: {0}', github.workflow) || github.event_name == 'workflow_dispatch' && format('by hand: {0}, {1}', github.workflow, github.actor) || github.ref_type == 'tag' && format('release {0}', github.ref_name) || '' }}"
 
 # Publishes the docs site to GitHub Pages on a push to main, then checks its links online. A weekly run
 # only checks the links of the live site. Pull requests build the site in ci.yml and never deploy.
