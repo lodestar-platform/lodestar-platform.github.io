@@ -49,9 +49,9 @@ export const sidebar = [
   {
     label: 'Reference',
     items: [
-      { label: 'GitHub organization', slug: 'run/the-organization' },
       { label: 'Repositories', slug: 'run/repositories' },
       { label: 'Identities and keys', slug: 'run/identities-and-keys' },
+      { label: 'GitHub organization', slug: 'run/the-organization' },
       { label: 'GitHub settings as code', slug: 'run/github-settings-as-code' },
       { label: 'Decisions', slug: 'run/decisions' },
     ],

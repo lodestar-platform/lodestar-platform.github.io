@@ -113,6 +113,11 @@ test('the start page lists the parts, and only what is not built has a label', a
   }
 });
 
+test('the start page has its groups in the order of the menu', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.ls-tasks h2, .ls-parts h2')).toHaveText(['Start here', 'Build on Lodestar', 'Components', 'Runbooks', 'Reference']);
+});
+
 test('Repositories: a row for each component, and labels only on what is not built', async ({ page }) => {
   await page.goto('/run/repositories/');
   for (const p of parts) {
