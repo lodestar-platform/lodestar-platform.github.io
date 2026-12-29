@@ -17,8 +17,8 @@ A **profile** says how strict the checks are. A few of them, the floor, block in
 
 ## How you use it
 
-- **A service:** the template calls the workflows already. You state the profile and change nothing else.
-- **Any other repository:** start with [the baseline](/build/checks-and-gates/#the-baseline), three basic checks in one job.
+- **A service:** the template calls the workflows already. You state the profile and your project's facts in `project.yaml`.
+- **Any other repository:** start with [the baseline](/build/checks-and-gates/#the-baseline), three basic checks behind one call.
 - **Which gates block:** [the list of gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md).
 
 Call a workflow by a released version. Renovate proposes each new one.
