@@ -1,0 +1,24 @@
+---
+title: Deploy
+description: What the deployment repository will hold, how a change will reach a cluster, and what works until then.
+---
+
+import Component from '../../../components/Component.astro';
+
+<Component id="deploy" repository="private; no app is deployed from it yet" />
+
+## What it will do for you
+
+One repository says what runs in each environment, as signed commits. Each cluster fetches its own state from there and corrects what was changed by hand. To go back, you go back to an earlier state in Git.
+
+It is private, because it holds real values such as domains.
+
+## Until then
+
+A project's own release deploys to its cluster. [Ship a change](/build/ship-a-change/) shows the steps.
+
+## How it works with the others
+
+- [Pipelines](/components/pipelines/) will write each release into it.
+- The clusters come from [Infrastructure](/components/infra/).
+- [Delivery by GitOps](/build/how-a-change-ships/) shows the whole way.

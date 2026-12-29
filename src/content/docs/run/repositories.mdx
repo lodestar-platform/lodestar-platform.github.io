@@ -5,11 +5,9 @@ description: The repositories of the Lodestar platform, what each holds, and how
 
 import Flow from '../../../look/Flow.astro';
 import State from '../../../look/State.astro';
-import PartHead from '../../../components/PartHead.astro';
-import PartSection from '../../../components/PartSection.astro';
 import Repo from '../../../components/Repo.astro';
 
-The platform is split into repositories by job. Each shared thing has exactly one home.
+The platform is split into repositories by job. Each shared thing has exactly one home. Each logo leads to its component's page: what it does and how you use it.
 
 ## The platform repositories
 
@@ -23,52 +21,6 @@ The platform is split into repositories by job. Each shared thing has exactly on
 | <Repo name="lodestar-platform.github.io" /> | public | This site. |
 | <Repo name=".github" /> | public | The organization's profile and the brand icons. |
 | Project repositories | public unless a project must be private | One per project, started from the template. Its CI calls the shared workflows by version. |
-
-## The parts
-
-<PartHead id="fullstack-template">
-
-### Fullstack template
-
-</PartHead>
-
-<PartSection id="fullstack-template" />
-
-<PartHead id="pipelines">
-
-### Pipelines
-
-</PartHead>
-
-<PartSection id="pipelines">
-  <li><a href="/build/checks-and-gates/">Checks and gates</a> lists the shared checks.</li>
-</PartSection>
-
-<PartHead id="charts">
-
-### Charts
-
-</PartHead>
-
-<PartSection id="charts">
-  <li><a href="#what-depends-on-what">What depends on what</a> says how a project uses them.</li>
-</PartSection>
-
-<PartHead id="deploy">
-
-### Deploy
-
-</PartHead>
-
-<PartSection id="deploy" repository="private; nothing is deployed from it yet" />
-
-<PartHead id="infra">
-
-### Infra
-
-</PartHead>
-
-<PartSection id="infra" />
 
 ## How changes land
 

@@ -10,10 +10,10 @@ test('site is https://lodestar-platform.github.io and base is /', () => {
   assert.equal(config.base, '/');
 });
 
-test('the menu has exactly its four groups', () => {
+test('the menu has exactly its five groups', () => {
   assert.deepEqual(
     sidebar.map((group) => group.label),
-    ['Start here', 'Build on Lodestar', 'Runbooks', 'Reference'],
+    ['Start here', 'Build on Lodestar', 'Components', 'Runbooks', 'Reference'],
   );
 });
 

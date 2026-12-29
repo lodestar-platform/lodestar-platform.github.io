@@ -1,0 +1,29 @@
+---
+title: Pipelines
+description: The shared checks and releases, how a repository calls them, and where each is described.
+---
+
+import Component from '../../../components/Component.astro';
+
+<Component id="pipelines">
+  <li><a href="/build/checks-and-gates/">Checks and gates</a> lists what runs in a project's CI.</li>
+</Component>
+
+## What it does for you
+
+Your repository does not carry its own copy of the CI. It calls shared workflows by version: the tests and scans of a pull request, the build, the signature and the release. A fix there reaches every project as one small pull request.
+
+A **profile** says how strict the checks are. A few of them, the floor, block in every profile.
+
+## How you use it
+
+- **A service:** the template calls the workflows already. You state the profile and your project's facts in `project.yaml`.
+- **Any other repository:** start with [the baseline](/build/checks-and-gates/#the-baseline), three basic checks behind one call.
+- **Which gates block:** [the list of gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md).
+
+Call a workflow by a released version. Renovate proposes each new one.
+
+## How it works with the others
+
+- The [Fullstack template](/components/fullstack-template/) and [Charts](/components/charts/) run on it.
+- Its rules for the cluster's own check of images will be used through [Deploy](/components/deploy/).

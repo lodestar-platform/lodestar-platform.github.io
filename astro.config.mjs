@@ -29,6 +29,16 @@ export const sidebar = [
     ],
   },
   {
+    label: 'Components',
+    items: [
+      { label: 'Fullstack template', slug: 'components/fullstack-template' },
+      { label: 'Pipelines', slug: 'components/pipelines' },
+      { label: 'Charts', slug: 'components/charts' },
+      { label: 'Infrastructure', slug: 'components/infra' },
+      { label: 'Deploy', slug: 'components/deploy', badge: badge('deploy') },
+    ],
+  },
+  {
     label: 'Runbooks',
     items: [
       { label: 'Apply infrastructure', slug: 'run/apply-infrastructure' },

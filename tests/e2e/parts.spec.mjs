@@ -22,11 +22,7 @@ test('"Works today" stands only on the roadmap, and no star or circle is a mark'
 
 test('each home a logo leads to exists', () => {
   for (const p of parts) {
-    const [path, anchor] = p.home.split('#');
-    // the template's site is another build under the same domain
-    if (!anchor) continue;
-    const found = html.find(([f]) => f === `${path.slice(1)}index.html`);
-    expect(found?.[1], p.id).toContain(`id="${anchor}"`);
+    expect(html.some(([f]) => f === `${p.home.slice(1)}index.html`), p.id).toBe(true);
   }
 });
 
@@ -106,7 +102,7 @@ for (const width of [320, 390]) {
 
 test('the start page lists the parts, and only what is not built has a label', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'The parts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Components', exact: true })).toBeVisible();
   const rows = page.locator('.ls-parts li');
   await expect(rows).toHaveCount(parts.length);
   for (const [i, p] of parts.entries()) {
@@ -117,20 +113,31 @@ test('the start page lists the parts, and only what is not built has a label', a
   }
 });
 
-test('Repositories: a section for each part, and labels only on what is not built', async ({ page }) => {
+test('Repositories: a row for each component, and labels only on what is not built', async ({ page }) => {
   await page.goto('/run/repositories/');
   for (const p of parts) {
-    const section = page.locator(`.ls-part-of[data-part="${p.id}"]`);
-    await expect(section).toContainText(p.words);
-    await expect(section.locator('.ls-pill')).toHaveText(p.state === 'built' ? [] : [WORD[p.state]]);
-    const head = page.locator('.ls-part-head').filter({ has: page.getByRole('heading', { name: p.name, exact: true }) });
-    await expect(head.locator('img')).toHaveAttribute('src', p.logo);
     const row = page.locator('tr').filter({ has: page.locator(`a[href="${p.home}"] img[src="${p.logo}"]`) });
     await expect(row.locator('.ls-pill')).toHaveText(p.state === 'built' ? [] : [WORD[p.state]]);
-    const repo = section.locator('a[href^="https://github.com/"]');
-    await expect(repo).toHaveCount(p.repo ? 1 : 0);
   }
   await expect(page.locator('th', { hasText: 'Status' })).toHaveCount(0);
+});
+
+test('a component page: its logo, its sentence, its guides and its repository', async ({ page }) => {
+  for (const p of parts) {
+    await page.goto(p.home);
+    const top = page.locator(`.ls-part-of[data-part="${p.id}"]`);
+    await expect(top).toContainText(p.words);
+    await expect(top.locator('img')).toHaveAttribute('src', p.logo);
+    expect((await top.locator('img').boundingBox()).width, p.id).toBe(56);
+    await expect(top.locator('.ls-pill')).toHaveText(p.state === 'built' ? [] : [WORD[p.state]]);
+    await expect(top.locator('a[href^="https://github.com/"]')).toHaveCount(p.repo ? 1 : 0);
+    await expect(top.locator(`a[href="${p.site}"]`)).toHaveCount(p.site ? 1 : 0);
+    // every page that shows this logo above its title is listed here
+    for (const [file, text] of html) {
+      if (!text.includes(`class="ls-title ls-of" data-part="${p.id}"`)) continue;
+      await expect(top.locator(`a[href="/${file.replace(/index\.html$/, '')}"]`), file).toHaveCount(1);
+    }
+  }
 });
 
 test('a page of a part shows its logo, its name and, while it is not built, a label', async ({ page }) => {
