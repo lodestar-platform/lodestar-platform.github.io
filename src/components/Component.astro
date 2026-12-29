@@ -1,0 +1,22 @@
+---
+// The top of a component's page: its logo and one sentence, then where it lives and the guides that belong to it (the
+// pages whose front matter names it). More lines go inside the element.
+import { getCollection } from 'astro:content';
+import { parts } from '../data/parts.mjs';
+import Logo from '../look/Logo.astro';
+import State from '../look/State.astro';
+const part = parts.find((p) => p.id === Astro.props.id);
+if (!part) throw new Error(`Component: no part "${Astro.props.id}"`);
+const { repository } = Astro.props;
+const pages = (await getCollection('docs', (page) => page.data.part === part.id)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<div class="ls-part-of" data-part={part.id}>
+  <p class="ls-is ls-part-head not-content"><Logo src={part.logo} size={56} /><span>{part.words} {part.state !== 'built' && <State is={part.state} />}</span></p>
+  <ul>
+    {part.site && <li>Its own site: <a href={part.site}>{part.name} documentation</a></li>}
+    {pages.length > 0 && <li>Guides here: {pages.map((page, i) => <Fragment>{i > 0 && ', '}<a href={`/${page.id}/`}>{page.data.title}</a></Fragment>)}</li>}
+    <li>Repository: {part.repo ? <a href={part.repo}>{part.repo.replace('https://github.com/', '')}</a> : repository}</li>
+    <slot />
+  </ul>
+</div>

@@ -1,4 +1,4 @@
-// The list of parts (src/data/parts.mjs): each has a logo from the brand, a home, and a section on Repositories.
+// The list of parts (src/data/parts.mjs): each has a logo from the brand and a page of its own under Components.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ const ROOT = new URL('../../', import.meta.url);
 const text = (file) => readFile(new URL(file, ROOT), 'utf8');
 
 // The names, written the same everywhere.
-const NAMES = { 'fullstack-template': 'Fullstack template', pipelines: 'Pipelines', charts: 'Charts', deploy: 'Deploy', infra: 'Infra' };
+const NAMES = { 'fullstack-template': 'Fullstack template', pipelines: 'Pipelines', charts: 'Charts', deploy: 'Deploy', infra: 'Infrastructure' };
 
 // sha256 of the brand repository's brand/icons/: a copy is never edited here (public/brand/README.md).
 const BRAND = {
@@ -31,13 +31,20 @@ test('the parts have their names, a sentence, a home, a state and a logo', () =>
     assert.ok(p.does, p.id);
     assert.ok(['built', 'now', 'planned'].includes(p.state), `${p.id}: ${p.state}`);
     assert.equal(p.logo, `/brand/${p.id}.svg`);
-    assert.ok(p.home === '/fullstack_template/' || p.home === `/run/repositories/#${p.id}`, `${p.id}: ${p.home}`);
+    assert.equal(p.home, `/components/${p.id}/`);
   }
 });
 
-test('each home on Repositories has its section', async () => {
-  const page = await text('src/content/docs/run/repositories.mdx');
-  for (const p of parts) assert.match(page, new RegExp(`^<PartHead id="${p.id}">\\n\\n### ${p.name}\\n\\n</PartHead>\\n\\n<PartSection id="${p.id}"`, 'm'), p.id);
+// One rule for every logo: it leads to the component's page, which carries its name in the title and in the menu.
+test('each component has its page, titled by its name, and its place in the menu', async () => {
+  const menu = sidebar.find((g) => g.label === 'Components').items;
+  assert.deepEqual(menu.map((i) => i.slug).sort(), parts.map((p) => `components/${p.id}`).sort());
+  for (const p of parts) {
+    const page = await text(`src/content/docs/components/${p.id}.mdx`);
+    assert.match(page, new RegExp(`^title: ${p.name}$`, 'm'), p.id);
+    assert.match(page, new RegExp(`^<Component id="${p.id}"`, 'm'), p.id);
+    assert.equal(menu.find((i) => i.slug === `components/${p.id}`).label, p.name);
+  }
 });
 
 test('the logos are byte-equal to the brand', async () => {
@@ -60,7 +67,7 @@ test('a roadmap item names a known part or none', () => {
 test('the menu badge comes from the list', () => {
   const badge = (slug) => sidebar.flatMap((g) => g.items).find((i) => i.slug === slug).badge?.text;
   const state = parts.find((p) => p.id === 'deploy').state;
-  assert.equal(badge('build/how-a-change-ships'), { now: 'Being built', planned: 'Planned' }[state]);
+  for (const slug of ['build/how-a-change-ships', 'components/deploy']) assert.equal(badge(slug), { now: 'Being built', planned: 'Planned' }[state]);
   assert.ok(redirects);
 });
 

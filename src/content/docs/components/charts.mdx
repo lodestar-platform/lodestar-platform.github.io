@@ -1,0 +1,29 @@
+---
+title: Charts
+description: The shared Helm charts, what each is for, and how a project takes, updates and leaves them.
+---
+
+import Component from '../../../components/Component.astro';
+
+<Component id="charts" />
+
+## What it does for you
+
+You don't write the standard Kubernetes objects of a service yourself. A project's chart takes them from a signed package, and keeps its own values and templates.
+
+| Chart | Kind | For |
+|---|---|---|
+| [`app-lib`](https://github.com/lodestar-platform/charts/blob/main/app-lib/README.md) | library | The standard objects of a service. Your chart depends on it. |
+| [`tenant`](https://github.com/lodestar-platform/charts/blob/main/tenant/README.md) | component | What a cluster admin sets up once for a project in an environment. |
+| [`secret-store`](https://github.com/lodestar-platform/charts/blob/main/secret-store/README.md) | component | The connection of a project to its secret store. |
+
+## How you use it
+
+- [Take the library](https://github.com/lodestar-platform/charts/blob/main/docs/use-a-library.md) into a chart you have. A project from the template has it already.
+- [Read what a new version changes](https://github.com/lodestar-platform/charts/blob/main/docs/upgrade-diff.md) before you merge it.
+- [Leave it again](https://github.com/lodestar-platform/charts/blob/main/docs/leave-a-library.md), when your chart should stand alone.
+
+## How it works with the others
+
+- [Pipelines](/components/pipelines/) checks and publishes each chart. In a project it stops a shared chart that is not the signed one.
+- The [Fullstack template](/components/fullstack-template/) uses `app-lib`.

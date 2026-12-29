@@ -5,7 +5,7 @@ export const progress = [
   { what: 'GitHub settings kept as code', href: '/run/github-settings-as-code/', state: 'built', part: 'infra' },
   { what: 'A fullstack template with signed releases', href: '/fullstack_template/', state: 'built', part: 'fullstack-template' },
   { what: 'Checks that every project shares', href: '/build/checks-and-gates/', state: 'built', part: 'pipelines' },
-  { what: 'Shared Helm charts', href: '/run/repositories/#charts', state: 'built', part: 'charts' },
+  { what: 'Shared Helm charts', href: '/components/charts/', state: 'built', part: 'charts' },
   { what: 'A shared cluster platform', href: '/start-here/roadmap/#a-shared-cluster-platform', state: 'next' },
   { what: 'Automatic delivery of apps', href: '/build/how-a-change-ships/', state: 'next', part: 'deploy' },
   { what: 'A generator for new projects', href: '/start-here/roadmap/#a-generator-for-new-projects', state: 'next' },

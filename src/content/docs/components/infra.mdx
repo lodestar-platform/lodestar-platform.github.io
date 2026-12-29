@@ -1,0 +1,27 @@
+---
+title: Infrastructure
+description: The cloud foundations, the keyless logins and the GitHub settings as code, and the runbooks to change them.
+---
+
+import Component from '../../../components/Component.astro';
+
+<Component id="infra" />
+
+## What it does for you
+
+The cloud and the GitHub organization are written down as code, in OpenTofu. A change is a pull request that shows its plan before anything happens. No cloud key is stored in GitHub: each job gets a short-lived login of its own.
+
+It is written for Google Cloud and Cloudflare.
+
+## How you use it
+
+- **Change the cloud:** [Apply infrastructure](/run/apply-infrastructure/).
+- **Change a GitHub setting:** [Change a GitHub setting](/run/change-a-github-setting/).
+- **Something was changed by hand:** [Handle drift](/run/handle-drift/).
+
+Changes are applied only with the platform owner's approval.
+
+## How it works with the others
+
+- It gives the release of the [Fullstack template](/components/fullstack-template/) its cloud login. [Identities and keys](/run/identities-and-keys/) says who may do what.
+- It holds the rules that protect the public repositories. [GitHub settings as code](/run/github-settings-as-code/) lists them.
