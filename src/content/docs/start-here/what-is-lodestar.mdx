@@ -1,6 +1,6 @@
 ---
 title: What is Lodestar
-description: What the Lodestar platform is for, and how its parts fit together.
+description: What the Lodestar platform is for, and the five components it is made of.
 ---
 
 import State from '../../../look/State.astro';
@@ -8,26 +8,26 @@ import State from '../../../look/State.astro';
 
 Lodestar is a platform for software projects: every project on it is built, checked, signed and delivered the same way. It is for developers and small teams who run their own services and don't want to build that part again for each one.
 
-You can use the [Fullstack template](https://github.com/lodestar-platform/fullstack_template) on its own, without the rest of the platform.
+You can use the [Fullstack template](/components/fullstack-template/) on its own, without the rest of the platform.
 
-## What works today
+## What it is made of
 
-- **A template for a web service,** with its tests, its Helm chart, and a pipeline that scans, signs and deploys the images. [Get started](https://lodestar-platform.github.io/fullstack_template/getting-started/).
-- **Infrastructure as code.** Every pull request shows its plan, a check looks for drift every week, and nothing is applied without the platform owner's approval.
-- **GitHub settings as code,** for the whole organization, under the same rules.
-- **Shared checks,** written in one place. The Fullstack template calls them by version, so a fix reaches it as a reviewed version bump.
-- **Strictness per project:** a project states a profile, which decides which gates must pass, above a common floor.
+| Component | What it gives you |
+|---|---|
+| [Fullstack template](/components/fullstack-template/) | A web service to start from, with its tests, its chart and a pipeline that scans, signs and deploys the images. |
+| [Pipelines](/components/pipelines/) | The checks and releases, written in one place. A project calls them by version, so a fix reaches it as a small pull request. |
+| [Charts](/components/charts/) | The Kubernetes objects of a service, as signed packages. |
+| [Infrastructure](/components/infra/) | The cloud and the GitHub settings as code. Every pull request shows its plan, and nothing is applied without the platform owner's approval. |
+| [Deploy](/components/deploy/) <State is="planned" /> | One place that says what runs where. The cluster fetches its state from there. |
 
-## What comes next
-
-- **Delivery by GitOps** <State is="planned" />: the cluster pulls what runs where from one repository, and enforces the same rules itself.
-- **A generator** <State is="planned" />: a new project is a small entry in a registry, not a copy of workflows and settings.
-
-The [roadmap](/start-here/roadmap/) has the order.
+[How it fits together](/start-here/how-it-fits-together/) shows them in one drawing. The [roadmap](/start-here/roadmap/) says what works and what comes next.
 
 ## What it is not
 
 - It is not a multi-cluster fleet manager.
 - It has no developer portal.
 - It does not do progressive delivery (canary or blue-green rollouts) yet.
-- The public template does not require this platform. Anyone can use the template on its own.
+
+## Next
+
+[What you get](/build/what-you-get/) shows what a project has on its first day. [Start a project](/build/start-a-project/) sets one up.

@@ -8,7 +8,7 @@ Use this to change a repository, a ruleset, an environment or the Actions policy
 
 | | |
 |---|---|
-| **You need** | write access to `infra`, and the platform owner for the apply |
+| **You need** | write access to `infra`, and the platform owner for the apply. The owner needs a checkout of `infra` with `make tools` run once, their own cloud login for the state, and the variables `TF_VAR_state_bucket` and `TF_VAR_state_kms_key_id` (or an untracked `*.local.tfvars` file in `github/`) |
 | **Changes** | the live GitHub settings, once the owner applies |
 | **You end with** | a drift run with no changes and every check `OK`, apart from those that `SKIP` by design |
 | **To undo** | revert the pull request, and the owner applies again |
@@ -24,8 +24,6 @@ Use this to change a repository, a ruleset, an environment or the Actions policy
 
 3. **Review and merge.** CI applies nothing here.
 4. **The owner applies,** on their own machine, with a token that lasts one day. [Make the token](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-apply-token.md) shows each click, the permissions and what an error means. In a checkout of `infra`:
-
-   The apply also needs your own cloud login, for the state, and the variables `TF_VAR_state_bucket` and `TF_VAR_state_kms_key_id` (or an untracked `*.local.tfvars` file in `github/`). Run `make tools` once first.
 
    ```bash
    read -rs GITHUB_TOKEN

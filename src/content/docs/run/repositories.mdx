@@ -24,7 +24,7 @@ The platform is split into repositories by job. Each shared thing has exactly on
 
 ## How changes land
 
-- **`infra`, `fullstack_template`, `pipelines`, `charts` and this site's repository:** a ruleset on `main` requires a pull request, the check `CI OK`, a title in the form of Conventional Commits, and a squash merge. [The organization](/run/the-organization/) describes the ruleset.
+- **`infra`, `fullstack_template`, `pipelines`, `charts` and this site's repository:** a ruleset on `main` requires a pull request, the check `CI OK`, a title in the form of Conventional Commits, and a squash merge. [GitHub organization](/run/the-organization/) describes the ruleset.
 - **`.github`:** a pull request and a squash merge, with `CI OK` and the title check required.
 - **The baseline:** `.github`, `infra`, the deployment repository, `pipelines` and this site's repository run the same [basic checks](/build/checks-and-gates/#the-baseline) from `pipelines`.
 - **Releases:** `pipelines` cuts versioned releases with release-please. A release tag there can never be moved or deleted.
@@ -62,9 +62,9 @@ Projects use `pipelines` and `charts` today, and `charts` uses `pipelines`. The 
 - The promotion job reads the project's registry entry and its private values. These are the only places where one repository reads another's latest commit instead of a release.
 - This site will pull reference pages from released component versions at build time: workflow inputs, values schemas and gate profiles. <State is="planned" />
 
-## Each component's role
+## What does which job
 
-| Component | Role | Lives in |
+| Piece | Role | Lives in |
 |---|---|---|
 | App code | The product. The only part that really differs between projects. | Project repository |
 | Dockerfiles | Turn code into minimal, non-root, digest-pinned images. | Project repository |
@@ -77,8 +77,8 @@ Projects use `pipelines` and `charts` today, and `charts` uses `pipelines`. The 
 | Reusable workflows and actions | The shared CI/CD logic: gates, build, sign, attest. Render, promote and revert: <State is="planned" /> | `pipelines` |
 | Gate profiles and planner | Which gates run and how strictly, per project and context. | `pipelines`, with each project's profile stated by the project |
 | Admission policies | The cluster's own check of signer, evidence and profile, plus the deletion policy. The check in the cluster is not switched on anywhere yet: <State is="planned" /> | Generated in `pipelines`, synced from the deployment repository |
-| Registry | The platform's facts about each project. <State is="planned" /> | infra |
-| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | infra |
+| Registry | The platform's facts about each project. <State is="planned" /> | `infra` |
+| OpenTofu roots and modules | Cloud, identities, secret containers, GitHub settings. | `infra` |
 | Tenants | Each project environment's namespace, quota, network policy, access rules and Argo CD application. <State is="planned" /> | The deployment repository, generated |
 | Argo CD | Pulls each environment's signed state, applies it, heals drift, reports health. <State is="planned" /> | Each cluster |
 | Renovate | Proposes every version bump as a pull request. | Hosted app, with a shared preset |

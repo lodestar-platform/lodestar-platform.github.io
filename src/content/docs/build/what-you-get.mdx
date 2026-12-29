@@ -7,7 +7,19 @@ part: fullstack-template
 import { FileTree } from '@astrojs/starlight/components';
 import State from '../../../look/State.astro';
 
-A project on Lodestar starts from the [Fullstack template](https://github.com/lodestar-platform/fullstack_template). The template's checks, image release and chart release come from the shared workflows in `pipelines`, called by version. Later, more shared parts move into the platform.
+A project on Lodestar starts from the [Fullstack template](/components/fullstack-template/). The template's checks, image release and chart release come from the shared workflows in `pipelines`, called by version. Later, more of it moves into the platform.
+
+## Today
+
+- **A service to build on.** A backend and a frontend, each built into its own image, with a Helm chart and values for dev, qa and prod. The frontend is Next.js (`frontend-nextjs`) or a static Astro site (`frontend-astro`). A project uses one of them, or none for an API alone. The template's [frontend guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/frontend-choice.md) helps choose.
+- **Names outside the code.** A project's names and hosts live in `project.yaml` and the values, not in the code.
+- **Checks on every pull request.** One required check, `CI OK`, gates every merge. [Checks and gates](/build/checks-and-gates/) lists what runs, and what comes from the shared workflows. You can [replay a CI job locally](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) with `make ci-replay`.
+- **A chart you don't maintain alone.** The objects come from the platform's signed library chart, by version. The project keeps its values, and its own templates if it needs any.
+- **Signed images.** Images are built only on `main` and release tags, scanned, then signed with no stored key and attested. [Keyless signing](/build/keyless-signing/) explains how, and how to verify one.
+- **Releases from pull request titles.** Conventional Commit titles drive the versions and the changelog, and the template's release tag deploys to `prod` after a reviewer approves, when deploys are switched on. On Lodestar a project runs in dev and qa only until the platform's [production cluster](/start-here/roadmap/#a-production-cluster) arrives. [Ship a change](/build/ship-a-change/) walks through it.
+- **A guard for the database.** A deploy stops if it would lose the database volume.
+- **Updates as pull requests.** Renovate proposes every version update.
+- **Weekly checks after release.** The deployed images are scanned again every week, and an optional check compares each environment with what was deployed to it.
 
 ## The repository you start with
 
@@ -27,20 +39,12 @@ A project on Lodestar starts from the [Fullstack template](https://github.com/lo
 
 </FileTree>
 
-## Today
-
-- **A service to build on.** A backend and a frontend, each built into its own image, with a Helm chart and values for dev, qa and prod. The frontend is Next.js (`frontend-nextjs`) or a static Astro site (`frontend-astro`). A project uses one of them, or none for an API alone. The template's [frontend guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/frontend-choice.md) helps choose.
-- **Names outside the code.** A project's names and hosts live in `project.yaml` and the values, not in the code.
-- **Checks on every pull request.** One required check, `CI OK`, gates every merge. [Checks and gates](/build/checks-and-gates/) lists what runs, and what comes from the shared workflows. You can [replay a CI job locally](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#replay-a-ci-job-locally) with `make ci-replay`.
-- **A chart you don't maintain alone.** The objects come from the platform's signed library chart, by version. The project keeps its values, and its own templates if it needs any.
-- **Signed images.** Images are built only on `main` and release tags, scanned, then signed with no stored key and attested. [Keyless signing](/build/keyless-signing/) explains how, and how to verify one.
-- **Releases from pull request titles.** Conventional Commit titles drive the versions and the changelog, and the template's release tag deploys to `prod` after a reviewer approves, when deploys are switched on. On Lodestar a project runs in dev and qa only until the platform's [production cluster](/start-here/roadmap/#a-production-cluster) arrives. [Ship a change](/build/ship-a-change/) walks through it.
-- **A guard for the database.** A deploy stops if it would lose the database volume.
-- **Updates as pull requests.** Renovate proposes every version update.
-- **Weekly checks after release.** The deployed images are scanned again every week, and an optional check compares each environment with what was deployed to it.
-
 ## Later, from the platform
 
 - **[Delivery by GitOps](/build/how-a-change-ships/)** <State is="planned" />: images are promoted by digest, and each cluster pulls its own state.
 - **[A generator](/build/start-a-project/#how-it-will-work-later)** <State is="planned" />: a new project from the template, with one registry entry.
 - **A production cluster** <State is="planned" />
+
+## Next
+
+[Start a project](/build/start-a-project/) sets one up.

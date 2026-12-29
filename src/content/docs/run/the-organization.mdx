@@ -1,5 +1,5 @@
 ---
-title: The organization
+title: GitHub organization
 description: What the lodestar-platform GitHub organization holds, the rules its repositories follow, and the marker that protects settings kept as code.
 ---
 
@@ -25,7 +25,7 @@ The organization's settings are code in `infra`. [GitHub settings as code](/run/
 - no force-push, and the branch can't be deleted;
 - nobody bypasses it, the organization's owner included.
 
-`.github` has a ruleset too: pull request and squash merge, `CI OK` and the title check, on a branch that is up to date with `main`. The private deployment repository has none, as GitHub's free plan offers no rulesets for private repositories.
+`.github` has a ruleset too: pull request and squash merge, `CI OK` and the title check, on a branch that is up to date with `main`. The private deployment repository has none yet.
 
 The template, `pipelines` and `charts` also have rulesets on their release tags: only the release App may create a `v*` tag. In the template only the App may move one; in `pipelines` nobody may move or delete one, the App included. `charts` has the same rules as `pipelines`, on each chart's own tags.
 

@@ -6,32 +6,43 @@ description: The Lodestar platform in context, with the people who use it and th
 import Flow from '../../../look/Flow.astro';
 
 
-Lodestar sits between the people who use it and the two systems it runs on: GitHub and the cloud. An underlined box leads to the page that explains it.
+Lodestar sits between the people who use it and the two systems it runs on: GitHub and the cloud. An underlined name leads to the page that explains it.
 
 <Flow label="The platform, from the people who use it to the clusters" rows={[
   { boxes: [{ t: 'A developer', d: 'opens pull requests' }, { t: 'The platform owner', d: 'reviews, approves and applies' }] },
   { arrow: 'work in' },
   { group: 'GitHub', boxes: [
-    { t: 'Repositories', d: 'code and settings', href: '/run/repositories/' },
-    { t: 'GitHub Actions', d: 'checks, builds, signs, looks for drift', href: '/build/checks-and-gates/' },
-    { t: 'GitHub Pages', d: 'this site' },
+    { part: 'fullstack-template', d: 'a project starts from it' },
+    { part: 'pipelines', d: 'check, build and sign each change' },
+    { part: 'charts', d: 'package the service' },
+    { part: 'infra', d: 'cloud and GitHub settings, as code' },
   ] },
-  { arrow: 'logs in without a stored key, pushes signed images' },
+  { arrow: 'log in without a stored key, push signed images' },
   { group: 'The cloud', boxes: [
     { t: 'Identities', d: 'who may do what', href: '/run/identities-and-keys/' },
     { t: 'Secret store', d: 'the few keys there are', href: '/run/identities-and-keys/' },
     { t: 'Container registry', d: 'signed images', href: '/build/keyless-signing/' },
   ] },
-  { arrow: 'deploys, by image digest' },
+  { arrow: 'deploys, by the exact fingerprint of each image' },
   { group: 'The clusters', boxes: [
     { t: 'dev and qa', d: "deployed by the template's CI" },
-    { t: 'Argo CD', d: 'will deliver the apps', state: 'planned', href: '/build/how-a-change-ships/' },
+    { part: 'deploy', d: 'will say what runs where; Argo CD brings it there' },
     { t: 'Production', d: 'its own cluster', state: 'planned', href: '/start-here/roadmap/' },
   ] },
 ]} />
 
+## Who does what
+
+- **[Fullstack template](/components/fullstack-template/)** is where a project starts. Your repository begins as a copy of it, holds your code and calls the others.
+- **[Pipelines](/components/pipelines/)** checks every pull request, then builds, signs and releases.
+- **[Charts](/components/charts/)** turns the service into the objects a cluster runs.
+- **[Infrastructure](/components/infra/)** makes the clusters and the logins that Pipelines uses.
+- **[Deploy](/components/deploy/)** will hold what runs in each environment. Until then a project's own release deploys it.
+
+A change passes them in this order: you open a pull request, the checks run, the merge builds and signs the images, and the release brings them to a cluster. [Ship a change](/build/ship-a-change/) has the steps.
+
 ## Read on
 
-- [Repositories](/run/repositories/): what each one holds.
+- [Repositories](/run/repositories/): what each one holds, and which depends on which.
 - [Identities and keys](/run/identities-and-keys/): how a login works without a stored key.
 - [Roadmap](/start-here/roadmap/): what is built, and what comes next.
