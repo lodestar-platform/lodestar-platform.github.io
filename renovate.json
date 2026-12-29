@@ -11,7 +11,7 @@
   ],
   "customManagers": [
     {
-      "description": "tools/pins.tsv rows (name, version, platform, url, sha256). Renovate bumps the version; the sha256 must be updated by hand in the same PR.",
+      "description": "tools/pins.tsv rows (name, version, platform, url, sha256). Renovate bumps the version; the url and the sha256 must be updated by hand in the same PR (tests/python/test_pins.py).",
       "customType": "regex",
       "managerFilePatterns": ["/^tools/pins\\.tsv$/"],
       "matchStrings": [
@@ -21,7 +21,7 @@
       "extractVersionTemplate": "^(?:lychee-)?v?(?<version>.+)$"
     },
     {
-      "description": "The node row of tools/pins.tsv; the sha256 must be updated by hand in the same PR.",
+      "description": "The node row of tools/pins.tsv; the url and the sha256 must be updated by hand in the same PR.",
       "customType": "regex",
       "managerFilePatterns": ["/^tools/pins\\.tsv$/"],
       "matchStrings": [
