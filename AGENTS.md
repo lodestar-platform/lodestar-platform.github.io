@@ -36,7 +36,7 @@ cap make ids-check            # identifier scan (needs docs-build)
 
 - **Front matter:** `title` and `description` (unique: it is also the link preview card's text). A page about one part of the platform adds `part: <id>`, and its title then shows that part's logo and label. `status: planned|now` is only for something not built that the page's part does not already say.
 - **Menu:** a new page goes into `sidebar` in `astro.config.mjs`; a test fails otherwise.
-- **Words:** what works gets no label. Only what is not there yet says "Being built" or "Planned"; "Works today" is a heading of the roadmap (and "What works today" on What is Lodestar). Never an internal plan number.
+- **Words:** what works gets no label. Only what is not there yet says "Being built" or "Planned"; "Works today" is a heading of the roadmap only. Never an internal plan number.
 - **Drawings** are made of words, from `src/look/`, each with a `label`:
   - `<Flow label="..." rows={[{ boxes: [{ t, d?, state?, href?, main? }], group? }, { arrow: 'words' }]} />`, or `columns={[{ title?, rows }]}`;
   - `<Track label="..." steps={[{ t, d, by?, state? }]} />` for the numbered steps of one process.
