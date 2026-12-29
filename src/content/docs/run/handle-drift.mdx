@@ -27,7 +27,7 @@ Use this when an issue called "Drift detected in …" is open in `infra`. Drift 
 For an issue called "Drift detected in github", follow [Change a GitHub setting](/run/change-a-github-setting/#when-drift-finds-a-change-made-by-hand) instead of these steps.
 
 1. **Read the issue.** Find out who changed each resource, and why.
-2. **If the change should go,** the owner starts the apply and approves its plan. `apps` is the root named in the issue. The variable `APPLY_MODE` must be `apply`, or nothing is applied:
+2. **If the change should go,** the owner starts the apply and approves its plan. In the command, put the root that the issue names in place of `apps`. The variable `APPLY_MODE` must be `apply`, or nothing is applied:
 
    ```bash
    gh workflow run apply.yml -R lodestar-platform/infra -f root=apps -f mode=apply

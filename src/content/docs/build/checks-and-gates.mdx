@@ -6,7 +6,13 @@ part: fullstack-template
 
 import State from '../../../look/State.astro';
 
-This is the list of checks a change meets in the template's CI today. The template gets them from the shared workflows in [pipelines](https://github.com/lodestar-platform/pipelines), by a released version. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
+This is the list of checks a change meets in the template's CI today. The template gets them from the shared workflows in [Pipelines](/components/pipelines/), by a released version. The template's [CI/CD doc](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/ci-cd.md#advisory-vs-blocking) has every job and its exact rule.
+
+## Three words
+
+- A **gate** is a check that can stop a merge or a release.
+- A **profile** says which gates must pass. Each project states one, from relaxed to the strict `production`.
+- The **floor** is the few gates that no profile relaxes.
 
 ## The required check
 
@@ -57,7 +63,7 @@ Before a deploy upgrades a running release, it compares what runs with what it w
 ## Shared checks and profiles
 
 - **Shared checks:** projects call them from `pipelines` by a released version, instead of copying them.
-- **Profiles with a floor:** a project states a profile, which decides which gates must pass. No profile relaxes the floor gates. One of them stops a shared chart that is not the signed one, in every profile. [The gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md) lists them.
+- **The floor:** one of its gates stops a shared chart that is not the signed one, in every profile. [The gates](https://github.com/lodestar-platform/pipelines/blob/main/docs/gates.md) lists them.
 - **Signatures and evidence:** the shared workflows sign each released image and record evidence for it.
 
 ## The baseline

@@ -8,7 +8,7 @@ Use this to change something in the cloud: the clusters, the network, the identi
 
 | | |
 |---|---|
-| **You need** | write access to `infra`, and the platform owner for the approval |
+| **You need** | write access to `infra`, the platform owner for the approval, and the repository variable `APPLY_MODE` set to `apply` |
 | **Changes** | the real cloud, once the owner approves the plan |
 | **You end with** | a second plan that reports no changes, and a comment from the run on the merged pull request |
 | **To undo** | revert the pull request: the revert goes through the same steps |
@@ -25,7 +25,7 @@ Use this to change something in the cloud: the clusters, the network, the identi
 
 Use this before a risky merge, or to see what a root would do now. It only reads. `apps` is the root of the apps cluster, `prod` the production root.
 
-The repository variable `APPLY_MODE` decides what CI may do: `plan` allows only plans, `apply` allows both. Without it the run does nothing.
+The variable `APPLY_MODE` decides what CI may do: `plan` allows only plans, `apply` allows both. Without it the run does nothing.
 
 ```bash
 gh workflow run apply.yml -R lodestar-platform/infra -f root=apps -f mode=plan
