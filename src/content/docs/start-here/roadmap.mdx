@@ -114,6 +114,6 @@ The shared CI logic moved out of the template into [pipelines](https://github.co
 
 A project no longer carries its own copy of the deployment files, and a fix reaches every project as a version update.
 
-The [charts](https://github.com/lodestar-platform/charts) repository holds a library chart, which renders every standard object of a service, and two component charts: one for a project's namespaces with their limits and access rules, one for its secret store. Each is released as a signed package. A project commits the package it uses, and its CI refuses one without the right signature. The Fullstack template's chart is now a few lines on top of the library.
+The [charts](https://github.com/lodestar-platform/charts) repository holds a library chart, which renders every standard object of a service, and two component charts: one for a project's namespaces with their limits and access rules, one for its secret store. Each is released as a signed package. A project commits the package it uses, and its CI refuses one without the right signature. The Fullstack template's chart is now a few lines on top of the library. A learning cluster outside the platform takes its secret stores from the same charts.
 
 **Done when:** the extracted charts render exactly what the template rendered before, and CI shows what a new version of a chart changes.
