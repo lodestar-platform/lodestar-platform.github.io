@@ -175,3 +175,10 @@ test('no browser title says a name twice', () => {
     expect(rest, file).not.toContain(name);
   }
 });
+
+test('Roadmap: no group is an empty column', async ({ page }) => {
+  await page.goto('/start-here/roadmap/');
+  const groups = page.locator('.ls-road .ls-steps > div');
+  await expect(groups).toHaveCount(3);
+  for (const group of await groups.all()) await expect(group.locator('li, p').first()).toBeVisible();
+});
