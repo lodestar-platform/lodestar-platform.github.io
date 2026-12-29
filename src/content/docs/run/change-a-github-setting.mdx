@@ -23,7 +23,7 @@ Use this to change a repository, a ruleset, an environment or the Actions policy
    :::
 
 3. **Review and merge.** CI applies nothing here.
-4. **The owner applies,** on their own machine, with a token that lasts one day. [How to make the token](https://github.com/lodestar-platform/infra/blob/main/github/README.md#applying-owner). In a checkout of `infra`:
+4. **The owner applies,** on their own machine, with a token that lasts one day. [Make the token](https://github.com/lodestar-platform/infra/blob/main/docs/operations/setup/github-apply-token.md) shows each click, the permissions and what an error means. In a checkout of `infra`:
 
    The apply also needs your own cloud login, for the state, and the variables `TF_VAR_state_bucket` and `TF_VAR_state_kms_key_id` (or an untracked `*.local.tfvars` file in `github/`). Run `make tools` once first.
 
@@ -34,7 +34,7 @@ Use this to change a repository, a ruleset, an environment or the Actions policy
    unset GITHUB_TOKEN
    ```
 
-   It prints one line per change and asks `Type apply to apply this plan:`. Compare it with the plan in the pull request first. Anything but `apply` leaves without a change.
+   It prints one line per change and asks `Type apply to continue:`. Compare it with the plan in the pull request first. Anything but `apply` leaves without a change.
 5. **Look for drift.** The weekly run should report no changes. To check now:
 
    ```bash
