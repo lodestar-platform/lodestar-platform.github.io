@@ -1,6 +1,6 @@
 ---
 title: Start a project
-description: "Start a project from the template today, and how the platform will generate and onboard projects later."
+description: "Start a project from the template, choose the cluster it runs on, and see how the platform will generate projects later."
 part: fullstack-template
 ---
 
@@ -38,6 +38,47 @@ You need Git, Docker, `make`, bash 4 or newer and `python3`, on Linux or macOS.
 4. **Ship a change.** From here, [Ship a change](/build/ship-a-change/) applies.
 
 [Getting started](https://lodestar-platform.github.io/fullstack_template/getting-started/) has each step in full, and the [adaptation guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/adaptation.md) every setting.
+
+## Choose where it runs
+
+A project can run on Google Kubernetes Engine (GKE) or on a cluster you already have.
+
+| | GKE | Your own cluster |
+|---|---|---|
+| Choose it when | you have no cluster yet, or want the way the platform itself uses | you already run Kubernetes, at home, in a data center or in another cloud |
+| Who sets the cluster up | you, with a guide from an empty Google Cloud project | you did that already; a command checks what it offers |
+| How a release arrives | GitHub deploys it, with a login that lasts minutes | Argo CD in the cluster fetches it, or GitHub deploys it with a token you store |
+| State | supported | possible, with the tests named below |
+
+**What was tested outside GKE:**
+
+- **With Argo CD:** tested on kind and on our own cluster. On kind the guide was followed from the check to the removal, with the template's released images. Our own Talos cluster runs the template's example app this way.
+- **With GitHub deploying directly:** its scripts are tested on kind, not from GitHub against a cluster outside Google.
+- **Not tried yet:** the first release of a project of your own, private packages, a way in by Ingress or tunnel, and a public domain.
+
+### On GKE
+
+You need:
+
+- A Google Cloud project with billing, where you are the owner.
+- A GitHub repository where you are an admin.
+- About two hours, and a budget: the cluster costs money while it runs.
+- The [GKE guide](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/gke-cluster-setup.md): network, cluster, registry, and a login for GitHub without a stored key.
+
+### On your own cluster
+
+You need:
+
+- An account that is the cluster's admin, and its kubeconfig.
+- The repository and its packages on GitHub. No other registry is supported.
+- A cluster that offers [what the project needs](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/cluster-requirements.md). This command only reads, and names what is missing:
+
+  ```bash
+  make cluster-check DEPLOY_VALUES=charts/app/values.prod.yaml
+  ```
+
+- A decision: Argo CD if GitHub can't reach your cluster, or if Git should say what runs. The direct way if GitHub can reach it and the release should deploy.
+- The guide [Bring your own cluster](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/bring-your-own-cluster.md), from the check to the first release, backup and removal.
 
 ## Keep it up to date
 
