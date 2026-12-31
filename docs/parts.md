@@ -21,7 +21,7 @@ for the roadmap. An item there names its `part`, or none.
    - `src/content/docs/start-here/how-it-fits-together.mdx`: the drawing and "Who does what".
 7. Put `part: <id>` on its other pages, and follow [Write a page](pages-and-look.md#write-a-page). Check the map at
    961px and 1280px: the tests find texts that lines or other parts touch.
-8. The start page and the roadmap are at or near the budget of requests (`tests/e2e/site.spec.mjs`): a new logo may
+8. The roadmap is at the budget of requests, and the start page is near it (`tests/e2e/site.spec.mjs`): a new logo may
    pass it.
 
 ## Mark a part as finished

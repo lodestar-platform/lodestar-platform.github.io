@@ -15,7 +15,7 @@ RENAMED := secrets=secrets-check actions=actions-check idscan=ids-check docs-tes
 old_of = $(firstword $(subst =, ,$(1)))
 new_of = $(lastword $(subst =, ,$(1)))
 
-.PHONY: help tools scripts-tools check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist \
+.PHONY: help tools scripts-tools check test secrets-check actions-check ids-check docs-install docs-build docs-links docs-links-dist docs-style-check \
   unit-test e2e-test python-test scripts-lint scripts-test scripts-check $(foreach r,$(RENAMED),$(call old_of,$(r)))
 
 help:
@@ -24,7 +24,7 @@ help:
 	  help "List these commands (the default)" \
 	  tools "Install the pinned toolchain into ./.tools (not the shell tools)" \
 	  scripts-tools "Install the pinned shell tools (shellcheck, shfmt, bats)" \
-	  check "Run the gates: secrets-check, actions-check, python-test, scripts-check" \
+	  check "Run the gates: secrets-check, actions-check, python-test, scripts-check, docs-style-check" \
 	  test "Run every suite: unit-test, python-test, e2e-test (e2e-test needs docs-build)" \
 	  secrets-check "Scan the repository history for secrets (gitleaks)" \
 	  actions-check "Lint the workflows (actionlint, zizmor)" \
@@ -38,7 +38,8 @@ help:
 	  scripts-check "Run scripts-lint and scripts-test" \
 	  docs-build "Build the docs site into dist/" \
 	  docs-links "Check the docs' relative links and anchors offline (lychee)" \
-	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)"
+	  docs-links-dist "Check the built site's links and anchors offline (needs docs-build)" \
+	  docs-style-check "Check how the Markdown pages are written (markdownlint, in a container; needs Docker)"
 	@printf '\nRenamed (until 2027-01-15):\n'
 	@printf '  %-16s %s\n' $(foreach r,$(RENAMED),$(call old_of,$(r)) "make $(call new_of,$(r))")
 
@@ -55,7 +56,7 @@ actions-check:
 	@actionlint
 	@zizmor --offline --no-progress .github
 
-check: secrets-check actions-check python-test scripts-check
+check: secrets-check actions-check python-test scripts-check docs-style-check
 
 test: unit-test python-test e2e-test
 
@@ -82,6 +83,15 @@ docs-links:
 # The two excluded pages are the template's site, under the same domain: the weekly online check covers them.
 docs-links-dist:
 	@lychee --offline --no-progress --config lychee.toml --index-files index.html --exclude '^file://.*/dist/fullstack_template(/getting-started)?/?$$' --root-dir "$(CURDIR)/dist" 'dist/**/*.html'
+
+# markdownlint-cli2 v0.25.0. Nothing updates this pin by itself: take the digest of the new version from Docker Hub.
+MARKDOWNLINT_IMAGE := davidanson/markdownlint-cli2@sha256:b08223e17462fa15145e5ec429cd965cda4f9bc006ead6cd4dacc7de1a4edb06
+
+# The container reads the checkout and nothing else: no network, no write access, no rights.
+docs-style-check:
+	@command -v docker >/dev/null || { echo "docs-style-check needs Docker" >&2; exit 127; }
+	@docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+	  -v "$(CURDIR):/workdir:ro" $(MARKDOWNLINT_IMAGE) '**/*.md'
 
 # pytest and PyYAML install from hash-pinned tools/requirements/test.txt into their own venv.
 VENV := .tools/uv-tools/test

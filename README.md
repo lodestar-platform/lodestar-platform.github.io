@@ -6,11 +6,11 @@ The organization's public site, published with GitHub Pages from a workflow. The
 
 ## Checks
 
-`make help` lists every target. `make tools` installs the pinned, checksum-verified tools into `.tools/` (`make scripts-tools` adds the shell tools). `make check` runs gitleaks, actionlint and zizmor (`secrets-check`, `actions-check`) the Python tests (`python-test`), and the shell checks (`scripts-check`); `make test` runs the unit, Python and end-to-end suites. Each CI job runs these targets (after `make tools`):
+`make help` lists every target. `make tools` installs the pinned, checksum-verified tools into `.tools/` (`make scripts-tools` adds the shell tools). `make check` runs gitleaks, actionlint and zizmor (`secrets-check`, `actions-check`), the Python tests (`python-test`), the shell checks (`scripts-check`) and how the Markdown pages are written (`docs-style-check`, needs Docker); `make test` runs the unit, Python and end-to-end suites. Each CI job runs these targets (after `make tools`):
 
 - Scripts: `scripts-check` (after `make scripts-tools`, which installs shellcheck, shfmt and bats)
 - Docs site: `docs-install unit-test docs-build docs-links-dist e2e-test`
-- Doc links: `docs-links` (offline lychee)
+- Doc links: `docs-links docs-style-check` (offline lychee, then markdownlint in a container)
 - Identifier scan: `docs-install docs-build ids-check`
 - Tests: `python-test`
 
