@@ -71,10 +71,10 @@ You need:
 
 - An account that is the cluster's admin, and its kubeconfig.
 - The repository and its packages on GitHub. No other registry is supported.
-- A cluster that offers [what the project needs](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/cluster-requirements.md). This command only reads, and names what is missing:
+- A cluster that offers [what the project needs](https://github.com/lodestar-platform/fullstack_template/blob/main/wiki/cluster-requirements.md). This command names what is missing. It asks first, and tries the network rules in a namespace of its own, which it removes:
 
   ```bash
-  make cluster-check DEPLOY_VALUES=charts/app/values.prod.yaml
+  make cluster-probe DEPLOY_VALUES=charts/app/values.dev.yaml
   ```
 
 - A decision: Argo CD if GitHub can't reach your cluster, or if Git should say what runs. The direct way if GitHub can reach it and the release should deploy.
