@@ -8,7 +8,8 @@
   - Raise the number of pages with a part in `tests/unit/parts.test.mjs` and `tests/e2e/parts.spec.mjs` (both fail
     otherwise).
 - `status: planned|now` is only for something not built that the page's part does not already say.
-  - On a page of a built part, `tests/e2e/parts.spec.mjs` expects no label at the title, so it fails.
+  - On a page of a built part, `tests/e2e/parts.spec.mjs` expects no label at the title, so it fails. Write
+    `<State is="planned" />` in the text there instead.
 - **Menu:** a new page goes into `sidebar` in `astro.config.mjs` (`tests/unit/config.test.mjs` and
   `tests/e2e/site.spec.mjs` fail otherwise).
   - While the page's part is not built, its menu item takes `badge: badge('<id>')` (`tests/e2e/parts.spec.mjs` fails
@@ -50,5 +51,7 @@ Write the headings as `## 1. Title`. With six or more, they get "done" buttons a
 
 - The template keeps its copy in `docs-site/src/look/`, with its own `docs-site/src/look.sha256`. Copy both there; no
   test compares the two repositories.
-- A colour of the look stands in `src/look/look.css`, and as a literal value also in `src/look/cards.mjs`,
-  `src/look/star.mjs` and `public/favicon.svg`. Change each; no test finds one you miss.
+- A colour of the look stands in `src/look/look.css`, and as a literal value also in `src/look/cards.mjs` and
+  `src/look/star.mjs`. Change each; no test finds one you miss.
+- `public/favicon.svg` is the platform's logo, unchanged. A new brand colour comes from the `.github` repository
+  ([Refresh a logo](parts.md#refresh-a-logo)), never by an edit here.
