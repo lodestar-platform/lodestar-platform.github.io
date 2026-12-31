@@ -19,7 +19,7 @@ jobs:
   pages:
     name: Check that Pages is enabled
     if: github.event_name == 'push' && github.event.repository.fork == false
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -50,7 +50,7 @@ jobs:
     name: Build
     needs: pages
     if: needs.pages.outputs.enabled == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -70,7 +70,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment:
       name: github-pages
@@ -88,7 +88,7 @@ jobs:
     name: Links (online)
     needs: deploy
     if: ${{ !cancelled() && (needs.deploy.result == 'success' || github.event_name == 'schedule') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
